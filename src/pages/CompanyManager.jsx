@@ -347,6 +347,7 @@ export default function CompanyManager() {
 
       {/* Executive Metric KPI Strip */}
       <div
+        className="company-stats-grid"
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
@@ -560,7 +561,7 @@ export default function CompanyManager() {
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+        <div className="hide-on-mobile" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
           <span style={{ fontSize: "0.8rem", fontWeight: 650, color: "var(--text-muted)" }}>
             Industry:
           </span>

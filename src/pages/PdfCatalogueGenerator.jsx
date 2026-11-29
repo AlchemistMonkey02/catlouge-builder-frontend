@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams, Link } from "react-router-dom";
 import {
   FileText,
@@ -150,6 +151,8 @@ export default function PdfCatalogueGenerator() {
   // Dynamic Studio Engine: "dynamic" (ODOP 41-Layout Designer with live photo & text editing) or "classic"
   const [studioEngine, setStudioEngine] = useState("dynamic");
   const [mobileStep, setMobileStep] = useState("company");
+  const [showAllCompanies, setShowAllCompanies] = useState(false);
+  const [activeQrEditItem, setActiveQrEditItem] = useState(null);
 
   // Template State - Defaults to Supreme Architectural (Exact Reference Format)
   const [templateId, setTemplateId] = useState("supreme_architectural");
@@ -949,8 +952,8 @@ export default function PdfCatalogueGenerator() {
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "0.85rem" }}>
-          {companies.map((comp) => {
+        <div className="company-picker-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "0.85rem" }}>
+          {(showAllCompanies ? companies : companies.slice(0, 6)).map((comp) => {
             const isSelected = comp._id === selectedCompanyId;
             return (
               <div
@@ -1013,6 +1016,30 @@ export default function PdfCatalogueGenerator() {
               </div>
             );
           })}
+        </div>
+        {companies.length > 6 && (
+          <div style={{ display: "flex", justifyContent: "center", marginTop: "0.85rem" }}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setShowAllCompanies((prev) => !prev)}
+            >
+              {showAllCompanies ? "Show Less" : `Load More (${companies.length - 6} more)`}
+            </button>
+          </div>
+        )}
+        <div className="mobile-step-footer">
+          <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>Step 1 of 4</span>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => {
+              setMobileStep("qr");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            Next: Step 2 →
+          </button>
         </div>
       </div>
 
@@ -1146,6 +1173,30 @@ export default function PdfCatalogueGenerator() {
             );
           })}
         </div>
+        {companies.length > 6 && (
+          <div style={{ display: "flex", justifyContent: "center", marginTop: "0.85rem" }}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setShowAllCompanies((prev) => !prev)}
+            >
+              {showAllCompanies ? "Show Less" : `Load More (${companies.length - 6} more)`}
+            </button>
+          </div>
+        )}
+        <div className="mobile-step-footer">
+          <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>Step 1 of 4</span>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => {
+              setMobileStep("qr");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            Next: Step 2 →
+          </button>
+        </div>
       </div>
 
       {/* REAL-TIME TEMPLATE DESIGN STUDIO (Colors, Typography, Layouts, Fields, Custom Designs) */}
@@ -1205,7 +1256,7 @@ export default function PdfCatalogueGenerator() {
       )}
 
       {/* STEP 2.5: INTERACTIVE QR CODE STUDIO & BUSINESS PROFILE LINKS */}
-      <div className="card no-print" style={{ marginBottom: "1.25rem", padding: "1.25rem", borderRadius: "16px", border: "1px solid var(--border-subtle)", background: "var(--bg-card)", boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.04)" }}>
+      <div className={`card no-print mobile-step-panel ${mobileStep === "qr" ? "is-active" : ""}`} style={{ marginBottom: "1.25rem", padding: "1.25rem", borderRadius: "16px", border: "1px solid var(--border-subtle)", background: "var(--bg-card)", boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.04)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: isQrStudioOpen ? "1.25rem" : "0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <div style={{ width: "42px", height: "42px", borderRadius: "10px", background: "var(--primary-light)", border: "1px solid var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--primary)", flexShrink: 0 }}>
@@ -1445,6 +1496,8 @@ export default function PdfCatalogueGenerator() {
                       {/* QR Preview Tile */}
                       <div style={{ width: "84px", flexShrink: 0, textAlign: "center" }}>
                         <div
+                          onClick={() => setActiveQrEditItem(item)}
+                          title="Click to enter or edit link & generate QR"
                           style={{
                             width: "84px",
                             height: "84px",
@@ -1456,6 +1509,7 @@ export default function PdfCatalogueGenerator() {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
+                            cursor: "pointer",
                           }}
                         >
                           {qrDataUrls[item.key] ? (
@@ -1475,23 +1529,53 @@ export default function PdfCatalogueGenerator() {
                             rel="noopener noreferrer"
                             className="qr-click-btn"
                             style={{
+                              marginTop: "6px",
+                              width: "100%",
                               fontSize: "0.72rem",
-                              color: "#ffffff",
-                              background: item.accentColor || "var(--primary, #2563eb)",
-                              fontWeight: 700,
-                              padding: "2px 10px",
-                              borderRadius: "99px",
+                              color: item.accentColor || "var(--primary, #2563eb)",
+                              background: "transparent",
+                              border: `1px solid ${item.accentColor || "var(--primary, #2563eb)"}40`,
+                              fontWeight: 600,
+                              padding: "4px 6px",
+                              borderRadius: "6px",
                               textDecoration: "none",
-                              margin: "6px 0 3px",
                               display: "inline-flex",
                               alignItems: "center",
-                              gap: "3px",
-                              boxShadow: "0 1px 4px rgba(0,0,0,0.15)"
+                              justifyContent: "center",
+                              gap: "4px",
+                              whiteSpace: "nowrap",
                             }}
                           >
                             Click here ↗
                           </a>
                         )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setActiveQrEditItem(item);
+                          }}
+                          style={{
+                            marginTop: "6px",
+                            width: "100%",
+                            fontSize: "0.72rem",
+                            fontWeight: 700,
+                            color: "var(--text-primary)",
+                            background: "var(--bg-surface, #f8fafc)",
+                            border: "1px solid var(--border-subtle)",
+                            borderRadius: "6px",
+                            padding: "4px 6px",
+                            cursor: "pointer",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: "4px",
+                          }}
+                          title="Enter link to generate QR code"
+                        >
+                          Edit Link
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleDownloadQr(item.downloadName, qrDataUrls[item.key])}
@@ -1519,7 +1603,7 @@ export default function PdfCatalogueGenerator() {
                       </div>
 
                       {/* URL input and action buttons */}
-                      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <div className="qr-card-inline-controls" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
                         <input
                           type="text"
                           className="input-field"
@@ -1585,10 +1669,32 @@ export default function PdfCatalogueGenerator() {
             </div>
           </div>
         )}
+        <div className="mobile-step-footer">
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => {
+              setMobileStep("company");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            ← Step 1
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => {
+              setMobileStep("products");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            Next: Step 3 →
+          </button>
+        </div>
       </div>
 
       {/* STEP 3: PRODUCTS CHECKLIST */}
-      <div className="card no-print" style={{ marginBottom: "1.5rem", padding: "1.25rem", border: "1px solid var(--border-medium)" }}>
+      <div className={`card no-print mobile-step-panel ${mobileStep === "products" ? "is-active" : ""}`} style={{ marginBottom: "1.5rem", padding: "1.25rem", border: "1px solid var(--border-medium)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.85rem", flexWrap: "wrap", gap: "0.5rem" }}>
           <div style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Boxes size={20} color="var(--primary)" />
@@ -1702,6 +1808,28 @@ export default function PdfCatalogueGenerator() {
             })}
           </div>
         )}
+        <div className="mobile-step-footer">
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => {
+              setMobileStep("qr");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            ← Step 2
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => {
+              setMobileStep("studio");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            Next: Templates →
+          </button>
+        </div>
       </div>
 
       {/* STEP 4: DYNAMIC CATALOGUE STUDIO / LIVE PREVIEW */}
@@ -2660,6 +2788,142 @@ export default function PdfCatalogueGenerator() {
           </div>
         </div>
       )}
+
+      {activeQrEditItem && createPortal(
+        <div
+          className="no-print"
+          onClick={() => setActiveQrEditItem(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(15, 23, 42, 0.55)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "1rem",
+          }}
+        >
+          <div
+            className="card"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: "relative",
+              width: "100%",
+              maxWidth: "380px",
+              padding: "1.25rem",
+              borderRadius: "16px",
+              background: "var(--bg-card, #ffffff)",
+              boxShadow: "0 20px 40px rgba(15, 23, 42, 0.22)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.9rem",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: "2.25rem" }}>
+              <div style={{ fontWeight: 800, fontSize: "1rem", color: "var(--text-primary)" }}>
+                {activeQrEditItem.title}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveQrEditItem(null)}
+              aria-label="Close"
+              style={{
+                position: "absolute",
+                top: "12px",
+                right: "12px",
+                width: "32px",
+                height: "32px",
+                borderRadius: "50%",
+                border: "1px solid var(--border-subtle, #cbd5e1)",
+                background: "var(--bg-surface, #f8fafc)",
+                color: "var(--text-primary, #0f172a)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                fontSize: "0.95rem",
+                lineHeight: 1,
+                padding: 0,
+              }}
+            >
+              ✕
+            </button>
+
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              <div
+                style={{
+                  width: "140px",
+                  height: "140px",
+                  background: "#ffffff",
+                  borderRadius: "12px",
+                  padding: "8px",
+                  border: "1px solid var(--border-subtle)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {qrDataUrls[activeQrEditItem.key] ? (
+                  <img
+                    src={qrDataUrls[activeQrEditItem.key]}
+                    alt={`${activeQrEditItem.title} QR`}
+                    style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                  />
+                ) : (
+                  <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>Generating...</span>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
+                Enter Link / URL to Generate QR Code
+              </label>
+              <input
+                type="text"
+                className="input-field"
+                autoFocus
+                placeholder={activeQrEditItem.placeholder || "https://..."}
+                value={qrLinks[activeQrEditItem.key] || ""}
+                onChange={(e) => setQrLinks((prev) => ({ ...prev, [activeQrEditItem.key]: e.target.value }))}
+                style={{ width: "100%", padding: "0.6rem 0.75rem", fontSize: "0.88rem" }}
+              />
+            </div>
+
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => {
+                    const val = qrLinks[activeQrEditItem.key] || "";
+                    if (val) navigator.clipboard?.writeText(val);
+                  }}
+                >
+                  Copy
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => handleDownloadQr(activeQrEditItem.downloadName, qrDataUrls[activeQrEditItem.key])}
+                >
+                  PNG
+                </button>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setActiveQrEditItem(null)}
+              >
+                Generate & Done
+              </button>
+            </div>
+          </div>
+        </div>
+      , document.body)}
       </div>
     </div>
   );

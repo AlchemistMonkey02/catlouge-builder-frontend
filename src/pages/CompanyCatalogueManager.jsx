@@ -25,12 +25,14 @@ import {
   Eye,
   FileSpreadsheet,
   Scissors,
+  Camera,
 } from "lucide-react";
 import ImageUpscaleModal from "../components/ImageUpscaleModal";
 import RemoveBgModal from "../components/RemoveBgModal";
 import ProductImagePreviewModal from "../components/ProductImagePreviewModal";
 import CompanyDataBankModal from "../components/CompanyDataBankModal";
 import ProductSheetUploadModal from "../components/ProductSheetUploadModal";
+import MobileBottomSheet from "../components/mobile/MobileBottomSheet";
 import {
   fetchCompanies,
   fetchCatalogueProducts,
@@ -1064,6 +1066,8 @@ export default function CompanyCatalogueManager() {
   };
 
   const [removeBgModal, setRemoveBgModal] = useState({ isOpen: false, productId: null, imageSrc: null });
+  const [isImageSourceSheetOpen, setIsImageSourceSheetOpen] = useState(false);
+  const [productAddedBanner, setProductAddedBanner] = useState(false);
 
   const handleApplyRemoveBgImage = async (cutoutImage) => {
     const targetId = removeBgModal.productId;
@@ -1253,6 +1257,7 @@ export default function CompanyCatalogueManager() {
         if (created?.data) {
           setProducts((prev) => [created.data, ...prev]);
         }
+        setProductAddedBanner(true);
       }
       setIsProductModalOpen(false);
       setEditingProductId(null);
@@ -1444,7 +1449,7 @@ export default function CompanyCatalogueManager() {
               </div>
             ) : (
               <img
-                src={company.logoUrl}
+                src={company.logoUrl || company.logo}
                 alt={company.name}
                 onError={() => setIsLogoFailed(true)}
                 style={{
@@ -1538,6 +1543,7 @@ export default function CompanyCatalogueManager() {
           </div>
 
           <div
+            className="company-stat-wrapper"
             style={{
               display: "flex",
               alignItems: "center",
@@ -1548,7 +1554,7 @@ export default function CompanyCatalogueManager() {
               border: "1px solid var(--border-subtle)",
             }}
           >
-            <div style={{ textAlign: "right" }}>
+            <div className="company-stat-box" style={{ textAlign: "right" }}>
               <div style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--primary)", lineHeight: 1.1 }}>
                 {products.length}
               </div>
@@ -1556,6 +1562,44 @@ export default function CompanyCatalogueManager() {
                 Products Catalogued
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {productAddedBanner && (
+        <div
+          className="card no-print"
+          style={{
+            marginBottom: "1rem",
+            padding: "0.9rem 1.15rem",
+            background: "var(--success-bg)",
+            border: "1px solid rgba(4, 120, 87, 0.3)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "0.75rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--success)", fontWeight: 700, fontSize: "0.92rem" }}>
+            <CheckCircle size={18} />
+            <span>Product added successfully!</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => navigate(`/pdf-generator?companyId=${companyId}`)}
+            >
+              <FileText size={14} /> Create Catalogue
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setProductAddedBanner(false)}
+            >
+              Dismiss
+            </button>
           </div>
         </div>
       )}
@@ -2510,11 +2554,15 @@ export default function CompanyCatalogueManager() {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-                  <label className="btn btn-secondary btn-sm" style={{ cursor: "pointer", display: "inline-flex", gap: "6px", fontWeight: 700 }}>
+                <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ cursor: "pointer", display: "inline-flex", gap: "6px", fontWeight: 700 }}
+                    onClick={() => setIsImageSourceSheetOpen(true)}
+                  >
                     <Upload size={14} /> Upload &amp; Upscale
-                    <input type="file" accept="image/*" style={{ display: "none" }} onChange={handleImageFileUpload} />
-                  </label>
+                  </button>
                   <input
                     type="text"
                     className="input-field"
@@ -3244,6 +3292,48 @@ export default function CompanyCatalogueManager() {
         imageSrc={removeBgModal.imageSrc}
         onApply={handleApplyRemoveBgImage}
       />
+
+      <MobileBottomSheet
+        isOpen={isImageSourceSheetOpen}
+        onClose={() => setIsImageSourceSheetOpen(false)}
+        title="Add Product Image"
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+          <label
+            className="btn btn-primary"
+            style={{ width: "100%", justifyContent: "center", cursor: "pointer", minHeight: "46px" }}
+          >
+            <Camera size={18} />
+            <span>Capture Photo (Camera)</span>
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                setIsImageSourceSheetOpen(false);
+                handleImageFileUpload(e);
+              }}
+            />
+          </label>
+          <label
+            className="btn btn-secondary"
+            style={{ width: "100%", justifyContent: "center", cursor: "pointer", minHeight: "46px" }}
+          >
+            <Upload size={18} />
+            <span>Upload from Device / Gallery</span>
+            <input
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                setIsImageSourceSheetOpen(false);
+                handleImageFileUpload(e);
+              }}
+            />
+          </label>
+        </div>
+      </MobileBottomSheet>
 
       {/* Full-Resolution Product Image Preview Modal */}
       <ProductImagePreviewModal

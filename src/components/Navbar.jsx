@@ -188,25 +188,6 @@ export default function Navbar() {
           })}
         </div>
 
-        <Link
-          to="/login"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.4rem",
-            textDecoration: "none",
-            cursor: "pointer",
-            fontSize: "0.84rem",
-            fontWeight: 600,
-            color: "var(--text-secondary)",
-            padding: "0.35rem 0.5rem",
-          }}
-          title="Admin Account"
-        >
-          <ShieldCheck size={15} style={{ color: "var(--primary)" }} />
-          <span>Admin Portal</span>
-        </Link>
-
         <div
           style={{
             display: "flex",
@@ -267,13 +248,6 @@ export default function Navbar() {
       >
         <FileText size={18} />
         <span>PDF Studio</span>
-      </Link>
-      <Link
-        to="/login"
-        className={`mobile-nav-item ${location.pathname === "/login" ? "active" : ""}`}
-      >
-        <ShieldCheck size={18} />
-        <span>Admin</span>
       </Link>
       <button
         type="button"

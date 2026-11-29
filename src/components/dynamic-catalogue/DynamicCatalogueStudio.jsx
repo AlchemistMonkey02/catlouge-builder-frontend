@@ -843,7 +843,7 @@ export default function DynamicCatalogueStudio({
   }, [company?._id, company?.name, company?.odopProduct, company?.district]);
 
   // Sidebar Tool Tabs: "edit-text", "edit-photos", "templates", "copywriting"
-  const [sidebarTab, setSidebarTab] = useState("edit-text");
+  const [sidebarTab, setSidebarTab] = useState("templates");
 
   // Catalogue Text Overrides
   const [textOverrides, setTextOverrides] = useState({
