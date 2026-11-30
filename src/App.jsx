@@ -2,6 +2,8 @@ import React from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import AdminLogin from "./pages/AdminLogin";
+import LandingPage from "./pages/LandingPage";
+import SelectCategory from "./pages/SelectCategory";
 import CompanyManager from "./pages/CompanyManager";
 import CompanyCatalogueManager from "./pages/CompanyCatalogueManager";
 import PdfCatalogueGenerator from "./pages/PdfCatalogueGenerator";
@@ -28,7 +30,9 @@ export default function App() {
   const location = useLocation();
   const isLiveViewer = /^\/(c|live|catalogues)\//i.test(location.pathname);
   const isLoginPage = location.pathname === "/login";
-  const hideChrome = isLiveViewer || isLoginPage;
+  const isLandingPage = location.pathname === "/";
+  const isSelectCategory = location.pathname === "/select-category";
+  const hideChrome = isLiveViewer || isLoginPage || isLandingPage || isSelectCategory;
 
   return (
     <div className={`app-container ${isLiveViewer ? "live-viewer-active" : ""}`} style={isLiveViewer ? { minHeight: "100vh", height: "100vh", overflow: "hidden" } : undefined}>
@@ -39,9 +43,10 @@ export default function App() {
         <Route path="/live/:id" element={<LiveCatalogueViewer />} />
         <Route path="/catalogues/:id" element={<LiveCatalogueViewer />} />
 
-        {/* Core Direct Workflow: Login -> Companies -> Add Products -> Generate PDF */}
+        {/* Core Direct Workflow: Landing -> Login -> Companies -> Add Products -> Generate PDF */}
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<AdminLogin />} />
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/select-category" element={<RequireAuth><SelectCategory /></RequireAuth>} />
         <Route path="/companies" element={<RequireAuth><CompanyManager /></RequireAuth>} />
         <Route path="/companies/:companyId/catalogue" element={<RequireAuth><CompanyCatalogueManager /></RequireAuth>} />
         <Route path="/ai-studio" element={<RequireAuth><AiProductStudio /></RequireAuth>} />

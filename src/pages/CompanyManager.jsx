@@ -124,13 +124,23 @@ export default function CompanyManager() {
         list = compRes;
       }
 
+      const userCat = (localStorage.getItem("user_product_category") || "").trim().toLowerCase();
+      if (userCat && userCat !== "general") {
+        list = list.filter((c) => {
+          const odop = (c.odopProduct || "").toLowerCase();
+          const ind = (c.industry || "").toLowerCase();
+          const name = (c.name || "").toLowerCase();
+          return odop.includes(userCat) || ind.includes(userCat) || name.includes(userCat);
+        });
+      }
+
       setCompanies(list);
 
-      // Live digital catalogue count from server API
-      if (recRes && recRes.count !== undefined) {
-        setCatalogueCount(recRes.count);
-      } else if (recRes && Array.isArray(recRes.data)) {
-        setCatalogueCount(recRes.data.length);
+      // Live digital catalogue count scoped to the user's visible companies
+      const visibleCompanyIds = new Set(list.map((c) => c._id));
+      if (recRes && Array.isArray(recRes.data)) {
+        const scopedCount = recRes.data.filter((r) => visibleCompanyIds.has(r.companyId)).length;
+        setCatalogueCount(scopedCount);
       } else {
         setCatalogueCount(list.length);
       }
@@ -142,6 +152,14 @@ export default function CompanyManager() {
         if (target) {
           openEditModal(target);
         }
+      } else if (searchParams.get("create") === "1") {
+        const userCat = localStorage.getItem("user_product_category") || "General";
+        setEditingCompanyId(null);
+        setFormData({ ...EMPTY_FORM, odopProduct: userCat, industry: userCat });
+        setLogoPreview("");
+        setActiveTab("general");
+        setSaveSuccess(false);
+        setIsModalOpen(true);
       }
     } catch (err) {
       console.error("Error loading companies from API:", err);
@@ -152,8 +170,13 @@ export default function CompanyManager() {
   };
 
   const openCreateModal = () => {
+    const userCat = localStorage.getItem("user_product_category") || "General";
     setEditingCompanyId(null);
-    setFormData(EMPTY_FORM);
+    setFormData({
+      ...EMPTY_FORM,
+      odopProduct: userCat,
+      industry: userCat,
+    });
     setLogoPreview("");
     setActiveTab("general");
     setSaveSuccess(false);
@@ -210,8 +233,9 @@ export default function CompanyManager() {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingCompanyId(null);
-    if (searchParams.get("edit")) {
+    if (searchParams.get("edit") || searchParams.get("create")) {
       searchParams.delete("edit");
+      searchParams.delete("create");
       setSearchParams(searchParams);
     }
   };
@@ -349,7 +373,7 @@ export default function CompanyManager() {
       <div
         className="company-stats-grid"
         style={{
-          display: "grid",
+          display: "none",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
           gap: "1rem",
           marginBottom: "1.5rem",
@@ -559,36 +583,6 @@ export default function CompanyManager() {
               Clear
             </button>
           )}
-        </div>
-
-        <div className="hide-on-mobile" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-          <span style={{ fontSize: "0.8rem", fontWeight: 650, color: "var(--text-muted)" }}>
-            Industry:
-          </span>
-          {["all", ...new Set(companies.map((c) => c.industry).filter(Boolean))].map((ind) => {
-            const isSel = selectedIndustry === ind;
-            return (
-              <button
-                key={ind}
-                type="button"
-                onClick={() => setSelectedIndustry(ind)}
-                style={{
-                  padding: "4px 6px",
-                  fontSize: "0.8rem",
-                  fontWeight: isSel ? 700 : 500,
-                  borderRadius: "4px",
-                  background: "transparent",
-                  color: isSel ? "var(--primary)" : "var(--text-muted)",
-                  border: "none",
-                  borderBottom: isSel ? "2px solid var(--primary)" : "2px solid transparent",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease",
-                }}
-              >
-                {ind === "all" ? "All Industries" : ind}
-              </button>
-            );
-          })}
         </div>
       </div>
 
@@ -1124,11 +1118,13 @@ export default function CompanyManager() {
                       <MapPin size={16} style={{ color: "var(--primary)" }} />
                       Registered District &amp; ODOP Product Category
                     </label>
-                    <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 10px 0" }}>
-                      Type your official district and product below (or click a quick preset to auto-fill):
-                    </p>
+                    {!localStorage.getItem("user_product_category") && (
+                      <>
+                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "0 0 10px 0" }}>
+                          Type your official district and product below (or click a quick preset to auto-fill):
+                        </p>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "0.6rem", marginBottom: "0.75rem" }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "0.6rem", marginBottom: "0.75rem" }}>
                       {[
                         {
                           product: "Kota Doria",
@@ -1195,6 +1191,8 @@ export default function CompanyManager() {
                         );
                       })}
                     </div>
+                      </>
+                    )}
 
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                       <div>
@@ -1204,8 +1202,9 @@ export default function CompanyManager() {
                         <input
                           type="text"
                           className="input-field"
-                          style={{ paddingLeft: "0.85rem" }}
+                          style={{ paddingLeft: "0.85rem", opacity: localStorage.getItem("user_product_category") ? 0.75 : 1 }}
                           value={formData.odopProduct || ""}
+                          readOnly={Boolean(localStorage.getItem("user_product_category"))}
                           placeholder="e.g. Garlic, Kota Stone, Sandstone, Handloom, Spices"
                           onChange={(e) => setFormData({ ...formData, odopProduct: e.target.value })}
                         />

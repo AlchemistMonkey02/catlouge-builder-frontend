@@ -448,7 +448,17 @@ export default function PdfCatalogueGenerator() {
           if (bIdx !== -1) return 1;
           return 0;
         });
-        setCompanies(sorted);
+        const userCat = (localStorage.getItem("user_product_category") || "").trim().toLowerCase();
+        const filteredCompanies =
+          userCat && userCat !== "general"
+            ? sorted.filter((c) => {
+                const odop = (c.odopProduct || "").toLowerCase();
+                const ind = (c.industry || "").toLowerCase();
+                const name = (c.name || "").toLowerCase();
+                return odop.includes(userCat) || ind.includes(userCat) || name.includes(userCat);
+              })
+            : sorted;
+        setCompanies(filteredCompanies);
 
         let savedCompanyId = null;
         try {
@@ -459,11 +469,10 @@ export default function PdfCatalogueGenerator() {
         if (!match && savedCompanyId) {
           match = sorted.find((c) => c._id === savedCompanyId);
         }
-        if (!match) {
-          match = sorted[0];
+        if (match) {
+          chosenCompanyId = match._id;
+          setSelectedCompanyId(chosenCompanyId);
         }
-        chosenCompanyId = match ? match._id : sorted[0]._id;
-        setSelectedCompanyId(chosenCompanyId);
       }
 
       if (prodRes.data?.products) {
@@ -576,15 +585,7 @@ export default function PdfCatalogueGenerator() {
       );
     }
 
-    // 3. Match from allProducts compatible with targetFam
-    if (compProds.length === 0) {
-      compProds = allProducts.filter((p) => isProductCompatibleWithFamily(p, targetFam));
-    }
-
-    // 4. Default to authentic demo products for this family (NEVER bleed into other categories)
-    if (compProds.length === 0) {
-      compProds = SPECIALTY_DEMO_PRODUCTS[targetFam] || [];
-    }
+    setSelectedProductIds(compProds.map((p) => p._id));
 
     setSelectedProductIds(compProds.map((p) => p._id));
     syncAndGenerateQrs(comp);
@@ -1421,15 +1422,15 @@ export default function PdfCatalogueGenerator() {
                     key={item.key}
                     style={{
                       background: isSelected ? "var(--bg-surface-elevated)" : "var(--bg-surface)",
-                      padding: "1rem",
-                      borderRadius: "14px",
+                      padding: "0.7rem 0.85rem",
+                      borderRadius: "12px",
                       border: isSelected ? `1.5px solid ${item.accentColor}` : "1px solid var(--border-subtle)",
                       boxShadow: isSelected ? `0 8px 24px -4px ${item.accentColor}20, 0 2px 6px -1px rgba(0, 0, 0, 0.04)` : "0 1px 3px rgba(0, 0, 0, 0.02)",
                       position: "relative",
                       transition: "all 0.2s ease",
                       display: "flex",
                       flexDirection: "column",
-                      gap: "0.85rem",
+                      gap: "0.5rem",
                       opacity: isSelected ? 1 : 0.68,
                     }}
                   >
@@ -1494,13 +1495,13 @@ export default function PdfCatalogueGenerator() {
                     {/* Card Body: QR preview + Input */}
                     <div style={{ display: "flex", gap: "0.85rem", alignItems: "center" }}>
                       {/* QR Preview Tile */}
-                      <div style={{ width: "84px", flexShrink: 0, textAlign: "center" }}>
+                      <div style={{ width: "68px", flexShrink: 0, textAlign: "center" }}>
                         <div
                           onClick={() => setActiveQrEditItem(item)}
                           title="Click to enter or edit link & generate QR"
                           style={{
-                            width: "84px",
-                            height: "84px",
+                            width: "68px",
+                            height: "68px",
                             background: "#ffffff",
                             borderRadius: "10px",
                             padding: "5px",
@@ -1522,35 +1523,9 @@ export default function PdfCatalogueGenerator() {
                             <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>Generating...</span>
                           )}
                         </div>
-                        {qrLinks[item.key] && (
-                          <a
-                            href={qrLinks[item.key]}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="qr-click-btn"
-                            style={{
-                              marginTop: "6px",
-                              width: "100%",
-                              fontSize: "0.72rem",
-                              color: item.accentColor || "var(--primary, #2563eb)",
-                              background: "transparent",
-                              border: `1px solid ${item.accentColor || "var(--primary, #2563eb)"}40`,
-                              fontWeight: 600,
-                              padding: "4px 6px",
-                              borderRadius: "6px",
-                              textDecoration: "none",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              gap: "4px",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            Click here ↗
-                          </a>
-                        )}
                         <button
                           type="button"
+                          className="qr-edit-link-btn"
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();

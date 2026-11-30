@@ -574,11 +574,12 @@ export async function qrDataUrl(text) {
   }
 }
 
-export function qrPageHtml(info, sel, qrList) {
+export function qrPageHtml(info, sel, qrList, colorOverride) {
   const list = qrList && qrList.length ? qrList : [];
   if (!list.length) return '';
 
-  const th = (typeof window !== 'undefined' && window.TplColor && sel.theme ? recolorTheme(sel.theme, window.TplColor) : sel.theme) || {};
+  const activeColor = colorOverride || (typeof window !== 'undefined' ? window.TplColor : null);
+  const th = (activeColor && sel.theme ? recolorTheme(sel.theme, activeColor) : sel.theme) || {};
   const bg = th.bg || '#fbfaf7';
   const ink = th.ink || '#1f2433';
   const acc = th.acc || th.accent || th.gold || '#2c3e91';
@@ -907,7 +908,7 @@ export async function buildCatalogue({
 
   const pgs = sel.mod.render(themedSel, ctx);
   if (includeQr && qrs.length > 0) {
-    const qp = qrPageHtml(info, sel, qrs);
+    const qp = qrPageHtml(info, sel, qrs, colorOverride);
     if (qp) pgs.push(qp);
   }
 

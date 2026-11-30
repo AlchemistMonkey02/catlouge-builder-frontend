@@ -952,7 +952,12 @@ export default function DynamicCatalogueStudio({
       }
     }
 
-    // 2. Fallback to allProducts matching this family
+    // If a real company is selected and has no products yet, return [] (do not pull other companies' or demo products)
+    if (company?._id) {
+      return [];
+    }
+
+    // 2. Fallback to allProducts matching this family (only when no company is selected)
     const matchingAll = (allProducts || []).filter(p => isProductCompatibleWithFamily(p, fam));
     if (matchingAll.length > 0) {
       return matchingAll;
@@ -1587,11 +1592,23 @@ export default function DynamicCatalogueStudio({
       { key: "simple", title: " Modern & Clean Signatures", desc: "Versatile, structured card grids, spec rows, masonry & contact closing", fam: "simple" }
     ];
 
-    return groups.map(g => {
+    const rawCat = (localStorage.getItem("user_product_category") || company?.odopProduct || "").trim().toLowerCase();
+    let visibleGroups = groups;
+    if (rawCat.includes("garlic")) {
+      visibleGroups = groups.filter((g) => g.key === "garlic");
+    } else if (rawCat.includes("kota stone")) {
+      visibleGroups = groups.filter((g) => g.key === "kotastone");
+    } else if (rawCat.includes("sandstone") || rawCat.includes("sand stone")) {
+      visibleGroups = groups.filter((g) => g.key === "sandstone");
+    } else if (rawCat.includes("kota doria") || rawCat.includes("doria")) {
+      visibleGroups = groups.filter((g) => g.key === "kotadoria");
+    }
+
+    return visibleGroups.map(g => {
       const items = TEMPLATE_REGISTRY.filter(r => r.fam === g.fam);
       return { ...g, items };
     });
-  }, []);
+  }, [company?.odopProduct]);
 
   // Initialize text defaults and auto-align copywriting based on activeCompany & selected template
   useEffect(() => {
@@ -2420,8 +2437,9 @@ export default function DynamicCatalogueStudio({
       <div
         className="card"
         style={{
-          background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
-          border: "1px solid rgba(255, 255, 255, 0.12)",
+          background: "var(--bg-card)",
+          border: "1px solid var(--border-subtle)",
+          boxShadow: "var(--shadow-sm)",
           padding: "1rem 1.25rem",
           display: "flex",
           justifyContent: "space-between",
@@ -2437,18 +2455,18 @@ export default function DynamicCatalogueStudio({
               width: "42px",
               height: "42px",
               borderRadius: "10px",
-              background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+              background: "var(--primary-light)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#ffffff"
+              color: "var(--primary)"
             }}
           >
             <Sparkles size={22} />
           </div>
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <h2 style={{ fontSize: "1.2rem", fontWeight: 800, color: "#ffffff", margin: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <h2 style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--text-primary)", margin: 0 }}>
                 Dynamic Catalogue Studio
               </h2>
               <span
@@ -2456,9 +2474,9 @@ export default function DynamicCatalogueStudio({
                   fontSize: "0.72rem",
                   padding: "3px 8px",
                   borderRadius: "99px",
-                  background: "rgba(16, 185, 129, 0.2)",
-                  color: "#34d399",
-                  border: "1px solid rgba(52, 211, 153, 0.4)",
+                  background: "#ecfdf5",
+                  color: "#047857",
+                  border: "1px solid #a7f3d0",
                   fontWeight: 700,
                   display: "inline-flex",
                   alignItems: "center",
@@ -2472,9 +2490,9 @@ export default function DynamicCatalogueStudio({
                   fontSize: "0.72rem",
                   padding: "3px 10px",
                   borderRadius: "99px",
-                  background: "rgba(59, 130, 246, 0.2)",
-                  color: "#60a5fa",
-                  border: "1px solid rgba(96, 165, 250, 0.4)",
+                  background: "#eff6ff",
+                  color: "#1d4ed8",
+                  border: "1px solid #bfdbfe",
                   fontWeight: 700,
                   display: "inline-flex",
                   alignItems: "center",
@@ -2488,9 +2506,9 @@ export default function DynamicCatalogueStudio({
                   fontSize: "0.72rem",
                   padding: "3px 10px",
                   borderRadius: "99px",
-                  background: "rgba(245, 158, 11, 0.2)",
-                  color: "#fbbf24",
-                  border: "1px solid rgba(251, 191, 36, 0.4)",
+                  background: "#fffbeb",
+                  color: "#b45309",
+                  border: "1px solid #fde68a",
                   fontWeight: 700,
                   display: "inline-flex",
                   alignItems: "center",
@@ -2500,17 +2518,17 @@ export default function DynamicCatalogueStudio({
                  ODOP: {catalogInfo?.odopProduct || company?.odopProduct || "Verified Product"}
               </span>
             </div>
-            <div style={{ fontSize: "0.82rem", color: "#94a3b8", marginTop: "2px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: "2px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <span>
-                Layout: <strong style={{ color: "#f8fafc" }}>{selectedTemplate?.title || selectedUid}</strong>
+                Layout: <strong style={{ color: "var(--text-primary)" }}>{selectedTemplate?.title || selectedUid}</strong>
               </span>
               <button
                 type="button"
                 onClick={() => setSidebarTab("templates")}
                 style={{
-                  background: "rgba(139, 92, 246, 0.15)",
-                  border: "1px solid #8b5cf6",
-                  color: "#c4b5fd",
+                  background: "#f5f3ff",
+                  border: "1px solid #ddd6fe",
+                  color: "#6d28d9",
                   padding: "1px 8px",
                   borderRadius: "6px",
                   fontSize: "0.72rem",

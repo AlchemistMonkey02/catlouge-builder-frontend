@@ -1,41 +1,82 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sparkles, ShieldCheck, ArrowRight, Lock, Mail, Building2 } from "lucide-react";
+import { Sparkles, ArrowRight, Lock, Mail, User, Phone } from "lucide-react";
+import api from "../services/api";
 
 export default function AdminLogin({ onLoginSuccess }) {
-  const [email, setEmail] = useState("admin@aibrands.com");
-  const [password, setPassword] = useState("admin123");
+  const [mode, setMode] = useState("login"); // "login" | "register"
+  const [username, setUsername] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      localStorage.setItem("admin_logged_in", "true");
-      localStorage.setItem("admin_name", "Administrator");
-      localStorage.setItem("admin_email", email);
-      if (onLoginSuccess) onLoginSuccess();
+  const saveSessionAndRedirect = (userData, isNewSignup = false) => {
+    localStorage.setItem("token", userData.token);
+    localStorage.setItem("admin_logged_in", "true");
+    localStorage.setItem("admin_name", userData.username || userData.name || "User");
+    localStorage.setItem("admin_email", userData.email || "");
+    localStorage.setItem("user_product_category", userData.productCategory || "");
+    localStorage.setItem("user_profile", JSON.stringify(userData));
+    if (onLoginSuccess) onLoginSuccess();
+    if (isNewSignup) {
+      navigate("/select-category");
+    } else {
       navigate("/companies");
-    }, 400);
+    }
   };
 
-  const handleQuickDemoLogin = () => {
-    localStorage.setItem("admin_logged_in", "true");
-    localStorage.setItem("admin_name", "Administrator");
-    localStorage.setItem("admin_email", "admin@aibrands.com");
-    if (onLoginSuccess) onLoginSuccess();
-    navigate("/companies");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      if (mode === "register") {
+        const res = await api.post("/auth/register", {
+          username: username.trim(),
+          name: username.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          password,
+        });
+        if (res.data?.success && res.data?.data?.token) {
+          saveSessionAndRedirect(res.data.data, true);
+          return;
+        }
+        setError(res.data?.message || "Registration failed.");
+      } else {
+        const res = await api.post("/auth/login", {
+          username: username.trim(),
+          email: username.trim(),
+          password,
+        });
+        if (res.data?.success && res.data?.data?.token) {
+          saveSessionAndRedirect(res.data.data, false);
+          return;
+        }
+        setError(res.data?.message || "Invalid username or password.");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Authentication failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div
       style={{
-        minHeight: "85vh",
+        minHeight: "90vh",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "1.5rem",
+        padding: "1.25rem",
       }}
     >
       <div
@@ -43,55 +84,171 @@ export default function AdminLogin({ onLoginSuccess }) {
         style={{
           width: "100%",
           maxWidth: "440px",
-          padding: "2.5rem 2.25rem",
+          padding: "2rem 1.75rem",
           background: "var(--bg-card)",
           border: "1px solid var(--border-subtle)",
           boxShadow: "var(--shadow-lg)",
           borderRadius: "var(--radius-xl)",
         }}
       >
-        <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
+        <div style={{ textAlign: "center", marginBottom: "1.35rem" }}>
           <div
-            className="brand-icon-box"
-            style={{ width: "52px", height: "52px", margin: "0 auto 1rem" }}
-          >
-            <Sparkles size={28} />
-          </div>
-          <h2
             style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "1.65rem",
-              fontWeight: 800,
-              color: "var(--text-primary)",
-              letterSpacing: "-0.02em",
+              width: "52px",
+              height: "52px",
+              borderRadius: "14px",
+              background: "var(--primary-light)",
+              color: "var(--primary)",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              marginBottom: "0.75rem",
             }}
           >
-            Admin Catalogue Portal
-          </h2>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginTop: "4px" }}>
-            Sign in to create company profiles, manage product catalogues, and generate PDF exports.
+            <Sparkles size={26} />
+          </div>
+          <h1 style={{ fontSize: "1.45rem", fontWeight: 800, marginBottom: "0.25rem" }}>
+            {mode === "register" ? "Create Your Account" : "Sign In to Studio"}
+          </h1>
+          <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
+            {mode === "register"
+              ? "Sign up with your email, phone, username & password."
+              : "Login with your username and password."}
           </p>
         </div>
 
-        <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        {/* Mode Switcher */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "0.4rem",
+            background: "var(--bg-surface, #f1f5f9)",
+            padding: "4px",
+            borderRadius: "10px",
+            marginBottom: "1.25rem",
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setMode("login");
+              setError("");
+            }}
+            style={{
+              padding: "0.5rem",
+              borderRadius: "8px",
+              border: "none",
+              fontWeight: 700,
+              fontSize: "0.85rem",
+              cursor: "pointer",
+              background: mode === "login" ? "var(--bg-card, #ffffff)" : "transparent",
+              color: mode === "login" ? "var(--primary)" : "var(--text-secondary)",
+              boxShadow: mode === "login" ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
+            }}
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("register");
+              setError("");
+            }}
+            style={{
+              padding: "0.5rem",
+              borderRadius: "8px",
+              border: "none",
+              fontWeight: 700,
+              fontSize: "0.85rem",
+              cursor: "pointer",
+              background: mode === "register" ? "var(--bg-card, #ffffff)" : "transparent",
+              color: mode === "register" ? "var(--primary)" : "var(--text-secondary)",
+              boxShadow: mode === "register" ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
+            }}
+          >
+            Sign Up
+          </button>
+        </div>
+
+        {error && (
+          <div
+            style={{
+              background: "#fef2f2",
+              color: "#b91c1c",
+              border: "1px solid #fecaca",
+              borderRadius: "10px",
+              padding: "0.65rem 0.85rem",
+              fontSize: "0.82rem",
+              fontWeight: 600,
+              marginBottom: "1rem",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+          {mode === "register" && (
+            <>
+              <div>
+                <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text-secondary)" }}>
+                  Email Address
+                </label>
+                <div style={{ position: "relative" }}>
+                  <Mail size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+                  <input
+                    type="email"
+                    required
+                    className="input-field"
+                    placeholder="you@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    style={{ width: "100%", paddingLeft: "2.35rem" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text-secondary)" }}>
+                  Phone Number
+                </label>
+                <div style={{ position: "relative" }}>
+                  <Phone size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+                  <input
+                    type="tel"
+                    required
+                    className="input-field"
+                    placeholder="+91 98765 43210"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    style={{ width: "100%", paddingLeft: "2.35rem" }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
           <div>
-            <label style={{ fontSize: "0.8rem", color: "var(--text-secondary)", display: "block", marginBottom: "4px" }}>
-              Admin Email
+            <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text-secondary)" }}>
+              Username
             </label>
             <div style={{ position: "relative" }}>
-              <Mail size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+              <User size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
               <input
-                type="email"
+                type="text"
                 required
                 className="input-field"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                style={{ width: "100%", paddingLeft: "2.35rem" }}
               />
             </div>
           </div>
 
           <div>
-            <label style={{ fontSize: "0.8rem", color: "var(--text-secondary)", display: "block", marginBottom: "4px" }}>
+            <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text-secondary)" }}>
               Password
             </label>
             <div style={{ position: "relative" }}>
@@ -99,33 +256,36 @@ export default function AdminLogin({ onLoginSuccess }) {
               <input
                 type="password"
                 required
+                minLength={6}
                 className="input-field"
+                placeholder="Minimum 6 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                style={{ width: "100%", paddingLeft: "2.35rem" }}
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary btn-lg"
-            style={{ width: "100%", marginTop: "0.5rem" }}
             disabled={loading}
+            className="btn btn-primary"
+            style={{
+              width: "100%",
+              justifyContent: "center",
+              padding: "0.8rem",
+              fontSize: "0.95rem",
+              marginTop: "0.25rem",
+            }}
           >
-            <ShieldCheck size={18} /> {loading ? "Signing in..." : "Admin Sign In"}
+            {loading
+              ? "Please wait..."
+              : mode === "register"
+              ? "Sign Up & Continue"
+              : "Login"}
+            <ArrowRight size={17} />
           </button>
         </form>
-
-        <div style={{ marginTop: "1.25rem", textAlign: "center" }}>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            style={{ width: "100%", borderStyle: "dashed", borderColor: "rgba(99, 102, 241, 0.4)", color: "#a5b4fc" }}
-            onClick={handleQuickDemoLogin}
-          >
-             One-Click Instant Admin Access
-          </button>
-        </div>
       </div>
     </div>
   );

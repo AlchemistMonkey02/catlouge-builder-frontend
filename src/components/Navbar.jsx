@@ -28,6 +28,9 @@ export default function Navbar() {
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("admin_logged_in");
+    localStorage.removeItem("user_profile");
+    localStorage.removeItem("user_product_category");
+    localStorage.removeItem("last_selected_company_id");
     navigate("/login");
   };
 
