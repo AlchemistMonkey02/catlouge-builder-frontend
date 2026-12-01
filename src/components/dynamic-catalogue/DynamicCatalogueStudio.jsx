@@ -5209,10 +5209,10 @@ export default function DynamicCatalogueStudio({
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            justifyContent: "flex-start",
+            justifyContent: "center",
             overflowY: "auto",
             overflowX: "hidden",
-            padding: "24px 16px 60px 16px"
+            padding: "16px"
           }}
         >
           {/* Top Sticky HUD / Progress Card */}
