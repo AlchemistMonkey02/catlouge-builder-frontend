@@ -56,6 +56,17 @@ function RequireAuth({ children }) {
   return children;
 }
 
+function HomeRoute() {
+  const isMobileOrApp =
+    typeof window !== "undefined" &&
+    (window.innerWidth <= 768 || Boolean(window.ReactNativeWebView));
+  if (isMobileOrApp) {
+    const isLoggedIn = localStorage.getItem("admin_logged_in") === "true";
+    return <Navigate to={isLoggedIn ? "/companies" : "/login"} replace />;
+  }
+  return <LandingPage />;
+}
+
 export default function App() {
   const location = useLocation();
   const isLiveViewer = /^\/(c|live|catalogues)\//i.test(location.pathname);
@@ -75,8 +86,8 @@ export default function App() {
         <Route path="/live/:id" element={<LiveCatalogueViewer />} />
         <Route path="/catalogues/:id" element={<LiveCatalogueViewer />} />
 
-        {/* Core Direct Workflow: Landing -> Login -> Companies -> Add Products -> Generate PDF */}
-        <Route path="/" element={<LandingPage />} />
+        {/* Core Direct Workflow: Landing (desktop) / Login (mobile) -> Companies -> Add Products -> Generate PDF */}
+        <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<AdminLogin />} />
         <Route path="/select-category" element={<RequireAuth><SelectCategory /></RequireAuth>} />
         <Route path="/companies" element={<RequireAuth><CompanyManager /></RequireAuth>} />

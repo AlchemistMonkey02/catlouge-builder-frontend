@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { triggerFileDownload } from "../utils/mobileDownloadBridge";
 import {
   FileSpreadsheet,
   CheckCircle,
@@ -62,18 +63,23 @@ export default function ExportPublishingCenter() {
 
       if (format === "json") {
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${selectedMarketplace.toUpperCase()}_Export.json`;
-        a.click();
+        await triggerFileDownload({
+          blob,
+          filename: `${selectedMarketplace.toUpperCase()}_Export.json`,
+          mimeType: "application/json",
+        });
       } else {
-        const blob = new Blob([data]);
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${selectedMarketplace.toUpperCase()}_Catalogue_Export.${format === "csv" ? "csv" : "xlsx"}`;
-        a.click();
+        const ext = format === "csv" ? "csv" : "xlsx";
+        const mimeType =
+          ext === "csv"
+            ? "text/csv"
+            : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        const blob = new Blob([data], { type: mimeType });
+        await triggerFileDownload({
+          blob,
+          filename: `${selectedMarketplace.toUpperCase()}_Catalogue_Export.${ext}`,
+          mimeType,
+        });
       }
 
       runPreExportAudit(selectedMarketplace);

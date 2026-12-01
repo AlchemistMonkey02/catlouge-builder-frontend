@@ -699,9 +699,16 @@ export default function PdfCatalogueGenerator() {
 
   const handleDownloadQr = (name, dataUrl) => {
     if (!dataUrl) return;
+    const fname = `${(currentCompany.name || "company").toLowerCase().replace(/[^a-z0-9]/g, "_")}_${name}_qr.png`;
+    if (typeof window !== "undefined" && window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(
+        JSON.stringify({ type: "DOWNLOAD_FILE", filename: fname, mimeType: "image/png", dataUrl })
+      );
+      return;
+    }
     const a = document.createElement("a");
     a.href = dataUrl;
-    a.download = `${(currentCompany.name || "company").toLowerCase().replace(/[^a-z0-9]/g, "_")}_${name}_qr.png`;
+    a.download = fname;
     a.click();
   };
 
@@ -910,7 +917,7 @@ export default function PdfCatalogueGenerator() {
 
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
           {/* Mode Switcher */}
-          <div className="hide-on-mobile" style={{ display: "flex", background: "var(--bg-surface-elevated)", padding: "4px", borderRadius: "10px", border: "1px solid var(--border-medium)" }}>
+          <div className="hide-on-mobile" style={{ display: "flex", gap: "6px", flexWrap: "wrap", background: "var(--bg-surface-elevated)", padding: "4px", borderRadius: "10px", border: "1px solid var(--border-medium)" }}>
             <button
               type="button"
               className={`btn btn-sm ${studioEngine === "dynamic" ? "btn-primary" : "btn-outline"}`}
@@ -975,7 +982,7 @@ export default function PdfCatalogueGenerator() {
             Step 1: Target Company Profile ({companies.length} Available)
           </div>
           <button className="btn btn-outline btn-sm" style={{ fontWeight: 700 }} onClick={() => setIsCompanyModalOpen(true)}>
-            <Plus size={14} /> + New Company Profile
+            <Plus size={14} /> New Company Profile
           </button>
         </div>
 
@@ -1291,7 +1298,7 @@ export default function PdfCatalogueGenerator() {
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                Step 3: Dynamic QR Code Studio &amp; Business Profile Link
+                {studioEngine === "dynamic" ? "Step 2" : "Step 3"}: Dynamic QR Code Studio &amp; Business Profile Link
                 <span style={{ fontSize: "0.72rem", padding: "3px 9px", borderRadius: "12px", background: "var(--primary-light)", color: "var(--primary)", fontWeight: 800, border: "1px solid var(--border-medium)" }}>
                   Active in All Formats
                 </span>
@@ -1625,9 +1632,19 @@ export default function PdfCatalogueGenerator() {
                         />
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
                           <a
-                            href={qrLinks[item.key] || "#"}
+                            href={(() => {
+                              const raw = (qrLinks[item.key] || "").trim();
+                              if (!raw) return "#";
+                              return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+                            })()}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={(e) => {
+                              if (!(qrLinks[item.key] || "").trim()) {
+                                e.preventDefault();
+                                alert(`Please enter a ${item.title} URL first.`);
+                              }
+                            }}
                             style={{
                               fontSize: "0.76rem",
                               fontWeight: 600,
@@ -1706,6 +1723,7 @@ export default function PdfCatalogueGenerator() {
             {selectedCompanyId && (
               <Link
                 to={`/companies/${selectedCompanyId}/catalogue`}
+                state={{ from: "/pdf-generator" }}
                 className="btn btn-outline btn-sm"
                 style={{ color: "var(--success)", borderColor: "var(--success)", fontWeight: 700, fontSize: "0.82rem" }}
               >

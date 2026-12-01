@@ -138,20 +138,16 @@ function escapeCsvCell(val) {
   return str;
 }
 
+import { triggerFileDownload } from "./mobileDownloadBridge";
+
 /**
- * Downloads text as a CSV file in the browser with UTF-8 BOM so Excel opens Hindi, ₹, and accented chars properly.
+ * Downloads text as a CSV file in the browser (or native app via WebView bridge) with UTF-8 BOM.
  */
 export function downloadCsvFile(filename, csvContent) {
   const bom = "\uFEFF";
   const blob = new Blob([bom + csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.setAttribute("href", url);
-  link.setAttribute("download", filename.endsWith(".csv") ? filename : `${filename}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  const safeName = filename.endsWith(".csv") ? filename : `${filename}.csv`;
+  triggerFileDownload({ blob, filename: safeName, mimeType: "text/csv" });
 }
 
 // ============================================================================

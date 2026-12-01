@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import {
   Boxes,
   Plus,
@@ -881,6 +881,8 @@ export function SmartPresetInput({
 export default function CompanyCatalogueManager() {
   const { companyId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const cameFromPdfStudio = location.state?.from === "/pdf-generator";
 
   const [company, setCompany] = useState(null);
   const [products, setProducts] = useState([]);
@@ -1355,7 +1357,8 @@ export default function CompanyCatalogueManager() {
       {/* Back link & Top Toolbar */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
         <Link
-          to="/companies"
+          to={cameFromPdfStudio ? "/pdf-generator" : "/companies"}
+          className="back-link-btn"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -1363,9 +1366,10 @@ export default function CompanyCatalogueManager() {
             color: "var(--text-secondary)",
             textDecoration: "none",
             fontSize: "0.85rem",
+            fontWeight: 600,
           }}
         >
-          <ArrowLeft size={16} /> Back to Companies
+          <ArrowLeft size={16} /> {cameFromPdfStudio ? "Back to PDF Studio" : "Back to Companies"}
         </Link>
 
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -1485,7 +1489,7 @@ export default function CompanyCatalogueManager() {
                     fontWeight: 650,
                   }}
                   title="Edit Company Profile & Branding"
-                  onClick={() => navigate(`/companies?edit=${company._id}`)}
+                  onClick={() => navigate(`/companies?edit=${company._id}`, { state: { editCompany: company } })}
                 >
                   <Edit2 size={12} /> Edit Profile
                 </button>
@@ -2018,7 +2022,7 @@ export default function CompanyCatalogueManager() {
           style={{
             position: "fixed",
             inset: 0,
-            zIndex: 90,
+            zIndex: 1000,
             background: "var(--bg-app)",
             overflowY: "auto",
             padding: "2rem 1.5rem",

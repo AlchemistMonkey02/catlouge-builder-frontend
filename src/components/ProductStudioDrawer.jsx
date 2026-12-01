@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { triggerFileDownload } from "../utils/mobileDownloadBridge";
 import {
   X,
   Sparkles,
@@ -234,23 +235,22 @@ export default function ProductStudioDrawer({ product, onClose, onSave }) {
   // Download Canvas Image
   const handleDownloadCanvas = () => {
     if (!canvasRef.current) return;
-    const link = document.createElement("a");
-    link.download = `${formData.sku}_1000x1000_Square.jpg`;
-    link.href = canvasRef.current.toDataURL("image/jpeg", 0.95);
-    link.click();
+    triggerFileDownload({
+      dataUrl: canvasRef.current.toDataURL("image/jpeg", 0.95),
+      filename: `${formData.sku}_1000x1000_Square.jpg`,
+      mimeType: "image/jpeg",
+    });
   };
 
   // Export ZIP Archive of media
   const handleExportMediaZip = async () => {
     try {
       const blob = await exportImageZipArchive({ productId: formData._id });
-      const url = window.URL.createObjectURL(new Blob([blob]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `${formData.sku}_Media_Assets.zip`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      await triggerFileDownload({
+        blob: new Blob([blob], { type: "application/zip" }),
+        filename: `${formData.sku}_Media_Assets.zip`,
+        mimeType: "application/zip",
+      });
     } catch (err) {
       alert("ZIP export failed: " + err.message);
     }

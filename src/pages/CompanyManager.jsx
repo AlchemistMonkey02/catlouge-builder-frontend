@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Building2,
   Plus,
@@ -91,9 +91,24 @@ export default function CompanyManager() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIndustry, setSelectedIndustry] = useState("all");
   const [failedLogos, setFailedLogos] = useState({});
+  const [phoneError, setPhoneError] = useState("");
 
+  const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    document.body.style.overflow = isModalOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isModalOpen]);
+
+  useEffect(() => {
+    if (location.state?.editCompany) {
+      openEditModal(location.state.editCompany);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     // Purge any stale legacy local storage caches so user always gets dynamic server API data
@@ -273,6 +288,12 @@ export default function CompanyManager() {
   const handleSubmitCompany = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) return alert("Please enter a company name");
+    const rawPhone = (formData.contact?.phone || "").trim();
+    if (rawPhone && /[a-zA-Z]/.test(rawPhone)) {
+      setPhoneError("Phone number cannot contain letters (use digits, +, -, spaces only).");
+      return alert("Please enter a valid phone number without letters.");
+    }
+    setPhoneError("");
 
     try {
       setSaving(true);
@@ -757,6 +778,7 @@ export default function CompanyManager() {
                               return (
                                 <>
                                   <span
+                                    className="industry-pill"
                                     style={{
                                       color: primaryColor,
                                       fontWeight: 750,
@@ -852,7 +874,7 @@ export default function CompanyManager() {
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                           <Globe size={14} style={{ color: "var(--primary)", flexShrink: 0 }} />
                           <a
-                            href={comp.contact.website}
+                            href={/^https?:\/\//i.test(comp.contact.website.trim()) ? comp.contact.website.trim() : `https://${comp.contact.website.trim()}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
@@ -910,7 +932,7 @@ export default function CompanyManager() {
                           color: "var(--primary)",
                           cursor: "pointer",
                         }}
-                        onClick={() => openEditModal(comp)}
+                        onClick={() => navigate("/brand-kit")}
                       >
                         <Palette size={12} /> Brand Kit
                       </span>
@@ -1248,7 +1270,7 @@ export default function CompanyManager() {
                           style={{ paddingLeft: "0.85rem", opacity: localStorage.getItem("user_product_category") ? 0.75 : 1 }}
                           value={formData.odopProduct || ""}
                           readOnly={Boolean(localStorage.getItem("user_product_category"))}
-                          placeholder="e.g. Garlic, Kota Stone, Sandstone, Handloom, Spices"
+                          placeholder="e.g. Garlic, Kota Stone, Handloom"
                           onChange={(e) => setFormData({ ...formData, odopProduct: e.target.value })}
                         />
                       </div>
@@ -1261,13 +1283,13 @@ export default function CompanyManager() {
                           className="input-field"
                           style={{ paddingLeft: "0.85rem" }}
                           value={formData.district || ""}
-                          placeholder="e.g. Mandsaur, MP or Baran, Rajasthan or Jodhpur"
+                          placeholder="e.g. Baran, Rajasthan"
                           onChange={(e) => setFormData({ ...formData, district: e.target.value })}
                         />
                       </div>
                     </div>
 
-                    <div style={{ display: "flex", gap: "8px", marginTop: "8px", fontSize: "0.76rem" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px", fontSize: "0.76rem" }}>
                       <span style={{ background: "rgba(99, 102, 241, 0.12)", color: "var(--primary)", padding: "2px 8px", borderRadius: "4px", fontWeight: 700 }}>
                          Registered District: {formData.district || "Pending Registration"}
                       </span>
@@ -1608,18 +1630,29 @@ export default function CompanyManager() {
                         Phone / WhatsApp Helpline
                       </label>
                       <input
-                        type="text"
+                        type="tel"
                         className="input-field"
-                        style={{ paddingLeft: "0.85rem" }}
+                        style={{ paddingLeft: "0.85rem", borderColor: phoneError ? "#dc2626" : undefined }}
                         placeholder="+91 90668 04666"
                         value={formData.contact?.phone || ""}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (/[a-zA-Z]/.test(val)) {
+                            setPhoneError("Letters are not allowed in phone number.");
+                          } else {
+                            setPhoneError("");
+                          }
                           setFormData({
                             ...formData,
-                            contact: { ...formData.contact, phone: e.target.value },
-                          })
-                        }
+                            contact: { ...formData.contact, phone: val },
+                          });
+                        }}
                       />
+                      {phoneError && (
+                        <div style={{ color: "#dc2626", fontSize: "0.76rem", fontWeight: 600, marginTop: "4px" }}>
+                          {phoneError}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -2008,9 +2041,6 @@ export default function CompanyManager() {
                 )}
 
                 <div style={{ display: "flex", gap: "0.75rem" }}>
-                  <button type="button" className="btn btn-outline" onClick={closeModal} disabled={saving}>
-                    Cancel
-                  </button>
                   <button
                     type="submit"
                     className="btn btn-primary"

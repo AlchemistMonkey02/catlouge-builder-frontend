@@ -1178,6 +1178,7 @@ export async function exportDynamicPdf({
       window.ReactNativeWebView.postMessage(JSON.stringify({
         type: 'DOWNLOAD_FILE',
         filename: fname,
+        mimeType: 'application/pdf',
         dataUrl: pdf.output('datauristring'),
       }));
     } else {

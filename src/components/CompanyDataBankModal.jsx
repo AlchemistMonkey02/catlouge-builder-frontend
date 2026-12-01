@@ -677,7 +677,10 @@ export default function CompanyDataBankModal({
 
   // Add Spec Helpers
   const addThickness = () => {
-    if (!newThickness.value.trim()) return;
+    if (!newThickness.value.trim()) {
+      showToast("Please enter a preset size / label first");
+      return;
+    }
     const chip = newThickness.chipLabel.trim() || newThickness.value.slice(0, 16);
     const label =
       newThickness.label.trim() ||
@@ -779,7 +782,7 @@ export default function CompanyDataBankModal({
       }}
     >
       <div
-        className="card"
+        className="card modal-card"
         style={{
           width: "100%",
           maxWidth: "1050px",
@@ -787,6 +790,7 @@ export default function CompanyDataBankModal({
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
+          padding: 0,
           borderRadius: "16px",
           boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.4)",
           background: "var(--bg-surface)",
@@ -801,6 +805,8 @@ export default function CompanyDataBankModal({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "0.75rem",
             background:
               "linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.04) 100%)",
           }}
@@ -1310,26 +1316,28 @@ export default function CompanyDataBankModal({
                     />
                     <input
                       type="number"
+                      min="0"
                       className="input-field"
                       placeholder={cfg.ratePlaceholder}
                       value={newThickness.price || ""}
                       onChange={(e) =>
                         setNewThickness({
                           ...newThickness,
-                          price: Number(e.target.value),
+                          price: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
                       style={{ paddingLeft: "0.6rem", fontSize: "0.78rem" }}
                     />
                     <input
                       type="number"
+                      min="0"
                       className="input-field"
                       placeholder={cfg.mrpPlaceholder}
                       value={newThickness.mrp || ""}
                       onChange={(e) =>
                         setNewThickness({
                           ...newThickness,
-                          mrp: Number(e.target.value),
+                          mrp: Math.max(0, Number(e.target.value) || 0),
                         })
                       }
                       style={{ paddingLeft: "0.6rem", fontSize: "0.78rem" }}

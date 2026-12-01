@@ -166,6 +166,8 @@ export default function Navbar() {
             return (
               <button
                 key={thm.id}
+                type="button"
+                className="theme-pill-btn"
                 onClick={() => setCurrentTheme(thm.id)}
                 title={`Switch to ${thm.title}`}
                 style={{
@@ -201,10 +203,13 @@ export default function Navbar() {
 
         <div
           style={{
-            display: "flex",
+            display: "inline-flex",
             alignItems: "center",
             gap: "0.4rem",
-            padding: "0.35rem 0.5rem",
+            padding: "0.35rem 0.75rem",
+            borderRadius: "var(--radius-full)",
+            background: "rgba(16, 185, 129, 0.12)",
+            border: "1px solid rgba(16, 185, 129, 0.35)",
             fontSize: "0.8rem",
             color: "var(--success)",
             fontWeight: 700,
@@ -224,6 +229,7 @@ export default function Navbar() {
 
         <button
           type="button"
+          className="navbar-logout-btn"
           onClick={handleLogout}
           style={{
             display: "inline-flex",
@@ -232,10 +238,12 @@ export default function Navbar() {
             cursor: "pointer",
             fontSize: "0.84rem",
             fontWeight: 600,
-            padding: "0.35rem 0.5rem",
+            padding: "0.38rem 0.75rem",
+            borderRadius: "8px",
             color: "#dc2626",
-            border: "none",
+            border: "1px solid transparent",
             background: "transparent",
+            transition: "all var(--transition-fast)",
           }}
           title="Sign out"
         >
