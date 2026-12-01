@@ -811,7 +811,15 @@ export default function PdfCatalogueGenerator() {
       }
 
       const safeFilename = `${currentCompany.name || "Company"}_Catalogue.pdf`.replace(/[^a-zA-Z0-9_-]/g, "_");
-      pdf.save(safeFilename);
+      if (typeof window !== "undefined" && window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({
+          type: "DOWNLOAD_FILE",
+          filename: safeFilename,
+          dataUrl: pdf.output("datauristring"),
+        }));
+      } else {
+        pdf.save(safeFilename);
+      }
 
       confetti({
         particleCount: 120,

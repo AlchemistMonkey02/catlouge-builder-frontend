@@ -1174,7 +1174,15 @@ export async function exportDynamicPdf({
 
     const cleanName = (info && info.ent ? info.ent : 'Catalogue').replace(/[^\w\s-]+/g, '_').slice(0, 32);
     const fname = `${cleanName}_Catalogue.pdf`;
-    pdf.save(fname);
+    if (typeof window !== 'undefined' && window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({
+        type: 'DOWNLOAD_FILE',
+        filename: fname,
+        dataUrl: pdf.output('datauristring'),
+      }));
+    } else {
+      pdf.save(fname);
+    }
     return true;
   } finally {
     if (isCustomHost) {
