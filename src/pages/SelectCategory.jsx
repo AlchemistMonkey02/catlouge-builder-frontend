@@ -4,13 +4,10 @@ import { Tag, ArrowRight, CheckCircle } from "lucide-react";
 import api from "../services/api";
 
 const CATEGORIES = [
-  { id: "Garlic", label: "Garlic", desc: "Agri-Commodity & Cured Garlic Bulbs" },
-  { id: "Kota Stone", label: "Kota Stone", desc: "Calibrated Limestone & Flooring" },
-  { id: "Kota Doria", label: "Kota Doria", desc: "Handloom Sarees & Fabrics" },
-  { id: "Sandstone", label: "Sandstone", desc: "Architectural Facades & Landscaping" },
-  { id: "Electronics", label: "Electronics", desc: "Consumer Electronics & Lifestyle" },
-  { id: "Fashion", label: "Fashion", desc: "Apparel & Accessories" },
-  { id: "General", label: "General", desc: "Multi-Category Products" },
+  { id: "Garlic", label: "Garlic", district: "Baran, Rajasthan", desc: "Agri-Commodity & Cured Garlic Bulbs • Baran, Rajasthan" },
+  { id: "Kota Doria", label: "Kota Doria", district: "Kota, Rajasthan", desc: "Handloom Sarees & Fabrics • Kota, Rajasthan" },
+  { id: "Kota Stone", label: "Kota Stone", district: "Jhalawar, Rajasthan", desc: "Calibrated Limestone & Flooring • Jhalawar, Rajasthan" },
+  { id: "Sandstone", label: "Sandstone", district: "Bundi, Rajasthan", desc: "Architectural Facades & Landscaping • Bundi, Rajasthan" },
 ];
 
 export default function SelectCategory() {
@@ -27,7 +24,14 @@ export default function SelectCategory() {
     } catch (_) {
       // Continue even if offline; localStorage still holds the selection
     } finally {
+      const chosenObj = CATEGORIES.find((c) => c.id === selected);
       localStorage.setItem("user_product_category", selected);
+      localStorage.setItem("user_product_district", chosenObj?.district || "Rajasthan");
+      try {
+        const prof = JSON.parse(localStorage.getItem("user_profile") || "{}");
+        prof.productCategory = selected;
+        localStorage.setItem("user_profile", JSON.stringify(prof));
+      } catch (_) {}
       setSaving(false);
       navigate("/companies?create=1");
     }

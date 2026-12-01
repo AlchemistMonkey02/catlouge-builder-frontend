@@ -251,13 +251,15 @@ export default function ImageUpscaleModal({
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
+          height: "88vh",
           maxHeight: "92vh",
         }}
       >
         {/* MODAL HEADER */}
         <div
           style={{
-            padding: "1.25rem 1.5rem",
+            position: "relative",
+            padding: "1rem 3rem 1rem 1.1rem",
             borderBottom: "1px solid var(--border-subtle, #f1f5f9)",
             display: "flex",
             justifyContent: "space-between",
@@ -310,8 +312,24 @@ export default function ImageUpscaleModal({
           <button
             type="button"
             onClick={onClose}
-            className="btn btn-outline btn-sm"
-            style={{ padding: "6px", borderRadius: "50%", minWidth: "32px", height: "32px" }}
+            aria-label="Close"
+            style={{
+              position: "absolute",
+              top: "12px",
+              right: "12px",
+              width: "32px",
+              height: "32px",
+              minWidth: "32px",
+              padding: 0,
+              borderRadius: "50%",
+              border: "1px solid var(--border-subtle, #cbd5e1)",
+              background: "var(--bg-card, #ffffff)",
+              color: "var(--text-primary, #0f172a)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
           >
             <X size={16} />
           </button>
@@ -319,7 +337,10 @@ export default function ImageUpscaleModal({
 
         {/* MODAL BODY */}
         <div
+          className="upscale-modal-body"
           style={{
+            flex: 1,
+            minHeight: 0,
             padding: "1.25rem 1.5rem",
             overflowY: "auto",
             display: "grid",

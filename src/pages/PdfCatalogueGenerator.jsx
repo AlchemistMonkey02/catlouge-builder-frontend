@@ -448,16 +448,28 @@ export default function PdfCatalogueGenerator() {
           if (bIdx !== -1) return 1;
           return 0;
         });
-        const userCat = (localStorage.getItem("user_product_category") || "").trim().toLowerCase();
+        let userId = "";
+        try {
+          userId = JSON.parse(localStorage.getItem("user_profile") || "{}")._id || "";
+        } catch (_) {}
+
+        const ownerScoped = userId ? sorted.filter((c) => c.ownerId === userId) : sorted;
+
+        let userCat = (localStorage.getItem("user_product_category") || "").trim().toLowerCase();
+        if (!userCat) {
+          try {
+            userCat = (JSON.parse(localStorage.getItem("user_profile") || "{}").productCategory || "").trim().toLowerCase();
+          } catch (_) {}
+        }
         const filteredCompanies =
           userCat && userCat !== "general"
-            ? sorted.filter((c) => {
+            ? ownerScoped.filter((c) => {
                 const odop = (c.odopProduct || "").toLowerCase();
                 const ind = (c.industry || "").toLowerCase();
                 const name = (c.name || "").toLowerCase();
                 return odop.includes(userCat) || ind.includes(userCat) || name.includes(userCat);
               })
-            : sorted;
+            : ownerScoped;
         setCompanies(filteredCompanies);
 
         let savedCompanyId = null;

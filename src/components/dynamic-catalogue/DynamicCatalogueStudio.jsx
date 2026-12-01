@@ -5211,6 +5211,7 @@ export default function DynamicCatalogueStudio({
             alignItems: "center",
             justifyContent: "flex-start",
             overflowY: "auto",
+            overflowX: "hidden",
             padding: "24px 16px 60px 16px"
           }}
         >
@@ -5219,16 +5220,17 @@ export default function DynamicCatalogueStudio({
             style={{
               position: "sticky",
               top: "0px",
+              left: "0px",
               zIndex: 100,
               width: "100%",
-              maxWidth: "820px",
-              background: "rgba(30, 41, 59, 0.96)",
-              border: "1px solid rgba(148, 163, 184, 0.25)",
+              maxWidth: "460px",
+              boxSizing: "border-box",
+              background: "var(--bg-card)",
+              border: "1px solid var(--border-subtle)",
               borderRadius: "16px",
-              padding: "16px 24px",
-              boxShadow: "0 20px 45px -10px rgba(0,0,0,0.6), 0 0 30px rgba(59, 130, 246, 0.25)",
+              padding: "16px 20px",
+              boxShadow: "var(--shadow-lg)",
               marginBottom: "20px",
-              backdropFilter: "blur(12px)"
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px", flexWrap: "wrap", gap: "10px" }}>
@@ -5238,18 +5240,17 @@ export default function DynamicCatalogueStudio({
                     width: "40px",
                     height: "40px",
                     borderRadius: "12px",
-                    background: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+                    background: "var(--primary-light)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    color: "#ffffff",
-                    boxShadow: "0 4px 12px rgba(59, 130, 246, 0.4)"
+                    color: "var(--primary)",
                   }}
                 >
                   <Download size={20} />
                 </div>
                 <div>
-                  <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "#ffffff", letterSpacing: "-0.01em" }}>
+                  <div style={{ fontSize: "1.02rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
                     Compiling High-Resolution Catalogue PDF
                   </div>
                   <div style={{ fontSize: "0.8rem", color: "#94a3b8", display: "flex", alignItems: "center", gap: "6px" }}>

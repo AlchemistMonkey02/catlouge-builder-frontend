@@ -26,10 +26,12 @@ export default function Navbar() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
+    if (!window.confirm("Are you sure you want to logout?")) return;
     localStorage.removeItem("token");
     localStorage.removeItem("admin_logged_in");
     localStorage.removeItem("user_profile");
     localStorage.removeItem("user_product_category");
+    localStorage.removeItem("user_product_district");
     localStorage.removeItem("last_selected_company_id");
     navigate("/login");
   };

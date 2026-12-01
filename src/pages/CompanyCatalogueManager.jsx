@@ -2656,7 +2656,36 @@ export default function CompanyCatalogueManager() {
                 </div>
 
                 {upscaleStats && (
-                  <div style={{ marginTop: "6px", fontSize: "0.74rem", color: "#166534", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
+                  <>
+                    <div
+                      style={{
+                        position: "fixed",
+                        top: "16px",
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        zIndex: 9999,
+                        background: "#0f172a",
+                        color: "#ffffff",
+                        border: "1px solid #34d399",
+                        borderRadius: "12px",
+                        padding: "0.65rem 1rem",
+                        fontSize: "0.82rem",
+                        fontWeight: 700,
+                        boxShadow: "0 12px 30px rgba(0, 0, 0, 0.35)",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        maxWidth: "calc(100vw - 2rem)",
+                      }}
+                    >
+                      <span style={{ color: "#34d399" }}>
+                        {upscaleStats.scale || "2x"} Super-Resolution Applied:
+                      </span>
+                      <span>
+                        {upscaleStats.from} → {upscaleStats.to}
+                      </span>
+                    </div>
+                    <div style={{ marginTop: "6px", fontSize: "0.74rem", color: "#166534", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
                     <span> Image optimized: {upscaleStats.from}  {upscaleStats.to} ({upscaleStats.scale} Super-Resolution applied)</span>
                     <button
                       type="button"
@@ -2682,6 +2711,7 @@ export default function CompanyCatalogueManager() {
                       View HD Preview 
                     </button>
                   </div>
+                  </>
                 )}
               </div>
 

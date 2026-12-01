@@ -124,7 +124,21 @@ export default function CompanyManager() {
         list = compRes;
       }
 
-      const userCat = (localStorage.getItem("user_product_category") || "").trim().toLowerCase();
+      let userId = "";
+      try {
+        userId = JSON.parse(localStorage.getItem("user_profile") || "{}")._id || "";
+      } catch (_) {}
+
+      if (userId) {
+        list = list.filter((c) => c.ownerId === userId);
+      }
+
+      let userCat = (localStorage.getItem("user_product_category") || "").trim().toLowerCase();
+      if (!userCat) {
+        try {
+          userCat = (JSON.parse(localStorage.getItem("user_profile") || "{}").productCategory || "").trim().toLowerCase();
+        } catch (_) {}
+      }
       if (userCat && userCat !== "general") {
         list = list.filter((c) => {
           const odop = (c.odopProduct || "").toLowerCase();
@@ -153,9 +167,10 @@ export default function CompanyManager() {
           openEditModal(target);
         }
       } else if (searchParams.get("create") === "1") {
-        const userCat = localStorage.getItem("user_product_category") || "General";
+        const userCat = localStorage.getItem("user_product_category") || "Garlic";
+        const userDist = localStorage.getItem("user_product_district") || "";
         setEditingCompanyId(null);
-        setFormData({ ...EMPTY_FORM, odopProduct: userCat, industry: userCat });
+        setFormData({ ...EMPTY_FORM, odopProduct: userCat, industry: userCat, district: userDist });
         setLogoPreview("");
         setActiveTab("general");
         setSaveSuccess(false);
@@ -170,12 +185,14 @@ export default function CompanyManager() {
   };
 
   const openCreateModal = () => {
-    const userCat = localStorage.getItem("user_product_category") || "General";
+    const userCat = localStorage.getItem("user_product_category") || "Garlic";
+    const userDist = localStorage.getItem("user_product_district") || "";
     setEditingCompanyId(null);
     setFormData({
       ...EMPTY_FORM,
       odopProduct: userCat,
       industry: userCat,
+      district: userDist,
     });
     setLogoPreview("");
     setActiveTab("general");
@@ -944,6 +961,7 @@ export default function CompanyManager() {
               margin: "auto",
               background: "var(--bg-surface)",
               boxShadow: "var(--shadow-lg)",
+              height: "88vh",
               maxHeight: "92vh",
               display: "flex",
               flexDirection: "column",
@@ -955,10 +973,11 @@ export default function CompanyManager() {
             {/* Modal Header */}
             <div
               style={{
+                position: "relative",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                padding: "1.25rem 1.5rem",
+                padding: "1rem 3rem 1rem 1.1rem",
                 borderBottom: "1px solid var(--border-subtle)",
                 background: "var(--bg-surface-elevated)",
               }}
@@ -1002,7 +1021,29 @@ export default function CompanyManager() {
                 </div>
               </div>
 
-              <button className="btn btn-outline btn-sm" onClick={closeModal}>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Close"
+                style={{
+                  position: "absolute",
+                  top: "12px",
+                  right: "12px",
+                  width: "34px",
+                  height: "34px",
+                  minWidth: "34px",
+                  borderRadius: "50%",
+                  border: "1px solid var(--border-subtle)",
+                  background: "var(--bg-card)",
+                  color: "var(--text-primary)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  padding: 0,
+                  flexShrink: 0,
+                }}
+              >
                 <X size={16} />
               </button>
             </div>
@@ -1012,7 +1053,10 @@ export default function CompanyManager() {
               style={{
                 display: "flex",
                 gap: "0.25rem",
-                padding: "0.5rem 1.5rem",
+                padding: "0.5rem 1rem",
+                overflowX: "auto",
+                flexWrap: "nowrap",
+                whiteSpace: "nowrap",
                 borderBottom: "1px solid var(--border-subtle)",
                 background: "var(--bg-surface)",
                 overflowX: "auto",

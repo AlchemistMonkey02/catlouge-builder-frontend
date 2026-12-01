@@ -9,12 +9,15 @@
  */
 
 // Live production backend API endpoint
-export const LIVE_API_BASE_URL = "https://catlougeapi.geoplanetsolution.com/api";
+export const LIVE_API_BASE_URL = "http://localhost:5012/api";
 
 // Environment-driven Base URL resolution:
 // Reads from Vite environment variable (VITE_API_URL / VITE_API_BASE_URL / VITE_BACKEND_URL)
 // with default fallback to the live production server.
 const resolveApiBaseUrl = () => {
+  if (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    return "http://localhost:5012/api";
+  }
   if (typeof import.meta !== "undefined" && import.meta.env) {
     if (import.meta.env.VITE_API_URL) {
       return import.meta.env.VITE_API_URL.replace(/\/+$/, "");
