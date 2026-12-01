@@ -23,6 +23,7 @@ export default function LandingPage() {
 
   return (
     <div
+      className="landing-root"
       style={{
         minHeight: "100vh",
         background: "#f8faf9",
@@ -31,6 +32,25 @@ export default function LandingPage() {
         overflowX: "hidden",
       }}
     >
+      <style>{`
+        @media (max-width: 640px) {
+          .landing-nav-inner { padding: 0.7rem 0.95rem !important; gap: 0.5rem !important; }
+          .landing-header-sub { display: none !important; }
+          .landing-features-link { display: none !important; }
+          .landing-hero { padding: 1.75rem 0.95rem 2.25rem !important; }
+          .landing-hero-grid { grid-template-columns: 1fr !important; gap: 1.5rem !important; }
+          .landing-cta-row { flex-direction: column !important; align-items: stretch !important; }
+          .landing-cta-row > button,
+          .landing-cta-row > a { width: 100% !important; justify-content: center !important; text-align: center !important; }
+          .landing-preview-card { padding: 1rem !important; border-radius: 16px !important; }
+          .landing-metrics-grid { gap: 0.4rem !important; }
+          .landing-metrics-grid > div { padding: 0.5rem 0.35rem !important; }
+          .landing-section { padding: 2rem 0.95rem !important; }
+          .landing-workflow-wrap { padding: 0.5rem 0.95rem 2.25rem !important; }
+          .landing-workflow-card { padding: 1.5rem 1.1rem !important; border-radius: 18px !important; gap: 1.25rem !important; grid-template-columns: 1fr !important; }
+          .landing-workflow-btn { max-width: 100% !important; }
+        }
+      `}</style>
       {/* Top Navigation */}
       <header
         style={{
@@ -43,6 +63,7 @@ export default function LandingPage() {
         }}
       >
         <div
+          className="landing-nav-inner"
           style={{
             maxWidth: "1160px",
             margin: "0 auto",
@@ -76,7 +97,7 @@ export default function LandingPage() {
               <div style={{ fontWeight: 800, fontSize: "1.02rem", lineHeight: 1.1 }}>
                 Catalogue Builder
               </div>
-              <div style={{ fontSize: "0.7rem", color: "#475569", fontWeight: 600 }}>
+              <div className="landing-header-sub" style={{ fontSize: "0.7rem", color: "#475569", fontWeight: 600 }}>
                 Multi-Channel E-Commerce SaaS Studio
               </div>
             </div>
@@ -85,6 +106,7 @@ export default function LandingPage() {
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <a
               href="#features"
+              className="landing-features-link"
               style={{
                 fontSize: "0.85rem",
                 fontWeight: 600,
@@ -97,6 +119,7 @@ export default function LandingPage() {
             </a>
             <button
               type="button"
+              className="landing-workflow-btn"
               onClick={handleGetStarted}
               style={{
                 background: "linear-gradient(135deg, #12261e, #244e3d)",
@@ -122,6 +145,7 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section
+        className="landing-hero"
         style={{
           position: "relative",
           background:
@@ -130,11 +154,12 @@ export default function LandingPage() {
         }}
       >
         <div
+          className="landing-hero-grid"
           style={{
             maxWidth: "1160px",
             margin: "0 auto",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
             gap: "2.5rem",
             alignItems: "center",
           }}
@@ -199,6 +224,7 @@ export default function LandingPage() {
             </p>
 
             <div
+              className="landing-cta-row"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -279,6 +305,7 @@ export default function LandingPage() {
 
           {/* Right Visual Studio Preview Card */}
           <div
+            className="landing-preview-card"
             style={{
               background: "#ffffff",
               borderRadius: "22px",
@@ -384,6 +411,7 @@ export default function LandingPage() {
 
             {/* Bottom Mini Metrics */}
             <div
+              className="landing-metrics-grid"
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(3, 1fr)",
@@ -558,6 +586,7 @@ export default function LandingPage() {
 
       {/* How It Works CTA */}
       <section
+        className="landing-workflow-wrap"
         style={{
           maxWidth: "1160px",
           margin: "0 auto",
@@ -565,13 +594,14 @@ export default function LandingPage() {
         }}
       >
         <div
+          className="landing-workflow-card"
           style={{
             background: "linear-gradient(135deg, #12261e 0%, #1d3f31 100%)",
             color: "#ffffff",
             borderRadius: "24px",
             padding: "2.4rem 1.65rem",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))",
             gap: "1.75rem",
             alignItems: "center",
             boxShadow: "0 20px 44px rgba(18, 38, 30, 0.22)",
@@ -630,6 +660,7 @@ export default function LandingPage() {
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.65rem" }}>
             <button
               type="button"
+              className="landing-workflow-btn"
               onClick={handleGetStarted}
               style={{
                 background: "#6ee7b7",
