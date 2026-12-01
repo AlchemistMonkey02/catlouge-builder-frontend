@@ -25,8 +25,14 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
   const handleLogout = () => {
-    if (!window.confirm("Are you sure you want to logout?")) return;
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
     localStorage.removeItem("token");
     localStorage.removeItem("admin_logged_in");
     localStorage.removeItem("user_profile");
@@ -264,6 +270,92 @@ export default function Navbar() {
         <span>Logout</span>
       </button>
     </nav>
+
+    {showLogoutConfirm && (
+      <div
+        className="no-print"
+        onClick={() => setShowLogoutConfirm(false)}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 9998,
+          background: "rgba(15, 23, 42, 0.45)",
+          backdropFilter: "blur(4px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "1rem",
+        }}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            width: "min(92vw, 360px)",
+            background: "var(--bg-surface)",
+            color: "var(--text-primary)",
+            borderRadius: "16px",
+            border: "1px solid var(--border-medium)",
+            boxShadow: "0 18px 44px rgba(0, 0, 0, 0.22)",
+            padding: "1.25rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "1rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: "12px",
+                background: "rgba(220, 38, 38, 0.12)",
+                color: "#dc2626",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <LogOut size={20} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: "1rem" }}>Confirm Logout</div>
+              <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: "2px" }}>
+                Are you sure you want to log out of your studio session?
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: "0.65rem", justifyContent: "flex-end" }}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setShowLogoutConfirm(false)}
+              style={{ flex: 1, minHeight: 40, fontWeight: 700 }}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={confirmLogout}
+              style={{
+                flex: 1,
+                minHeight: 40,
+                fontWeight: 700,
+                background: "#dc2626",
+                color: "#ffffff",
+                border: "none",
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
     </>
   );
 }

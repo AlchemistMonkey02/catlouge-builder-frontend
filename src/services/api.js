@@ -42,7 +42,20 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error) => {
+  async (error) => {
+    const config = error.config;
+    const isIdempotentGet = config && config.method && config.method.toLowerCase() === "get";
+    const isTransient =
+      !error.response ||
+      error.code === "ECONNABORTED" ||
+      [502, 503, 504].includes(error.response.status);
+
+    if (isIdempotentGet && isTransient && !config._retried) {
+      config._retried = true;
+      await new Promise((r) => setTimeout(r, 800));
+      return api(config);
+    }
+
     if (
       error.response &&
       (error.response.status === 401 ||

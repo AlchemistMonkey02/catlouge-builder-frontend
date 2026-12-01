@@ -151,6 +151,12 @@ export default function PdfCatalogueGenerator() {
   // Dynamic Studio Engine: "dynamic" (ODOP 41-Layout Designer with live photo & text editing) or "classic"
   const [studioEngine, setStudioEngine] = useState("dynamic");
   const [mobileStep, setMobileStep] = useState("company");
+  const goToMobileStep = (step) => {
+    setMobileStep(step);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
   const [showAllCompanies, setShowAllCompanies] = useState(false);
   const [activeQrEditItem, setActiveQrEditItem] = useState(null);
 
@@ -946,7 +952,7 @@ export default function PdfCatalogueGenerator() {
             key={t.id}
             type="button"
             className={`mobile-step-tab ${mobileStep === t.id ? "active" : ""}`}
-            onClick={() => setMobileStep(t.id)}
+            onClick={() => goToMobileStep(t.id)}
           >
             {t.label}
           </button>
@@ -1047,7 +1053,7 @@ export default function PdfCatalogueGenerator() {
             type="button"
             className="btn btn-primary btn-sm"
             onClick={() => {
-              setMobileStep("qr");
+              goToMobileStep("qr");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
@@ -1203,7 +1209,7 @@ export default function PdfCatalogueGenerator() {
             type="button"
             className="btn btn-primary btn-sm"
             onClick={() => {
-              setMobileStep("qr");
+              goToMobileStep("qr");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
@@ -1661,7 +1667,7 @@ export default function PdfCatalogueGenerator() {
             type="button"
             className="btn btn-outline btn-sm"
             onClick={() => {
-              setMobileStep("company");
+              goToMobileStep("company");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
@@ -1671,7 +1677,7 @@ export default function PdfCatalogueGenerator() {
             type="button"
             className="btn btn-primary btn-sm"
             onClick={() => {
-              setMobileStep("products");
+              goToMobileStep("products");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
@@ -1800,7 +1806,7 @@ export default function PdfCatalogueGenerator() {
             type="button"
             className="btn btn-outline btn-sm"
             onClick={() => {
-              setMobileStep("qr");
+              goToMobileStep("qr");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
@@ -1810,7 +1816,7 @@ export default function PdfCatalogueGenerator() {
             type="button"
             className="btn btn-primary btn-sm"
             onClick={() => {
-              setMobileStep("studio");
+              goToMobileStep("studio");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
