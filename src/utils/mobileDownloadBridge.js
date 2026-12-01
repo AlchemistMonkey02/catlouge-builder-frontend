@@ -93,14 +93,45 @@ export async function triggerFileDownload({
     }
 
     if (finalDataUrl) {
-      window.ReactNativeWebView.postMessage(
-        JSON.stringify({
-          type: "DOWNLOAD_FILE",
-          filename: safeName,
-          mimeType: resolvedMime,
-          dataUrl: finalDataUrl,
-        })
-      );
+      const CHUNK_SIZE = 200000;
+      if (finalDataUrl.length <= CHUNK_SIZE) {
+        window.ReactNativeWebView.postMessage(
+          JSON.stringify({
+            type: "DOWNLOAD_FILE",
+            filename: safeName,
+            mimeType: resolvedMime,
+            dataUrl: finalDataUrl,
+          })
+        );
+      } else {
+        const transferId = `dl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const totalChunks = Math.ceil(finalDataUrl.length / CHUNK_SIZE);
+        window.ReactNativeWebView.postMessage(
+          JSON.stringify({
+            type: "DOWNLOAD_CHUNK_START",
+            transferId,
+            filename: safeName,
+            mimeType: resolvedMime,
+            totalChunks,
+          })
+        );
+        for (let i = 0; i < totalChunks; i++) {
+          window.ReactNativeWebView.postMessage(
+            JSON.stringify({
+              type: "DOWNLOAD_CHUNK",
+              transferId,
+              index: i,
+              chunk: finalDataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE),
+            })
+          );
+        }
+        window.ReactNativeWebView.postMessage(
+          JSON.stringify({
+            type: "DOWNLOAD_CHUNK_END",
+            transferId,
+          })
+        );
+      }
       return true;
     }
   }

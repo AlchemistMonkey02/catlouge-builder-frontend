@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { triggerFileDownload, isNativeMobileApp } from "../utils/mobileDownloadBridge";
 import { createPortal } from "react-dom";
 import { useSearchParams, Link } from "react-router-dom";
 import {
@@ -700,16 +701,7 @@ export default function PdfCatalogueGenerator() {
   const handleDownloadQr = (name, dataUrl) => {
     if (!dataUrl) return;
     const fname = `${(currentCompany.name || "company").toLowerCase().replace(/[^a-z0-9]/g, "_")}_${name}_qr.png`;
-    if (typeof window !== "undefined" && window.ReactNativeWebView) {
-      window.ReactNativeWebView.postMessage(
-        JSON.stringify({ type: "DOWNLOAD_FILE", filename: fname, mimeType: "image/png", dataUrl })
-      );
-      return;
-    }
-    const a = document.createElement("a");
-    a.href = dataUrl;
-    a.download = fname;
-    a.click();
+    triggerFileDownload({ dataUrl, filename: fname, mimeType: "image/png" });
   };
 
   const handleCopyLink = (text, label) => {
@@ -818,12 +810,12 @@ export default function PdfCatalogueGenerator() {
       }
 
       const safeFilename = `${currentCompany.name || "Company"}_Catalogue.pdf`.replace(/[^a-zA-Z0-9_-]/g, "_");
-      if (typeof window !== "undefined" && window.ReactNativeWebView) {
-        window.ReactNativeWebView.postMessage(JSON.stringify({
-          type: "DOWNLOAD_FILE",
-          filename: safeFilename,
+      if (isNativeMobileApp()) {
+        await triggerFileDownload({
           dataUrl: pdf.output("datauristring"),
-        }));
+          filename: safeFilename,
+          mimeType: "application/pdf",
+        });
       } else {
         pdf.save(safeFilename);
       }

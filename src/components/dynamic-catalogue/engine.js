@@ -1,3 +1,5 @@
+import { triggerFileDownload, isNativeMobileApp } from '../../utils/mobileDownloadBridge';
+
 /* Dynamic Catalogue Engine adapted from odop-kritika.
    Combines 4 template suites (41 distinct designs):
    - Simple & Classic (20 templates)
@@ -1174,13 +1176,12 @@ export async function exportDynamicPdf({
 
     const cleanName = (info && info.ent ? info.ent : 'Catalogue').replace(/[^\w\s-]+/g, '_').slice(0, 32);
     const fname = `${cleanName}_Catalogue.pdf`;
-    if (typeof window !== 'undefined' && window.ReactNativeWebView) {
-      window.ReactNativeWebView.postMessage(JSON.stringify({
-        type: 'DOWNLOAD_FILE',
+    if (isNativeMobileApp()) {
+      await triggerFileDownload({
+        dataUrl: pdf.output('datauristring'),
         filename: fname,
         mimeType: 'application/pdf',
-        dataUrl: pdf.output('datauristring'),
-      }));
+      });
     } else {
       pdf.save(fname);
     }
