@@ -1059,7 +1059,6 @@ export default function CompanyManager() {
                 whiteSpace: "nowrap",
                 borderBottom: "1px solid var(--border-subtle)",
                 background: "var(--bg-surface)",
-                overflowX: "auto",
               }}
             >
               {[

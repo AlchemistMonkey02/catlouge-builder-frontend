@@ -9,7 +9,7 @@
  */
 
 // Live production backend API endpoint
-export const LIVE_API_BASE_URL = "http://localhost:5012/api";
+export const LIVE_API_BASE_URL = "https://catlougeapi.geoplanetsolution.com/api";
 
 // Environment-driven Base URL resolution:
 // Reads from Vite environment variable (VITE_API_URL / VITE_API_BASE_URL / VITE_BACKEND_URL)
