@@ -1645,17 +1645,29 @@ export default function DynamicCatalogueStudio({
   useEffect(() => {
     const updateScale = () => {
       if (containerRef.current && currentSel) {
-        const availableW = containerRef.current.clientWidth - 56;
+        const isMobile = window.innerWidth <= 768;
+        const pad = isMobile ? 8 : 56;
+        const hostW = isMobile && previewHostRef.current?.clientWidth ? previewHostRef.current.clientWidth : containerRef.current.clientWidth;
+        const availableW = hostW - pad;
         const pageW = (currentSel.size && currentSel.size[0]) || 794;
         if (availableW > 0) {
-          const s = Math.min(1.0, Math.max(0.4, availableW / pageW));
+          const minScale = isMobile ? 0.25 : 0.4;
+          const s = Math.min(1.0, Math.max(minScale, availableW / pageW));
           setPreviewScale(Number(s.toFixed(2)));
         }
       }
     };
     updateScale();
     window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
+    let ro;
+    if (containerRef.current && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateScale);
+      ro.observe(containerRef.current);
+    }
+    return () => {
+      window.removeEventListener("resize", updateScale);
+      if (ro) ro.disconnect();
+    };
   }, [currentSel]);
 
   // Scan current page for all text elements & photos for the inspector

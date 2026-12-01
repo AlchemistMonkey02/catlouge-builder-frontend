@@ -1846,3 +1846,17 @@ input[type="range"]::-moz-range-thumb {
   backface-visibility: hidden;
   transform: translateZ(0);
 }
+
+@media (max-width: 768px) {
+  .dyn-preview-container {
+    padding: 4px !important;
+  }
+  .dyn-preview-scaler,
+  #previewHost {
+    width: 100% !important;
+  }
+  .pvpage {
+    margin: 0 auto 12px !important;
+    border-radius: 4px !important;
+  }
+}

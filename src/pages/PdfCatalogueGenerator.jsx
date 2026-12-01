@@ -870,12 +870,12 @@ export default function PdfCatalogueGenerator() {
             >
               <ArrowLeft size={15} /> All Companies
             </Link>
-            <span className="ai-spark-badge" style={{ background: studioEngine === "dynamic" ? "#1e3a8a" : "#065f46", color: "#ffffff", borderColor: studioEngine === "dynamic" ? "#3b82f6" : "#047857", fontWeight: 700, padding: "4px 10px", fontSize: "0.78rem" }}>
+            <span className="ai-spark-badge hide-on-mobile" style={{ background: studioEngine === "dynamic" ? "#1e3a8a" : "#065f46", color: "#ffffff", borderColor: studioEngine === "dynamic" ? "#3b82f6" : "#047857", fontWeight: 700, padding: "4px 10px", fontSize: "0.78rem" }}>
               <BookOpen size={14} /> {studioEngine === "dynamic" ? "41 ODOP Dynamic Layouts • Fully In-Place Customizable" : "Supreme Reference Format Loaded"}
             </span>
           </div>
 
-          <h1
+          <h1 className="hide-on-mobile"
             style={{
               fontFamily: "var(--font-display)",
               fontSize: "2rem",
@@ -887,7 +887,7 @@ export default function PdfCatalogueGenerator() {
           >
             PDF Catalogue Studio
           </h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.94rem", fontWeight: 500, marginTop: "4px" }}>
+          <p className="hide-on-mobile" style={{ color: "var(--text-secondary)", fontSize: "0.94rem", fontWeight: 500, marginTop: "4px" }}>
             {studioEngine === "dynamic"
               ? "Dynamic catalogue designing with 41 layouts, aspect-ratio safe photo rendering, live in-place element customization, and high-DPI A4 PDF export."
               : "Using the architectural format from complete-kota-stone-catalogue-supreme-granite-and-stones.pdf."}
@@ -896,7 +896,7 @@ export default function PdfCatalogueGenerator() {
 
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
           {/* Mode Switcher */}
-          <div style={{ display: "flex", background: "var(--bg-surface-elevated)", padding: "4px", borderRadius: "10px", border: "1px solid var(--border-medium)" }}>
+          <div className="hide-on-mobile" style={{ display: "flex", background: "var(--bg-surface-elevated)", padding: "4px", borderRadius: "10px", border: "1px solid var(--border-medium)" }}>
             <button
               type="button"
               className={`btn btn-sm ${studioEngine === "dynamic" ? "btn-primary" : "btn-outline"}`}
@@ -1893,7 +1893,7 @@ export default function PdfCatalogueGenerator() {
                       alt={currentCompany.name}
                       style={{ height: "46px", objectFit: "contain", margin: "0 auto 6px auto", display: "block" }}
                     />
-                    <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "2.5rem", fontWeight: 700, letterSpacing: "-0.01em", color: "#111111", margin: 0 }}>
+                    <h1 className="hide-on-mobile" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "2.5rem", fontWeight: 700, letterSpacing: "-0.01em", color: "#111111", margin: 0 }}>
                       {currentCompany.name}
                     </h1>
                     <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "#4E5C43", color: "#FFFFFF", padding: "4px 14px", borderRadius: "20px", fontSize: "0.78rem", fontWeight: 700, marginTop: "8px" }}>
