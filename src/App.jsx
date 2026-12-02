@@ -125,7 +125,7 @@ export default function App() {
             background: "var(--bg-glass)",
           }}
         >
-          Catalogue Builder Studio • Multi-Company PDF Catalogue Generator • MongoDB Atlas Connected
+          Catalogue Builder Studio • Multi-Company PDF Catalogue Generator
         </footer>
       )}
     </div>

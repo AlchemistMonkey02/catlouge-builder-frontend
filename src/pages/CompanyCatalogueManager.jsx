@@ -26,6 +26,8 @@ import {
   FileSpreadsheet,
   Scissors,
   Camera,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import ImageUpscaleModal from "../components/ImageUpscaleModal";
 import RemoveBgModal from "../components/RemoveBgModal";
@@ -888,6 +890,7 @@ export default function CompanyCatalogueManager() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [openProductSection, setOpenProductSection] = useState(null);
   const [editingProductId, setEditingProductId] = useState(null);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1355,7 +1358,7 @@ export default function CompanyCatalogueManager() {
   return (
     <div className="main-content">
       {/* Back link & Top Toolbar */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div className="ccm-top-toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1rem" }}>
         <Link
           to={cameFromPdfStudio ? "/pdf-generator" : "/companies"}
           className="back-link-btn"
@@ -1372,9 +1375,9 @@ export default function CompanyCatalogueManager() {
           <ArrowLeft size={16} /> {cameFromPdfStudio ? "Back to PDF Studio" : "Back to Companies"}
         </Link>
 
-        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+        <div className="ccm-top-actions" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <button
-            className="btn btn-outline"
+            className="btn btn-outline ccm-btn-add"
             onClick={() => {
               resetForm();
               setEditingProductId(null);
@@ -1385,7 +1388,7 @@ export default function CompanyCatalogueManager() {
           </button>
 
           <button
-            className="btn btn-outline"
+            className="btn btn-outline ccm-btn-sheet"
             style={{
               color: "#059669",
               borderColor: "rgba(16, 185, 129, 0.45)",
@@ -1401,21 +1404,13 @@ export default function CompanyCatalogueManager() {
             <FileSpreadsheet size={16} />
             <span>Upload Products Sheet (Excel/CSV)</span>
           </button>
-
-          <button
-            className="btn btn-primary btn-lg"
-            style={{ background: "linear-gradient(135deg, #10b981 0%, #059669 100%)", boxShadow: "0 4px 15px rgba(16, 185, 129, 0.4)" }}
-            onClick={() => navigate(`/pdf-generator?companyId=${company?._id}`)}
-          >
-            <FileText size={18} /> Generate PDF Catalogue ({products.length} Products)
-          </button>
         </div>
       </div>
 
       {/* Company Header Card */}
       {company && (
         <div
-          className="card"
+          className="card ccm-company-card"
           style={{
             padding: "1.5rem",
             marginBottom: "1.5rem",
@@ -1430,9 +1425,10 @@ export default function CompanyCatalogueManager() {
             boxShadow: "var(--shadow-sm)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "1.2rem" }}>
+          <div className="ccm-company-identity" style={{ display: "flex", alignItems: "center", gap: "1.2rem" }}>
             {isLogoFailed || !company.logoUrl ? (
               <div
+                className="ccm-company-logo"
                 style={{
                   width: "58px",
                   height: "58px",
@@ -1456,6 +1452,7 @@ export default function CompanyCatalogueManager() {
                 src={company.logoUrl || company.logo}
                 alt={company.name}
                 onError={() => setIsLogoFailed(true)}
+                className="ccm-company-logo"
                 style={{
                   width: "58px",
                   height: "58px",
@@ -1469,85 +1466,86 @@ export default function CompanyCatalogueManager() {
               />
             )}
 
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+            <div className="ccm-company-details">
+              <div className="ccm-company-title-row" style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
                 <h2 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--text-primary)", margin: 0, letterSpacing: "-0.01em" }}>
                   {company.name}
                 </h2>
                 <span style={{ fontSize: "0.75rem", background: "rgba(99, 102, 241, 0.12)", color: "var(--primary)", padding: "2px 8px", borderRadius: "4px", verticalAlign: "middle", fontWeight: 700 }}>
                    District: {company.district || (company.odopProduct === "Garlic" ? "Baran, Rajasthan" : company.odopProduct === "Kota Stone" ? "Jhalawar, Rajasthan" : company.odopProduct === "Sandstone" ? "Bundi, Rajasthan" : "Kota, Rajasthan")}
                 </span>
-                <span className="status-pill approved">Active Catalogue</span>
-                <button
-                  className="btn btn-outline btn-sm"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "4px",
-                    fontSize: "0.78rem",
-                    padding: "3px 8px",
-                    fontWeight: 650,
-                  }}
-                  title="Edit Company Profile & Branding"
-                  onClick={() => navigate(`/companies?edit=${company._id}`, { state: { editCompany: company } })}
-                >
-                  <Edit2 size={12} /> Edit Profile
-                </button>
+                <div className="ccm-company-actions" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                  <button
+                    className="btn btn-outline btn-sm"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      fontSize: "0.78rem",
+                      padding: "3px 8px",
+                      fontWeight: 650,
+                    }}
+                    title="Edit Company Profile & Branding"
+                    onClick={() => navigate(`/companies?edit=${company._id}`, { state: { editCompany: company } })}
+                  >
+                    <Edit2 size={12} /> Edit Profile
+                  </button>
 
-                <button
-                  className="btn btn-outline btn-sm"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    fontSize: "0.78rem",
-                    padding: "3px 10px",
-                    fontWeight: 750,
-                    background: "rgba(99, 102, 241, 0.08)",
-                    border: "1px solid rgba(99, 102, 241, 0.35)",
-                    color: "var(--primary)",
-                  }}
-                  title="Manage Company Pre-Filled Data Bank (Headings, Stories & Specs)"
-                  onClick={() => setIsDataBankModalOpen(true)}
-                >
-                  <Database size={13} />
-                  <span>Company Data Bank</span>
-                  <span style={{ fontSize: "0.68rem", background: "var(--primary)", color: "#fff", padding: "1px 6px", borderRadius: "10px", fontWeight: 800 }}>
-                    {(company.dataBank?.specifications?.thicknesses?.length || 0) + (company.dataBank?.headings?.length || 0) || "Ready"}
-                  </span>
-                </button>
+                  <button
+                    className="btn btn-outline btn-sm"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      fontSize: "0.78rem",
+                      padding: "3px 10px",
+                      fontWeight: 750,
+                      background: "rgba(99, 102, 241, 0.08)",
+                      border: "1px solid rgba(99, 102, 241, 0.35)",
+                      color: "var(--primary)",
+                    }}
+                    title="Manage Company Pre-Filled Data Bank (Headings, Stories & Specs)"
+                    onClick={() => setIsDataBankModalOpen(true)}
+                  >
+                    <Database size={13} />
+                    <span><span className="hide-on-mobile">Company </span>Data Bank</span>
+                    <span style={{ fontSize: "0.68rem", background: "var(--primary)", color: "#fff", padding: "1px 6px", borderRadius: "10px", fontWeight: 800 }}>
+                      {(company.dataBank?.specifications?.thicknesses?.length || 0) + (company.dataBank?.headings?.length || 0) || "Ready"}
+                    </span>
+                  </button>
 
-                <button
-                  className="btn btn-outline btn-sm"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    fontSize: "0.78rem",
-                    padding: "3px 10px",
-                    fontWeight: 750,
-                    background: "rgba(16, 185, 129, 0.08)",
-                    border: "1px solid rgba(16, 185, 129, 0.35)",
-                    color: "#059669",
-                  }}
-                  title="Upload / Update Category Data Bank via Excel or CSV spreadsheet"
-                  onClick={() => {
-                    setInitialDataBankTab("sheet");
-                    setIsDataBankModalOpen(true);
-                  }}
-                >
-                  <FileSpreadsheet size={13} />
-                  <span>Category Sheet Upload</span>
-                </button>
+                  <button
+                    className="btn btn-outline btn-sm"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      fontSize: "0.78rem",
+                      padding: "3px 10px",
+                      fontWeight: 750,
+                      background: "rgba(16, 185, 129, 0.08)",
+                      border: "1px solid rgba(16, 185, 129, 0.35)",
+                      color: "#059669",
+                    }}
+                    title="Upload / Update Category Data Bank via Excel or CSV spreadsheet"
+                    onClick={() => {
+                      setInitialDataBankTab("sheet");
+                      setIsDataBankModalOpen(true);
+                    }}
+                  >
+                    <FileSpreadsheet size={13} />
+                    <span>Category Sheet Upload</span>
+                  </button>
+                </div>
               </div>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.88rem", margin: "4px 0 0 0", fontWeight: 500 }}>
+              <p className="ccm-company-tagline" style={{ color: "var(--text-secondary)", fontSize: "0.88rem", margin: "4px 0 0 0", fontWeight: 500 }}>
                 {company.tagline} • GST: <strong>{company.legal?.gstNumber || "N/A"}</strong> • Currency: <strong>{company.legal?.currency || "INR"}</strong>
               </p>
             </div>
           </div>
 
           <div
-            className="company-stat-wrapper"
+            className="company-stat-wrapper ccm-company-stat"
             style={{
               display: "flex",
               alignItems: "center",
@@ -1608,9 +1606,9 @@ export default function CompanyCatalogueManager() {
         </div>
       )}
 
-      {/* Products Table Toolbar (Search + Category Filter) */}
+      {/* Products Table Toolbar (Search) */}
       <div
-        className="card"
+        className="card ccm-search-card"
         style={{
           padding: "0.85rem 1.25rem",
           marginBottom: "1rem",
@@ -1621,13 +1619,13 @@ export default function CompanyCatalogueManager() {
           gap: "1rem",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flex: 1, minWidth: "260px" }}>
-          <div className="search-input-wrapper" style={{ maxWidth: "360px" }}>
+        <div className="ccm-search-row" style={{ display: "flex", alignItems: "center", gap: "0.75rem", flex: 1, minWidth: 0 }}>
+          <div className="search-input-wrapper" style={{ maxWidth: "380px", width: "100%" }}>
             <Search size={16} />
             <input
               type="text"
               className="input-field"
-              placeholder="Search products by title, SKU, material..."
+              placeholder="Search products, SKU, material..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -1641,34 +1639,6 @@ export default function CompanyCatalogueManager() {
               Clear
             </button>
           )}
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
-          <span style={{ fontSize: "0.8rem", fontWeight: 650, color: "var(--text-muted)" }}>
-            Category:
-          </span>
-          {["all", ...new Set(products.map((p) => p.category).filter(Boolean))].map((cat) => {
-            const isSel = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className="btn btn-sm"
-                style={{
-                  padding: "4px 10px",
-                  fontSize: "0.78rem",
-                  fontWeight: isSel ? 750 : 500,
-                  borderRadius: "var(--radius-full)",
-                  background: isSel ? "var(--primary)" : "var(--bg-surface-elevated)",
-                  color: isSel ? "#ffffff" : "var(--text-secondary)",
-                  border: isSel ? "1px solid var(--primary)" : "1px solid var(--border-subtle)",
-                }}
-              >
-                {cat === "all" ? "All Items" : cat}
-              </button>
-            );
-          })}
         </div>
       </div>
 
@@ -1877,8 +1847,8 @@ export default function CompanyCatalogueManager() {
                           {p.stock > 0 ? `${p.stock} In Stock` : "Out of Stock"}
                         </span>
                       </td>
-                      <td style={{ textAlign: "right" }}>
-                        <div style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
+                      <td className="ccm-product-actions-cell" style={{ textAlign: "right" }}>
+                        <div className="ccm-product-actions" style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
                           <button
                             className="btn btn-outline btn-sm"
                             title=" Preview full resolution image"
@@ -1958,7 +1928,7 @@ export default function CompanyCatalogueManager() {
                             <span>Remove BG</span>
                           </button>
                           <button
-                            className="btn btn-outline btn-sm"
+                            className="btn btn-outline btn-sm hide-on-mobile"
                             title="AI Studio Shoot (Convert image to studio master, change stage & cutout)"
                             onClick={() =>
                               navigate("/ai-studio", {
@@ -1996,6 +1966,7 @@ export default function CompanyCatalogueManager() {
                             style={{ padding: "4px 8px" }}
                           >
                             <Edit2 size={13} />
+                            <span className="ccm-mobile-only-label">Edit</span>
                           </button>
                           <button
                             className="btn btn-outline btn-sm"
@@ -2004,6 +1975,7 @@ export default function CompanyCatalogueManager() {
                             onClick={() => handleDeleteProduct(p._id)}
                           >
                             <Trash2 size={13} />
+                            <span className="ccm-mobile-only-label">Delete</span>
                           </button>
                         </div>
                       </td>
@@ -2029,8 +2001,9 @@ export default function CompanyCatalogueManager() {
           }}
         >
           <div
-            className="card"
+            className="card modal-card"
             style={{
+              position: "relative",
               width: "100%",
               maxWidth: "880px",
               margin: "0 auto",
@@ -2038,7 +2011,7 @@ export default function CompanyCatalogueManager() {
               boxShadow: "var(--shadow-lg)",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: "42px", marginBottom: "1rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <div className="brand-icon-box" style={{ width: "36px", height: "36px" }}>
                   <Boxes size={20} />
@@ -2053,14 +2026,36 @@ export default function CompanyCatalogueManager() {
                        categoryFamily === "kotadoria" ? " Add Kota Doria Handloom to Catalogue" : "Add Product to Catalogue")}
                 </h3>
               </div>
-              <button className="btn btn-outline btn-sm" onClick={() => setIsProductModalOpen(false)}>
-                <X size={16} />
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setIsProductModalOpen(false)}
+                style={{
+                  position: "absolute",
+                  top: "14px",
+                  right: "14px",
+                  width: "34px",
+                  height: "34px",
+                  minWidth: "34px",
+                  padding: 0,
+                  borderRadius: "50%",
+                  border: "1px solid var(--border-medium)",
+                  background: "var(--bg-surface-elevated)",
+                  color: "var(--text-primary)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
+              >
+                <X size={17} />
               </button>
             </div>
 
             <form onSubmit={handleSaveProduct} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
               {/* REGISTERED COMPANY ODOP CORRIDOR (Inherited from Company Profile - Never prompts repeatedly) */}
               <div
+                className="ccm-odop-card"
                 style={{
                   background: "linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.05) 100%)",
                   padding: "0.85rem 1.1rem",
@@ -2073,7 +2068,7 @@ export default function CompanyCatalogueManager() {
                   gap: "10px",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <div className="ccm-odop-identity" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   <div
                     style={{
                       width: "36px",
@@ -2091,37 +2086,38 @@ export default function CompanyCatalogueManager() {
                     <Building2 size={18} />
                   </div>
                   <div>
-                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.04em" }}>
-                      Registered Company ODOP Category
+                    <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.05em" }}>
+                      ODOP Category
                     </div>
-                    <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "var(--text-primary)" }}>
+                    <div style={{ fontSize: "0.96rem", fontWeight: 800, color: "var(--text-primary)", lineHeight: 1.25 }}>
                       {categoryFamily === "garlic" ? " Garlic Specialty" :
                        categoryFamily === "sandstone" ? " Sand Stone Specialty" :
                        categoryFamily === "kotastone" ? " Kota Stone Specialty" :
                        categoryFamily === "kotadoria" ? " Kota Doria Handloom" :
                        (productForm.category || "General Specialty")}
-                      <span style={{ fontWeight: 600, color: "var(--text-secondary)", fontSize: "0.82rem", marginLeft: "6px" }}>
-                        ({company?.name || "Registered Enterprise"})
-                      </span>
+                    </div>
+                    <div style={{ fontWeight: 600, color: "var(--text-secondary)", fontSize: "0.78rem", marginTop: "1px" }}>
+                      {company?.name || "Registered Enterprise"}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <div className="ccm-odop-badges" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                   <span
                     style={{
-                      fontSize: "0.78rem",
-                      fontWeight: 750,
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
                       color: "#15803d",
                       background: "rgba(16, 185, 129, 0.12)",
                       border: "1px solid rgba(16, 185, 129, 0.3)",
                       padding: "4px 10px",
-                      borderRadius: "6px"
+                      borderRadius: "999px"
                     }}
                   >
-                     Registered District: <strong>{company?.district || productForm.district || "Rajasthan"}</strong>
+                     District: <strong>{company?.district || productForm.district || "Rajasthan"}</strong>
                   </span>
                   <span
+                    className="hide-on-mobile"
                     style={{
                       fontSize: "0.74rem",
                       fontWeight: 700,
@@ -2139,6 +2135,7 @@ export default function CompanyCatalogueManager() {
 
               {/* COMPANY DATA BANK QUICK AUTO-FILL & MANAGER BAR */}
               <div
+                className="ccm-databank-bar"
                 style={{
                   background: "var(--bg-surface-elevated)",
                   padding: "9px 12px",
@@ -2153,7 +2150,7 @@ export default function CompanyCatalogueManager() {
                   boxShadow: "0 1px 3px rgba(0,0,0,0.03)"
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
+                <div className="ccm-databank-bar-identity" style={{ display: "flex", alignItems: "center", gap: "9px" }}>
                   <div
                     style={{
                       width: "28px",
@@ -2172,9 +2169,6 @@ export default function CompanyCatalogueManager() {
                   <div>
                     <div style={{ fontSize: "0.82rem", fontWeight: 750, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
                       <span>{company?.name || "Company"} Data Bank</span>
-                      <span style={{ fontSize: "0.66rem", fontWeight: 700, padding: "1px 6px", borderRadius: "4px", background: "rgba(16, 185, 129, 0.12)", color: "#16a34a" }}>
-                         Connected
-                      </span>
                     </div>
                     <div style={{ fontSize: "0.71rem", color: "var(--text-secondary)", marginTop: "1px" }}>
                       Pre-filled specifications, thickness rates &amp; catalogue copy active
@@ -2182,7 +2176,7 @@ export default function CompanyCatalogueManager() {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <div className="ccm-databank-bar-controls" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   {/* Autofill Title from Data Bank */}
                   {(company?.dataBank?.headings?.length > 0) && (
                     <select
@@ -2498,12 +2492,12 @@ export default function CompanyCatalogueManager() {
 
               {/* Product Image: Upload from Computer or URL */}
               {/* Product Image Section with AI Upscale Dialog & AI Studio Integration */}
-              <div className="card" style={{ background: "var(--bg-input)", padding: "1rem" }}>
+              <div className="card ccm-image-card" style={{ background: "var(--bg-input)", padding: "1rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "6px" }}>
                   <label style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text-secondary)" }}>
-                    Product Image (Auto-Upscaler 2x/4x &amp; AI Studio Enabled)
+                    Product Image <span className="hide-on-mobile">(Auto-Upscaler 2x/4x)</span>
                   </label>
-                  <div style={{ display: "flex", gap: "6px" }}>
+                  <div className="ccm-image-toolbar" style={{ display: "flex", gap: "6px" }}>
                     {productForm.image && (
                       <button
                         type="button"
@@ -2536,29 +2530,10 @@ export default function CompanyCatalogueManager() {
                         <Zap size={12} /> Upscale 2x/4x
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      style={{ display: "inline-flex", gap: "5px", alignItems: "center", padding: "3px 10px", fontSize: "0.75rem", color: "#8b5cf6", borderColor: "#8b5cf6" }}
-                      onClick={() => {
-                        navigate("/ai-studio", {
-                          state: {
-                            image: productForm.image,
-                            productId: editingProductId || null,
-                            productName: productForm.name || "Product",
-                            companyId: companyId || null,
-                            returnTo: window.location.pathname,
-                          },
-                        });
-                      }}
-                      title="Open AI Studio to edit lighting, remove background, or add luxury stages"
-                    >
-                      <Palette size={13} /> Edit in AI Studio
-                    </button>
                   </div>
                 </div>
 
-                <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+                <div className="ccm-image-upload-row" style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
@@ -2720,30 +2695,55 @@ export default function CompanyCatalogueManager() {
               </div>
 
               
-              {/* CATEGORY-SPECIFIC MANDATORY SPECIFICATION POINTS */}
+              {/* CATEGORY-SPECIFIC MANDATORY SPECIFICATION POINTS (COLLAPSIBLE ACCORDION) */}
               <div
+                className="card ccm-accordion-card"
                 style={{
                   background: "var(--bg-surface-elevated)",
-                  padding: "1.1rem",
-                  borderRadius: "10px",
-                  border: "1px solid var(--border-medium)",
-                  boxShadow: "0 1px 3px rgba(0,0,0,0.03)"
+                  padding: "0.9rem 1rem",
+                  borderRadius: "12px",
+                  border: openProductSection === "specs" ? "1.5px solid var(--primary)" : "1px solid var(--border-medium)",
+                  boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-                  <label style={{ fontSize: "0.86rem", fontWeight: 750, color: "var(--text-primary)" }}>
-                    {categoryFamily === "garlic"
-                      ? "Garlic Agro Specifications & Grading Standards"
-                      : (categoryFamily === "sandstone" || categoryFamily === "kotastone")
-                      ? "Stone Architectural Specifications & Calibration (Thickness & Surface)"
-                      : categoryFamily === "kotadoria"
-                      ? "Kota Doria Artisan Handloom Specifications (Length & Weight)"
-                      : "Four Mandatory Product Specification Points"}
-                  </label>
-                  <span style={{ fontSize: "0.72rem", color: "#15803d", background: "rgba(22, 163, 74, 0.08)", border: "1px solid rgba(22, 163, 74, 0.2)", padding: "2px 8px", borderRadius: "6px", fontWeight: 700 }}>
-                     Auto-Formatted for Catalogue
+                <button
+                  type="button"
+                  className="ccm-accordion-trigger"
+                  onClick={() => setOpenProductSection((prev) => (prev === "specs" ? null : "specs"))}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "8px",
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", minWidth: 0, flex: 1 }}>
+                    <span style={{ fontSize: "0.86rem", fontWeight: 750, color: "var(--text-primary)" }}>
+                      {categoryFamily === "garlic"
+                        ? "Garlic Agro Specifications & Grading Standards"
+                        : (categoryFamily === "sandstone" || categoryFamily === "kotastone")
+                        ? "Stone Architectural Specifications & Calibration"
+                        : categoryFamily === "kotadoria"
+                        ? "Kota Doria Artisan Handloom Specifications"
+                        : "Mandatory Product Specification Points"}
+                    </span>
+                    <span style={{ fontSize: "0.7rem", color: "#15803d", background: "rgba(22, 163, 74, 0.1)", border: "1px solid rgba(22, 163, 74, 0.25)", padding: "2px 8px", borderRadius: "999px", fontWeight: 700 }}>
+                      4 Specs
+                    </span>
+                  </div>
+                  <span style={{ color: "var(--text-secondary)", flexShrink: 0, display: "inline-flex" }}>
+                    {openProductSection === "specs" ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                   </span>
-                </div>
+                </button>
+
+                {openProductSection === "specs" && (
+                  <div className="ccm-accordion-body" style={{ marginTop: "0.9rem", paddingTop: "0.85rem", borderTop: "1px solid var(--border-subtle)" }}>
 
                 {/* Conditional Fields: GARLIC */}
                 {categoryFamily === "garlic" && (
@@ -3058,6 +3058,8 @@ export default function CompanyCatalogueManager() {
                     onSaveToDataBank={(val) => handleSaveSpecToDataBank("priceRanges", val)}
                   />
                 </div>
+                  </div>
+                )}
               </div>
 
               {/* Description */}
@@ -3186,112 +3188,192 @@ export default function CompanyCatalogueManager() {
                 </>
               )}
 
-              {/* Key Feature Bullets */}
-              <div className="card" style={{ background: "var(--bg-input)", padding: "1rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                  <label style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-secondary)" }}>
-                    {categoryFamily === "garlic"
-                      ? " Harvest Quality & Storage Highlights"
-                      : categoryFamily === "sandstone" || categoryFamily === "kotastone"
-                      ? " Architectural Performance Highlights"
-                      : categoryFamily === "kotadoria"
-                      ? " Master Weaver Craftsmanship Highlights"
-                      : "Key Feature Highlights (Bullets)"}
-                  </label>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={handleAddBullet}>
-                    <Plus size={13} /> Add Highlight
-                  </button>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-                  {(productForm.keyFeatures || []).map((feat, idx) => (
-                    <div key={idx} style={{ display: "flex", gap: "0.5rem" }}>
-                      <input
-                        type="text"
-                        className="input-field"
-                        style={{ paddingLeft: "0.75rem", flex: 1 }}
-                        placeholder="Highlight point..."
-                        value={feat}
-                        onChange={(e) => {
-                          const updated = [...(productForm.keyFeatures || [])];
-                          updated[idx] = e.target.value;
-                          setProductForm({ ...productForm, keyFeatures: updated });
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        style={{ color: "#ef4444" }}
-                        onClick={() => handleDeleteBullet(idx)}
-                      >
-                        <Trash2 size={13} />
+              {/* Key Feature Bullets (Collapsible Accordion) */}
+              <div
+                className="card ccm-accordion-card"
+                style={{
+                  background: "var(--bg-input)",
+                  padding: "0.9rem 1rem",
+                  borderRadius: "12px",
+                  border: openProductSection === "highlights" ? "1.5px solid var(--primary)" : "1px solid var(--border-medium)",
+                }}
+              >
+                <button
+                  type="button"
+                  className="ccm-accordion-trigger"
+                  onClick={() => setOpenProductSection((prev) => (prev === "highlights" ? null : "highlights"))}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "8px",
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", minWidth: 0, flex: 1 }}>
+                    <span style={{ fontSize: "0.84rem", fontWeight: 750, color: "var(--text-primary)" }}>
+                      {categoryFamily === "garlic"
+                        ? "Harvest Quality & Storage Highlights"
+                        : categoryFamily === "sandstone" || categoryFamily === "kotastone"
+                        ? "Architectural Performance Highlights"
+                        : categoryFamily === "kotadoria"
+                        ? "Master Weaver Craftsmanship Highlights"
+                        : "Key Feature Highlights (Bullets)"}
+                    </span>
+                    <span style={{ fontSize: "0.7rem", color: "var(--primary)", background: "rgba(99, 102, 241, 0.1)", border: "1px solid rgba(99, 102, 241, 0.25)", padding: "2px 8px", borderRadius: "999px", fontWeight: 700 }}>
+                      {(productForm.keyFeatures || []).length} items
+                    </span>
+                  </div>
+                  <span style={{ color: "var(--text-secondary)", flexShrink: 0, display: "inline-flex" }}>
+                    {openProductSection === "highlights" ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                  </span>
+                </button>
+
+                {openProductSection === "highlights" && (
+                  <div className="ccm-accordion-body" style={{ marginTop: "0.85rem", paddingTop: "0.8rem", borderTop: "1px solid var(--border-subtle)" }}>
+                    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "0.55rem" }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={handleAddBullet}>
+                        <Plus size={13} /> Add Highlight
                       </button>
                     </div>
-                  ))}
-                </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      {(productForm.keyFeatures || []).map((feat, idx) => (
+                        <div key={idx} className="ccm-list-row" style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                          <input
+                            type="text"
+                            className="input-field"
+                            style={{ paddingLeft: "0.75rem", flex: 1, minWidth: 0 }}
+                            placeholder="Highlight point..."
+                            value={feat}
+                            onChange={(e) => {
+                              const updated = [...(productForm.keyFeatures || [])];
+                              updated[idx] = e.target.value;
+                              setProductForm({ ...productForm, keyFeatures: updated });
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm ccm-icon-trash-btn"
+                            style={{ color: "#ef4444", flexShrink: 0 }}
+                            onClick={() => handleDeleteBullet(idx)}
+                            title="Delete highlight"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Technical Specifications */}
-              <div className="card" style={{ background: "var(--bg-input)", padding: "1rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                  <label style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-secondary)" }}>
-                    {categoryFamily === "garlic"
-                      ? " Agro & Mandi Testing Parameters"
-                      : categoryFamily === "sandstone" || categoryFamily === "kotastone"
-                      ? " Geological & Physical Test Parameters"
-                      : categoryFamily === "kotadoria"
-                      ? " Handloom & Textile Specifications"
-                      : "Technical Specifications"}
-                  </label>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={handleAddSpecRow}>
-                    <Plus size={13} /> Add Parameter
-                  </button>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-                  {productForm.technicalSpecifications.map((s, idx) => (
-                    <div key={idx} style={{ display: "flex", gap: "0.5rem" }}>
-                      <input
-                        type="text"
-                        className="input-field"
-                        style={{ paddingLeft: "0.75rem", flex: 1 }}
-                        placeholder={
-                          categoryFamily === "garlic"
-                            ? "Parameter (e.g. Moisture Content)"
-                            : categoryFamily === "sandstone" || categoryFamily === "kotastone"
-                            ? "Parameter (e.g. Water Absorption)"
-                            : categoryFamily === "kotadoria"
-                            ? "Parameter (e.g. Yarn Count)"
-                            : "Parameter"
-                        }
-                        value={s.key}
-                        onChange={(e) => {
-                          const updated = [...productForm.technicalSpecifications];
-                          updated[idx].key = e.target.value;
-                          setProductForm({ ...productForm, technicalSpecifications: updated });
-                        }}
-                      />
-                      <input
-                        type="text"
-                        className="input-field"
-                        style={{ paddingLeft: "0.75rem", flex: 1.5 }}
-                        placeholder="Value (e.g. Specification benchmark)"
-                        value={s.value}
-                        onChange={(e) => {
-                          const updated = [...productForm.technicalSpecifications];
-                          updated[idx].value = e.target.value;
-                          setProductForm({ ...productForm, technicalSpecifications: updated });
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        style={{ color: "#ef4444" }}
-                        onClick={() => handleDeleteSpecRow(idx)}
-                      >
-                        <Trash2 size={13} />
+              {/* Technical Specifications (Collapsible Accordion) */}
+              <div
+                className="card ccm-accordion-card"
+                style={{
+                  background: "var(--bg-input)",
+                  padding: "0.9rem 1rem",
+                  borderRadius: "12px",
+                  border: openProductSection === "params" ? "1.5px solid var(--primary)" : "1px solid var(--border-medium)",
+                }}
+              >
+                <button
+                  type="button"
+                  className="ccm-accordion-trigger"
+                  onClick={() => setOpenProductSection((prev) => (prev === "params" ? null : "params"))}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "8px",
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", minWidth: 0, flex: 1 }}>
+                    <span style={{ fontSize: "0.84rem", fontWeight: 750, color: "var(--text-primary)" }}>
+                      {categoryFamily === "garlic"
+                        ? "Agro & Mandi Testing Parameters"
+                        : categoryFamily === "sandstone" || categoryFamily === "kotastone"
+                        ? "Geological & Physical Test Parameters"
+                        : categoryFamily === "kotadoria"
+                        ? "Handloom & Textile Specifications"
+                        : "Technical Specifications"}
+                    </span>
+                    <span style={{ fontSize: "0.7rem", color: "var(--primary)", background: "rgba(99, 102, 241, 0.1)", border: "1px solid rgba(99, 102, 241, 0.25)", padding: "2px 8px", borderRadius: "999px", fontWeight: 700 }}>
+                      {(productForm.technicalSpecifications || []).length} params
+                    </span>
+                  </div>
+                  <span style={{ color: "var(--text-secondary)", flexShrink: 0, display: "inline-flex" }}>
+                    {openProductSection === "params" ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                  </span>
+                </button>
+
+                {openProductSection === "params" && (
+                  <div className="ccm-accordion-body" style={{ marginTop: "0.85rem", paddingTop: "0.8rem", borderTop: "1px solid var(--border-subtle)" }}>
+                    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "0.55rem" }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={handleAddSpecRow}>
+                        <Plus size={13} /> Add Parameter
                       </button>
                     </div>
-                  ))}
-                </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                      {productForm.technicalSpecifications.map((s, idx) => (
+                        <div key={idx} className="ccm-param-row" style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                          <input
+                            type="text"
+                            className="input-field"
+                            style={{ paddingLeft: "0.75rem", flex: 1, minWidth: 0 }}
+                            placeholder={
+                              categoryFamily === "garlic"
+                                ? "Parameter (e.g. Moisture Content)"
+                                : categoryFamily === "sandstone" || categoryFamily === "kotastone"
+                                ? "Parameter (e.g. Water Absorption)"
+                                : categoryFamily === "kotadoria"
+                                ? "Parameter (e.g. Yarn Count)"
+                                : "Parameter"
+                            }
+                            value={s.key}
+                            onChange={(e) => {
+                              const updated = [...productForm.technicalSpecifications];
+                              updated[idx].key = e.target.value;
+                              setProductForm({ ...productForm, technicalSpecifications: updated });
+                            }}
+                          />
+                          <input
+                            type="text"
+                            className="input-field"
+                            style={{ paddingLeft: "0.75rem", flex: 1.5, minWidth: 0 }}
+                            placeholder="Value (e.g. Specification benchmark)"
+                            value={s.value}
+                            onChange={(e) => {
+                              const updated = [...productForm.technicalSpecifications];
+                              updated[idx].value = e.target.value;
+                              setProductForm({ ...productForm, technicalSpecifications: updated });
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm ccm-icon-trash-btn"
+                            style={{ color: "#ef4444", flexShrink: 0 }}
+                            onClick={() => handleDeleteSpecRow(idx)}
+                            title="Delete parameter"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Submit Buttons */}

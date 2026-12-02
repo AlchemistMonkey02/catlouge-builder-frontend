@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { triggerFileDownload } from "../../utils/mobileDownloadBridge";
 import {
   FileText,
   Download,
@@ -75,7 +76,8 @@ import {
   updateCatalogueRecord,
   deleteCatalogueRecord,
   publishCatalogueRecordLive,
-  fetchCompanyDataBank
+  fetchCompanyDataBank,
+  updateCompanyDataBank
 } from "../../services/api";
 import { getDefaultDataBank, resolveCompanyCategory } from "../../utils/defaultDataBank";
 import {
@@ -765,6 +767,7 @@ export default function DynamicCatalogueStudio({
     return detectCompanyFamily(company);
   });
   const [colorOverride, setColorOverride] = useState(null);
+  const [themeOverride, setThemeOverride] = useState(null);
   const [customColor, setCustomColor] = useState("#2c3e91");
 
   // Whenever the target company changes from Step 1, auto-switch the template and category to match
@@ -854,7 +857,7 @@ export default function DynamicCatalogueStudio({
   });
 
   // Editor & Render State
-  const [isEditMode, setIsEditMode] = useState(true); // Default to ALWAYS EDITABLE
+  const [isEditMode, setIsEditMode] = useState(false); // Off by default until user clicks Enable Editor
   const [pagesHtml, setPagesHtml] = useState([]);
   const [currentSel, setCurrentSel] = useState(null);
   const [catalogInfo, setCatalogInfo] = useState(null);
@@ -864,7 +867,7 @@ export default function DynamicCatalogueStudio({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const exportModalHostRef = useRef(null);
   const [previewScale, setPreviewScale] = useState(0.8);
-  const [showHelpGuide, setShowHelpGuide] = useState(true);
+  const [showHelpGuide, setShowHelpGuide] = useState(false);
 
   // Live Inspected Page Elements
   const [selectedInspectPage, setSelectedInspectPage] = useState(0);
@@ -883,25 +886,31 @@ export default function DynamicCatalogueStudio({
   const [draggedPageIdx, setDraggedPageIdx] = useState(null);
   const [dragOverPageIdx, setDragOverPageIdx] = useState(null);
 
-  // Custom Gallery of Photos with curated local real photos from Garlic, Kota Stone, Kota Doria & Sand Stone
+  // Custom Gallery of Photos filtered to user's signup product category when available
   const [customGallery, setCustomGallery] = useState(() => {
     try {
+      const raw = (localStorage.getItem("user_product_category") || company?.odopProduct || "").trim().toLowerCase();
+      const fam = raw.includes("garlic")
+        ? "garlic"
+        : (raw.includes("kota stone") || raw.includes("kotastone"))
+          ? "kotastone"
+          : (raw.includes("sandstone") || raw.includes("sand stone"))
+            ? "sandstone"
+            : (raw.includes("kota doria") || raw.includes("doria") || raw.includes("handloom"))
+              ? "kotadoria"
+              : null;
       const saved = localStorage.getItem("catalogue_custom_gallery");
+      if (fam && SPECIALTY_GALLERY_PHOTOS[fam]) {
+        const uploads = saved
+          ? JSON.parse(saved).filter((u) => typeof u === "string" && (u.startsWith("data:") || u.startsWith("blob:")))
+          : [];
+        return [...new Set([...uploads, ...SPECIALTY_GALLERY_PHOTOS[fam]])];
+      }
       return saved ? JSON.parse(saved) : [
-        "/assets/garlic/garlic-01.jpeg",
-        "/assets/garlic/garlic-05.jpeg",
-        "/assets/garlic/garlic-08.jpeg",
-        "/assets/garlic/garlic-11.jpeg",
-        "/assets/kota-stone/Blue-Kota-Stone-Tiles-1.jpg",
-        "/assets/kota-stone/KOTASTONEHIGH-POLISH8442.jpg",
-        "/assets/kota-stone/Designer-Kota-Stone-Tiles.jpg",
-        "/assets/kota-stone/Yellow-Kota-Stone-Tiles.jpg",
-        "/assets/kota-doria/0X2A0389_db4c4b42-1d9b-405b-9ea0-664b5017af38.jpg",
-        "/assets/kota-doria/bagru-hand-block-print-kota-doria-cotton-natural-dyed-3pc-unstitched-602.jpg",
-        "/assets/kota-doria/lucknowi-chikankari-hand-embroidered-kota-doria-cotton-2pc-unstitched-127.jpg",
-        "/assets/sand-stone/Agra-Red-Sandstone-Sandblasted.jpg",
-        "/assets/sand-stone/Autumn-Brown-Sandstone-1024x1024.jpg",
-        "/assets/sand-stone/White-Mint-Sandstone-Shotblasted-Tumbled-1024x768.jpg"
+        ...SPECIALTY_GALLERY_PHOTOS.garlic.slice(0, 4),
+        ...SPECIALTY_GALLERY_PHOTOS.kotastone.slice(0, 4),
+        ...SPECIALTY_GALLERY_PHOTOS.kotadoria.slice(0, 3),
+        ...SPECIALTY_GALLERY_PHOTOS.sandstone.slice(0, 3),
       ];
     } catch {
       return [];
@@ -922,6 +931,33 @@ export default function DynamicCatalogueStudio({
   // Company Data Bank Integration States
   const [isCompanyDataBankModalOpen, setIsCompanyDataBankModalOpen] = useState(false);
   const [companyDataBank, setCompanyDataBank] = useState(() => null);
+  const [editingBankItem, setEditingBankItem] = useState(null);
+
+  const handleSaveInlineBankEdit = async () => {
+    if (!editingBankItem) return;
+    const { section, index, text } = editingBankItem;
+    const trimmed = String(text || "").trim();
+    if (!trimmed) {
+      alert("Text cannot be empty.");
+      return;
+    }
+    const base = effectiveDataBank || {};
+    const list = Array.isArray(base[section]) ? [...base[section]] : [];
+    if (!list[index]) return;
+    list[index] = { ...list[index], text: trimmed };
+    const updated = { ...base, [section]: list };
+    setCompanyDataBank(updated);
+    setEditingBankItem(null);
+
+    const compId = activeCompany?._id || company?._id;
+    if (compId) {
+      try {
+        await updateCompanyDataBank(compId, updated);
+      } catch (err) {
+        console.error("Failed to update Data Bank item:", err);
+      }
+    }
+  };
   const [dataBankFilter, setDataBankFilter] = useState("all"); // "all", "headings", "taglines", "paragraphs", "specs"
   const [dataBankCopiedId, setDataBankCopiedId] = useState(null);
 
@@ -1091,21 +1127,38 @@ export default function DynamicCatalogueStudio({
     };
   }, [companyDataBank, activeCompany, company]);
 
+  // Derive signup product family from user_product_category
+  const signupFamily = useMemo(() => {
+    const raw = (localStorage.getItem("user_product_category") || company?.odopProduct || "").trim().toLowerCase();
+    if (raw.includes("garlic")) return "garlic";
+    if (raw.includes("kota stone") || raw.includes("kotastone")) return "kotastone";
+    if (raw.includes("sandstone") || raw.includes("sand stone")) return "sandstone";
+    if (raw.includes("kota doria") || raw.includes("doria") || raw.includes("handloom")) return "kotadoria";
+    return null;
+  }, [company?.odopProduct]);
+
   // Real Photo Bank (Garlic, Kota Stone, Kota Doria, Sandstone) state & filtering
-  const [assetTab, setAssetTab] = useState("all");
+  const [assetTab, setAssetTab] = useState(() => signupFamily || "all");
   const [assetSearch, setAssetSearch] = useState("");
 
+  useEffect(() => {
+    if (signupFamily) {
+      setAssetTab(signupFamily);
+    }
+  }, [signupFamily]);
+
   const filteredAssets = useMemo(() => {
+    const effectiveTab = signupFamily || assetTab;
     let list = [];
-    if (assetTab === "all") {
+    if (effectiveTab === "all") {
       list = [...GARLIC_ASSETS, ...KOTA_STONE_ASSETS, ...KOTA_DORIA_ASSETS, ...SAND_STONE_ASSETS];
-    } else if (assetTab === "garlic") {
+    } else if (effectiveTab === "garlic") {
       list = GARLIC_ASSETS;
-    } else if (assetTab === "kotastone") {
+    } else if (effectiveTab === "kotastone") {
       list = KOTA_STONE_ASSETS;
-    } else if (assetTab === "kotadoria") {
+    } else if (effectiveTab === "kotadoria") {
       list = KOTA_DORIA_ASSETS;
-    } else if (assetTab === "sandstone") {
+    } else if (effectiveTab === "sandstone") {
       list = SAND_STONE_ASSETS;
     }
     if (assetSearch.trim()) {
@@ -1113,7 +1166,7 @@ export default function DynamicCatalogueStudio({
       list = list.filter(a => a.title.toLowerCase().includes(q) || a.filename.toLowerCase().includes(q));
     }
     return list;
-  }, [assetTab, assetSearch]);
+  }, [assetTab, assetSearch, signupFamily]);
 
   const handleInsertAssetPhoto = (assetUrl, targetPageIdx = selectedInspectPage) => {
     const host = previewHostRef.current;
@@ -1461,13 +1514,20 @@ export default function DynamicCatalogueStudio({
   };
 
   // Delete a page
+  const [pendingDeletePageIdx, setPendingDeletePageIdx] = useState(null);
+
   const handleDeletePage = (pageIdx) => {
     if (pagesHtml.length <= 1) {
       alert("A catalogue must contain at least one page.");
       return;
     }
-    const confirmDel = window.confirm(`Are you sure you want to delete Page ${pageIdx + 1}?`);
-    if (!confirmDel) return;
+    setPendingDeletePageIdx(pageIdx);
+  };
+
+  const confirmDeletePage = () => {
+    if (pendingDeletePageIdx === null) return;
+    const pageIdx = pendingDeletePageIdx;
+    setPendingDeletePageIdx(null);
 
     const newPages = pagesHtml.filter((_, i) => i !== pageIdx);
     setPagesHtml(newPages);
@@ -1482,6 +1542,14 @@ export default function DynamicCatalogueStudio({
           c.dataset.i = idx;
           const tg = c.querySelector(".pvtag");
           if (tg) tg.textContent = `Page ${idx + 1} of ${remaining.length}`;
+          const db = c.querySelector(".pvdel-mobile");
+          if (db) {
+            db.setAttribute("aria-label", `Delete Page ${idx + 1}`);
+            db.onclick = (e) => {
+              e.stopPropagation();
+              handleDeletePage(idx);
+            };
+          }
         });
         if (currentSel) onRendered(currentSel);
         const nextIdx = Math.max(0, Math.min(pageIdx, remaining.length - 1));
@@ -1743,12 +1811,13 @@ export default function DynamicCatalogueStudio({
     const W = Math.round(pw * s);
     const H = Math.round(ph * s);
 
+    const cardBg = (themeOverride && themeOverride.bg) || (sel && sel.theme && sel.theme.bg) || "#ffffff";
     pages.forEach((html, idx) => {
       const pageCard = document.createElement("div");
       pageCard.className = "pvpage";
       pageCard.dataset.i = idx;
       pageCard.dataset.s = s;
-      pageCard.style.cssText = `position:relative;width:${W}px;height:${H}px;overflow:hidden;background:#ffffff;margin:0 auto 24px;box-shadow:0 12px 36px rgba(0,0,0,0.45);border-radius:6px;`;
+      pageCard.style.cssText = `position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${cardBg};margin:0 auto 24px;box-shadow:0 12px 36px rgba(0,0,0,0.45);border-radius:6px;`;
       pageCard.innerHTML = html;
 
       const pg = pageCard.firstElementChild;
@@ -1760,6 +1829,17 @@ export default function DynamicCatalogueStudio({
       tag.className = "pvtag";
       tag.textContent = `Page ${idx + 1} of ${pages.length}`;
       pageCard.appendChild(tag);
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "pvdel-mobile";
+      delBtn.setAttribute("aria-label", `Delete Page ${idx + 1}`);
+      delBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+      delBtn.onclick = (e) => {
+        e.stopPropagation();
+        handleDeletePage(idx);
+      };
+      pageCard.appendChild(delBtn);
       host.appendChild(pageCard);
     });
 
@@ -1795,6 +1875,7 @@ export default function DynamicCatalogueStudio({
         products: activeProducts,
         templateUid: selectedUid,
         colorOverride,
+        themeOverride,
         textOverrides: preparedText,
         includeQr,
         customQrList: activeQrList
@@ -1914,7 +1995,7 @@ export default function DynamicCatalogueStudio({
   // Compile on template, color, products, company, or QR toggle change
   useEffect(() => {
     compileCatalogue();
-  }, [selectedUid, colorOverride, activeProducts, activeCompany, includeQr]);
+  }, [selectedUid, colorOverride, themeOverride, activeProducts, activeCompany, includeQr]);
 
   // Instantly re-scale DOM page cards on zoom changes
   useEffect(() => {
@@ -1945,9 +2026,15 @@ export default function DynamicCatalogueStudio({
   const handleSelectTemplate = (tmpl) => {
     if (!tmpl) return;
     setSelectedUid(tmpl.uid);
+    if (typeof window !== "undefined" && window.innerWidth <= 768) {
+      setTimeout(() => {
+        containerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    }
 
     // Clear color override so the selected template's authentic designer colors & theme apply!
     setColorOverride(null);
+    setThemeOverride(null);
 
     // Update activeCategory
     if (tmpl.fam && activeCategory !== tmpl.fam) {
@@ -2482,22 +2569,7 @@ export default function DynamicCatalogueStudio({
                 Dynamic Catalogue Studio
               </h2>
               <span
-                style={{
-                  fontSize: "0.72rem",
-                  padding: "3px 8px",
-                  borderRadius: "99px",
-                  background: "#ecfdf5",
-                  color: "#047857",
-                  border: "1px solid #a7f3d0",
-                  fontWeight: 700,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px"
-                }}
-              >
-                <Database size={11} /> Connected
-              </span>
-              <span
+                className="hide-on-mobile"
                 style={{
                   fontSize: "0.72rem",
                   padding: "3px 10px",
@@ -2514,6 +2586,7 @@ export default function DynamicCatalogueStudio({
                  District: {catalogInfo?.district || company?.district || "Baran / Kota / Jhalawar / Bundi, Rajasthan"}
               </span>
               <span
+                className="hide-on-mobile"
                 style={{
                   fontSize: "0.72rem",
                   padding: "3px 10px",
@@ -2594,9 +2667,9 @@ export default function DynamicCatalogueStudio({
             style={{
               fontWeight: 800,
               fontSize: "0.82rem",
-              background: isSidebarCollapsed ? "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)" : "rgba(2, 132, 199, 0.12)",
-              borderColor: "#0284c7",
-              color: isSidebarCollapsed ? "#ffffff" : "#38bdf8",
+              background: isSidebarCollapsed ? "var(--primary)" : "var(--bg-surface-elevated)",
+              borderColor: "var(--primary)",
+              color: isSidebarCollapsed ? "#ffffff" : "var(--primary)",
               display: "flex",
               alignItems: "center",
               gap: "6px"
@@ -2604,7 +2677,7 @@ export default function DynamicCatalogueStudio({
             title={isSidebarCollapsed ? "Switch back to side-by-side editing tools" : "Expand canvas to centered Full View without sidebar tools"}
           >
             {isSidebarCollapsed ? <PanelLeftOpen size={14} /> : <Maximize2 size={14} />}
-            {isSidebarCollapsed ? "Show Tools" : "Full View"}
+            {isSidebarCollapsed ? "Show Tools" : "Hide Tools"}
           </button>
 
           <button
@@ -2614,7 +2687,7 @@ export default function DynamicCatalogueStudio({
             style={{
               fontWeight: 800,
               fontSize: "0.82rem",
-              background: sidebarTab === "templates" ? "linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)" : "rgba(139, 92, 246, 0.1)",
+              background: sidebarTab === "templates" ? "var(--primary)" : "var(--bg-surface-elevated)",
               borderColor: "#8b5cf6",
               color: sidebarTab === "templates" ? "#ffffff" : "#c4b5fd",
               display: "flex",
@@ -2677,7 +2750,7 @@ export default function DynamicCatalogueStudio({
             disabled={isPublishingLive}
             title="Publish this catalogue live online and generate a shareable web link & QR code"
             style={{
-              background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+              background: "linear-gradient(135deg, #166534 0%, #15803d 100%)",
               color: "#ffffff",
               fontWeight: 800,
               fontSize: "0.84rem",
@@ -2687,7 +2760,7 @@ export default function DynamicCatalogueStudio({
               gap: "6px",
               border: "none",
               borderRadius: "8px",
-              boxShadow: "0 4px 14px rgba(16, 185, 129, 0.4)",
+              boxShadow: "0 4px 14px rgba(22, 101, 52, 0.28)",
               cursor: isPublishingLive ? "not-allowed" : "pointer"
             }}
           >
@@ -2701,7 +2774,7 @@ export default function DynamicCatalogueStudio({
             onClick={handleExportPdf}
             disabled={isExporting}
             style={{
-              background: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+              background: "linear-gradient(135deg, var(--primary) 0%, #14532d 100%)",
               fontWeight: 800,
               fontSize: "0.84rem",
               padding: "7px 16px",
@@ -2795,7 +2868,7 @@ export default function DynamicCatalogueStudio({
 
         {/* Left Sidebar: Comprehensive Multi-Tab Tools */}
         {!isSidebarCollapsed && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "1rem", minWidth: 0, maxWidth: "100%" }}>
 
           {/* Navigation Pill Tabs - 7 Spacious Grid Tabs */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", background: "var(--bg-surface-elevated)", padding: "6px", borderRadius: "12px", border: "1px solid var(--border-medium)", gap: "5px" }}>
@@ -3687,8 +3760,7 @@ export default function DynamicCatalogueStudio({
                 <div style={{ fontSize: "0.75rem", color: "var(--text-primary)", fontWeight: 650 }}>
                   Target: <strong>Page {selectedInspectPage + 1}</strong> {selectedInspectPage === 0 ? "(Cover)" : ""}
                 </div>
-                <div style={{ display: "flex", gap: "3px", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.7rem", color: "var(--text-secondary)" }}>Insert on:</span>
+                <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
                   <select
                     value={selectedInspectPage}
                     onChange={(e) => {
@@ -3697,7 +3769,7 @@ export default function DynamicCatalogueStudio({
                       refreshInspectedElements(idx);
                     }}
                     className="input-field"
-                    style={{ fontSize: "0.72rem", padding: "2px 6px", height: "auto" }}
+                    style={{ fontSize: "0.72rem", padding: "3px 6px", height: "auto" }}
                   >
                     {pagesHtml.map((_, pIdx) => (
                       <option key={pIdx} value={pIdx}>
@@ -3705,6 +3777,17 @@ export default function DynamicCatalogueStudio({
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      refreshInspectedElements(selectedInspectPage);
+                      setSidebarTab("edit-text");
+                    }}
+                    style={{ fontSize: "0.72rem", padding: "3px 8px", background: "#4f46e5", borderColor: "#4f46e5", fontWeight: 700 }}
+                  >
+                    <Edit3 size={11} /> Edit Page
+                  </button>
                 </div>
               </div>
 
@@ -3757,7 +3840,7 @@ export default function DynamicCatalogueStudio({
                         gap: "4px"
                       }}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
                         <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "#6366f1", background: "rgba(99, 102, 241, 0.1)", padding: "1px 6px", borderRadius: "4px" }}>
                           {h.category || "Headline"}
                         </span>
@@ -3765,6 +3848,14 @@ export default function DynamicCatalogueStudio({
                           <button
                             type="button"
                             className="btn btn-outline btn-sm"
+                            onClick={() => setEditingBankItem({ section: "headings", index: hIdx, text: h.text })}
+                            style={{ fontSize: "0.68rem", padding: "2px 7px", fontWeight: 700 }}
+                          >
+                            <Edit3 size={11} /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm hide-on-mobile"
                             onClick={() => {
                               navigator.clipboard.writeText(h.text);
                               setDataBankCopiedId(`h_${hIdx}`);
@@ -3777,7 +3868,7 @@ export default function DynamicCatalogueStudio({
                           </button>
                           <button
                             type="button"
-                            className="btn btn-primary btn-sm"
+                            className="btn btn-primary btn-sm hide-on-mobile"
                             onClick={() => handleAddElement("heading", selectedInspectPage, h.text, true)}
                             style={{ fontSize: "0.68rem", padding: "2px 7px", background: "#4f46e5", borderColor: "#4f46e5" }}
                             title={`Insert this heading onto Page ${selectedInspectPage + 1}`}
@@ -3786,9 +3877,25 @@ export default function DynamicCatalogueStudio({
                           </button>
                         </div>
                       </div>
-                      <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text-primary)", lineHeight: "1.3" }}>
-                        {h.text}
-                      </div>
+                      {editingBankItem?.section === "headings" && editingBankItem.index === hIdx ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
+                          <input
+                            type="text"
+                            className="input-field"
+                            value={editingBankItem.text}
+                            onChange={(e) => setEditingBankItem({ ...editingBankItem, text: e.target.value })}
+                            style={{ fontSize: "0.8rem", padding: "6px 8px" }}
+                          />
+                          <div style={{ display: "flex", gap: "6px", justifyContent: "flex-end" }}>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingBankItem(null)} style={{ fontSize: "0.72rem", padding: "3px 8px" }}>Cancel</button>
+                            <button type="button" className="btn btn-primary btn-sm" onClick={handleSaveInlineBankEdit} style={{ fontSize: "0.72rem", padding: "3px 10px" }}>Update</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text-primary)", lineHeight: "1.3" }}>
+                          {h.text}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -3814,31 +3921,45 @@ export default function DynamicCatalogueStudio({
                         gap: "6px"
                       }}
                     >
-                      <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", flex: 1, minWidth: 0 }}>
-                        “{t.text}”
-                      </div>
-                      <div style={{ display: "flex", gap: "4px", flexShrink: 0 }}>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => {
-                            navigator.clipboard.writeText(t.text);
-                            setDataBankCopiedId(`t_${tIdx}`);
-                            setTimeout(() => setDataBankCopiedId(null), 1600);
-                          }}
-                          style={{ fontSize: "0.68rem", padding: "2px 6px" }}
-                        >
-                          {dataBankCopiedId === `t_${tIdx}` ? "" : ""}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => handleAddElement("subheading", selectedInspectPage, t.text, true)}
-                          style={{ fontSize: "0.68rem", padding: "2px 7px", background: "#4f46e5", borderColor: "#4f46e5" }}
-                        >
-                          + Insert
-                        </button>
-                      </div>
+                      {editingBankItem?.section === "taglines" && editingBankItem.index === tIdx ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: "6px", width: "100%" }}>
+                          <input
+                            type="text"
+                            className="input-field"
+                            value={editingBankItem.text}
+                            onChange={(e) => setEditingBankItem({ ...editingBankItem, text: e.target.value })}
+                            style={{ fontSize: "0.8rem", padding: "6px 8px" }}
+                          />
+                          <div style={{ display: "flex", gap: "6px", justifyContent: "flex-end" }}>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingBankItem(null)} style={{ fontSize: "0.72rem", padding: "3px 8px" }}>Cancel</button>
+                            <button type="button" className="btn btn-primary btn-sm" onClick={handleSaveInlineBankEdit} style={{ fontSize: "0.72rem", padding: "3px 10px" }}>Update</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", flex: 1, minWidth: 0 }}>
+                            “{t.text}”
+                          </div>
+                          <div style={{ display: "flex", gap: "4px", flexShrink: 0 }}>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              onClick={() => setEditingBankItem({ section: "taglines", index: tIdx, text: t.text })}
+                              style={{ fontSize: "0.68rem", padding: "2px 7px", fontWeight: 700 }}
+                            >
+                              <Edit3 size={11} /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm hide-on-mobile"
+                              onClick={() => handleAddElement("subheading", selectedInspectPage, t.text, true)}
+                              style={{ fontSize: "0.68rem", padding: "2px 7px", background: "#4f46e5", borderColor: "#4f46e5" }}
+                            >
+                              + Insert
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -3863,7 +3984,7 @@ export default function DynamicCatalogueStudio({
                         gap: "5px"
                       }}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
                         <div style={{ fontSize: "0.76rem", fontWeight: 800, color: "var(--text-primary)" }}>
                           {p.title || `Story #${pIdx + 1}`}
                         </div>
@@ -3871,6 +3992,14 @@ export default function DynamicCatalogueStudio({
                           <button
                             type="button"
                             className="btn btn-outline btn-sm"
+                            onClick={() => setEditingBankItem({ section: "paragraphs", index: pIdx, text: p.text })}
+                            style={{ fontSize: "0.68rem", padding: "2px 7px", fontWeight: 700 }}
+                          >
+                            <Edit3 size={11} /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm hide-on-mobile"
                             onClick={() => {
                               navigator.clipboard.writeText(p.text);
                               setDataBankCopiedId(`p_${pIdx}`);
@@ -3882,7 +4011,7 @@ export default function DynamicCatalogueStudio({
                           </button>
                           <button
                             type="button"
-                            className="btn btn-primary btn-sm"
+                            className="btn btn-primary btn-sm hide-on-mobile"
                             onClick={() => handleAddElement("paragraph", selectedInspectPage, p.text, true)}
                             style={{ fontSize: "0.68rem", padding: "2px 7px", background: "#4f46e5", borderColor: "#4f46e5" }}
                           >
@@ -3890,9 +4019,25 @@ export default function DynamicCatalogueStudio({
                           </button>
                         </div>
                       </div>
-                      <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", lineHeight: "1.45" }}>
-                        {p.text}
-                      </div>
+                      {editingBankItem?.section === "paragraphs" && editingBankItem.index === pIdx ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
+                          <textarea
+                            rows={3}
+                            className="input-field"
+                            value={editingBankItem.text}
+                            onChange={(e) => setEditingBankItem({ ...editingBankItem, text: e.target.value })}
+                            style={{ fontSize: "0.78rem", padding: "6px 8px" }}
+                          />
+                          <div style={{ display: "flex", gap: "6px", justifyContent: "flex-end" }}>
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingBankItem(null)} style={{ fontSize: "0.72rem", padding: "3px 8px" }}>Cancel</button>
+                            <button type="button" className="btn btn-primary btn-sm" onClick={handleSaveInlineBankEdit} style={{ fontSize: "0.72rem", padding: "3px 10px" }}>Update</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", lineHeight: "1.45" }}>
+                          {p.text}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -4437,7 +4582,9 @@ export default function DynamicCatalogueStudio({
                   { key: "kotastone", label: ` Kota Stone (${KOTA_STONE_ASSETS.length})` },
                   { key: "kotadoria", label: ` Kota Doria (${KOTA_DORIA_ASSETS.length})` },
                   { key: "sandstone", label: ` Sand Stone (${SAND_STONE_ASSETS.length})` }
-                ].map(tab => (
+                ]
+                  .filter(tab => !signupFamily || tab.key === signupFamily)
+                  .map(tab => (
                   <button
                     key={tab.key}
                     type="button"
@@ -4480,7 +4627,7 @@ export default function DynamicCatalogueStudio({
               </div>
 
               {/* Image Grid */}
-              <div style={{ maxHeight: "460px", overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "8px", paddingRight: "4px" }}>
+              <div className="dyn-two-col-grid" style={{ maxHeight: "460px", overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "8px", paddingRight: "4px" }}>
                 {filteredAssets.map((asset, aIdx) => (
                   <div
                     key={aIdx}
@@ -4591,7 +4738,7 @@ export default function DynamicCatalogueStudio({
                   Drag any card below and drop it onto any photo on the page:
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "8px", maxHeight: "280px", overflowY: "auto", paddingRight: "4px" }}>
+                <div className="dyn-two-col-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "8px", maxHeight: "280px", overflowY: "auto", paddingRight: "4px" }}>
                   {activeProducts.map((p, idx) => {
                     const imgUrl = (p.images && p.images[0] && (p.images[0].url || p.images[0])) || p.image || "";
                     return (
@@ -4754,11 +4901,18 @@ export default function DynamicCatalogueStudio({
           {sidebarTab === "templates" && (
             <>
               {/* CATEGORY & TEMPLATE PICKER */}
-              <div className="card" style={{ padding: "1.1rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.85rem" }}>
+              {(() => {
+                const hasSingleCategory = categoryGroups.length === 1;
+                const effectiveCategory = hasSingleCategory ? categoryGroups[0].key : activeCategory;
+                const visibleTemplateCount = categoryGroups.reduce((sum, g) => sum + g.items.length, 0);
+                return (
+              <div className="card" style={{ padding: "1.1rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)", overflow: "hidden" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "0.85rem" }}>
                   <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
                     <Layers size={17} color="var(--primary)" />
-                    {activeCategory ? (
+                    {hasSingleCategory ? (
+                      <span>{categoryGroups[0].title}</span>
+                    ) : effectiveCategory ? (
                       <span>
                         <button
                           type="button"
@@ -4767,18 +4921,18 @@ export default function DynamicCatalogueStudio({
                         >
                           Categories
                         </button>
-                        / {categoryGroups.find(g => g.key === activeCategory)?.title}
+                        / {categoryGroups.find(g => g.key === effectiveCategory)?.title}
                       </span>
                     ) : (
-                      <span>{TEMPLATE_REGISTRY.length} Dynamic Specialty Templates</span>
+                      <span>{visibleTemplateCount} Dynamic Specialty Templates</span>
                     )}
                   </div>
-                  {activeCategory && (
+                  {!hasSingleCategory && effectiveCategory && (
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
                       onClick={() => setActiveCategory(null)}
-                      style={{ fontSize: "0.75rem", padding: "2px 8px" }}
+                      style={{ fontSize: "0.75rem", padding: "4px 10px", width: "auto", flexShrink: 0 }}
                     >
                       <ArrowLeft size={12} /> All Categories
                     </button>
@@ -4786,7 +4940,7 @@ export default function DynamicCatalogueStudio({
                 </div>
 
                 {/* Category Cards View */}
-                {!activeCategory ? (
+                {!effectiveCategory ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
                     {categoryGroups.map((group) => {
                       const isActive = currentCategoryObj?.key === group.key;
@@ -4824,12 +4978,13 @@ export default function DynamicCatalogueStudio({
                   </div>
                 ) : (
                   /* Subcategory Templates List */
-                  <div style={{ maxHeight: "360px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.5rem", paddingRight: "4px" }}>
-                    {categoryGroups.find(g => g.key === activeCategory)?.items.map((tmpl) => {
+                  <div className="dyn-mobile-tmpl-list" style={{ maxHeight: "360px", overflowY: "auto", overflowX: "hidden", display: "flex", flexDirection: "column", gap: "0.5rem", paddingRight: "4px", width: "100%", boxSizing: "border-box" }}>
+                    {categoryGroups.find(g => g.key === effectiveCategory)?.items.map((tmpl) => {
                       const isSelected = selectedUid === tmpl.uid;
                       return (
                         <div
                           key={tmpl.uid}
+                          className="dyn-mobile-tmpl-card"
                           onClick={() => handleSelectTemplate(tmpl)}
                           style={{
                             padding: "0.75rem 0.9rem",
@@ -4845,27 +5000,29 @@ export default function DynamicCatalogueStudio({
                         >
                           <div style={{ flex: 1, marginRight: "10px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                              <span style={{ fontWeight: 800, fontSize: "0.86rem", color: isSelected ? "var(--primary)" : "var(--text-primary)" }}>
+                              <span className="dyn-mobile-tmpl-title" style={{ fontWeight: 800, fontSize: "0.86rem", color: isSelected ? "var(--primary)" : "var(--text-primary)" }}>
                                 {tmpl.title}
                               </span>
                               {tmpl.badge && (
-                                <span style={{ fontSize: "0.65rem", padding: "1px 6px", borderRadius: "4px", background: isSelected ? "var(--primary)" : "rgba(59, 130, 246, 0.12)", color: isSelected ? "#fff" : "var(--primary)", fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+                                <span className="hide-on-mobile" style={{ fontSize: "0.62rem", padding: "1px 5px", borderRadius: "4px", background: isSelected ? "var(--primary)" : "rgba(59, 130, 246, 0.12)", color: isSelected ? "#fff" : "var(--primary)", fontWeight: 800, letterSpacing: "0.03em", textTransform: "uppercase" }}>
                                   {tmpl.badge}
                                 </span>
                               )}
                             </div>
-                            <div style={{ fontSize: "0.74rem", color: "var(--text-secondary)", marginTop: "2px" }}>
+                            <div className="dyn-mobile-tmpl-desc" style={{ fontSize: "0.74rem", color: "var(--text-secondary)", marginTop: "2px" }}>
                               {tmpl.desc || "A4 Full Spread Catalogue Layout"}
                             </div>
                             {tmpl.theme && (
-                              <div style={{ display: "flex", gap: "4px", marginTop: "6px", alignItems: "center" }}>
-                                <span style={{ fontSize: "0.68rem", color: "var(--text-secondary)", fontWeight: 600 }}>Palette:</span>
-                                <span style={{ width: "13px", height: "13px", borderRadius: "3px", background: tmpl.theme.bg, border: "1px solid rgba(0,0,0,0.18)" }} title={`Background: ${tmpl.theme.bg}`} />
-                                <span style={{ width: "13px", height: "13px", borderRadius: "3px", background: tmpl.theme.acc }} title={`Accent: ${tmpl.theme.acc}`} />
-                                <span style={{ width: "13px", height: "13px", borderRadius: "3px", background: tmpl.theme.dark }} title={`Dark / Text: ${tmpl.theme.dark}`} />
-                                {tmpl.theme.gold && (
-                                  <span style={{ width: "13px", height: "13px", borderRadius: "3px", background: tmpl.theme.gold }} title={`Gold: ${tmpl.theme.gold}`} />
-                                )}
+                              <div style={{ display: "flex", flexDirection: "column", gap: "3px", marginTop: "6px", alignItems: "flex-start" }}>
+                                <span style={{ fontSize: "0.66rem", color: "var(--text-secondary)", fontWeight: 600 }}>Palette:</span>
+                                <div style={{ display: "flex", gap: "4px", alignItems: "center", flexWrap: "nowrap" }}>
+                                  <span style={{ width: "13px", height: "13px", borderRadius: "3px", background: tmpl.theme.bg, border: "1px solid rgba(0,0,0,0.18)" }} title={`Background: ${tmpl.theme.bg}`} />
+                                  <span style={{ width: "13px", height: "13px", borderRadius: "3px", background: tmpl.theme.acc }} title={`Accent: ${tmpl.theme.acc}`} />
+                                  <span style={{ width: "13px", height: "13px", borderRadius: "3px", background: tmpl.theme.dark }} title={`Dark / Text: ${tmpl.theme.dark}`} />
+                                  {tmpl.theme.gold && (
+                                    <span style={{ width: "13px", height: "13px", borderRadius: "3px", background: tmpl.theme.gold }} title={`Gold: ${tmpl.theme.gold}`} />
+                                  )}
+                                </div>
                               </div>
                             )}
                           </div>
@@ -4876,9 +5033,96 @@ export default function DynamicCatalogueStudio({
                   </div>
                 )}
               </div>
+                );
+              })()}
+
+              {/* CUSTOMIZE TEMPLATE THEME COLORS (Mobile + Desktop) */}
+              {(() => {
+                const baseTheme = (currentSel && currentSel.theme) || { bg: "#F5F6F0", acc: "#4E5C43", dark: "#1C1917" };
+                const activeBg = (themeOverride && themeOverride.bg) || baseTheme.bg || "#ffffff";
+                const activeAcc = (themeOverride && themeOverride.acc) || colorOverride || baseTheme.acc || "#2563eb";
+                const activeDark = (themeOverride && themeOverride.dark) || baseTheme.dark || "#111827";
+                return (
+                  <div className="card" style={{ padding: "0.95rem 1.05rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)", borderRadius: "12px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.65rem" }}>
+                      <div style={{ fontWeight: 800, fontSize: "0.88rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <Palette size={16} color="var(--primary)" />
+                        <span>Edit Theme Colors</span>
+                      </div>
+                      {(themeOverride || colorOverride) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setThemeOverride(null);
+                            setColorOverride(null);
+                          }}
+                          style={{
+                            fontSize: "0.72rem",
+                            fontWeight: 700,
+                            color: "var(--primary)",
+                            background: "transparent",
+                            border: "1px solid var(--border-medium)",
+                            borderRadius: "6px",
+                            padding: "2px 8px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.6rem" }}>
+                      {[
+                        { key: "bg", label: "Background", value: activeBg },
+                        { key: "acc", label: "Accent", value: activeAcc },
+                        { key: "dark", label: "Text / Dark", value: activeDark },
+                      ].map((item) => (
+                        <label
+                          key={item.key}
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: "5px",
+                            padding: "7px 6px",
+                            borderRadius: "8px",
+                            border: "1px solid var(--border-subtle)",
+                            background: "var(--bg-surface-elevated)",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <input
+                            type="color"
+                            value={item.value.startsWith("#") && item.value.length === 7 ? item.value : "#ffffff"}
+                            onChange={(e) => {
+                              const nextVal = e.target.value;
+                              setThemeOverride((prev) => ({
+                                ...(prev || {}),
+                                [item.key]: nextVal,
+                              }));
+                            }}
+                            style={{
+                              width: "34px",
+                              height: "26px",
+                              padding: 0,
+                              border: "1px solid rgba(0,0,0,0.18)",
+                              borderRadius: "6px",
+                              background: "transparent",
+                              cursor: "pointer",
+                            }}
+                          />
+                          <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-secondary)" }}>
+                            {item.label}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* PALETTE / COLOR RE-THEMER */}
-              <div className="card" style={{ padding: "1.1rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)" }}>
+              <div className="card hide-on-mobile" style={{ padding: "1.1rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)" }}>
                 <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px", marginBottom: "0.75rem" }}>
                   <Palette size={17} color="var(--primary)" />
                   Harmonious Color Palettes
@@ -4964,25 +5208,27 @@ export default function DynamicCatalogueStudio({
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
+              flexWrap: "wrap",
+              gap: "8px",
               background: "var(--bg-surface)",
-              padding: "8px 14px",
+              padding: "8px 12px",
               borderRadius: "10px",
               border: "1px solid var(--border-medium)"
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <span style={{ fontSize: "0.84rem", fontWeight: 800, color: "var(--text-primary)" }}>
-                 Multi-Page Preview ({pagesHtml.length} A4 Pages)
+              <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--text-primary)" }}>
+                Preview ({pagesHtml.length} Pages)
               </span>
-              <span style={{ fontSize: "0.74rem", padding: "2px 8px", borderRadius: "6px", background: "rgba(59, 130, 246, 0.15)", color: "#38bdf8", fontWeight: 700 }}>
-                 Click ANY text to type inline
+              <span className="hide-on-mobile" style={{ fontSize: "0.74rem", padding: "2px 8px", borderRadius: "6px", background: "rgba(59, 130, 246, 0.15)", color: "#38bdf8", fontWeight: 700 }}>
+                Click ANY text to type inline
               </span>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
               <button
                 type="button"
-                className={`btn btn-sm ${isSidebarCollapsed ? "btn-primary" : "btn-outline"}`}
+                className={`btn btn-sm hide-on-mobile ${isSidebarCollapsed ? "btn-primary" : "btn-outline"}`}
                 onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
                 style={{
                   padding: "3px 10px",
@@ -4997,39 +5243,41 @@ export default function DynamicCatalogueStudio({
                 title={isSidebarCollapsed ? "Show Tools Sidebar (2-Column Editor)" : "Hide Tools Sidebar (Centered Full Canvas View)"}
               >
                 {isSidebarCollapsed ? <PanelLeftOpen size={13} /> : <Maximize2 size={13} />}
-                {isSidebarCollapsed ? "Show Sidebar" : "Full View"}
+                {isSidebarCollapsed ? "Show Tools" : "Hide Tools"}
               </button>
 
-              <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>Zoom:</span>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => setPreviewScale(s => Math.max(0.4, Number((s - 0.1).toFixed(2))))}
-                style={{ padding: "2px 7px", fontSize: "0.75rem" }}
-                title="Zoom Out"
-              >
-                <ZoomOut size={13} />
-              </button>
-              <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--text-primary)", minWidth: "40px", textAlign: "center" }}>
-                {Math.round(previewScale * 100)}%
-              </span>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => setPreviewScale(s => Math.min(1.4, Number((s + 0.1).toFixed(2))))}
-                style={{ padding: "2px 7px", fontSize: "0.75rem" }}
-                title="Zoom In"
-              >
-                <ZoomIn size={13} />
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => setPreviewScale(0.8)}
-                style={{ padding: "2px 7px", fontSize: "0.75rem" }}
-              >
-                Reset Zoom
-              </button>
+              <div className="hide-on-mobile" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 600 }}>Zoom:</span>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => setPreviewScale(s => Math.max(0.4, Number((s - 0.1).toFixed(2))))}
+                  style={{ padding: "2px 7px", fontSize: "0.75rem" }}
+                  title="Zoom Out"
+                >
+                  <ZoomOut size={13} />
+                </button>
+                <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--text-primary)", minWidth: "40px", textAlign: "center" }}>
+                  {Math.round(previewScale * 100)}%
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => setPreviewScale(s => Math.min(1.4, Number((s + 0.1).toFixed(2))))}
+                  style={{ padding: "2px 7px", fontSize: "0.75rem" }}
+                  title="Zoom In"
+                >
+                  <ZoomIn size={13} />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => setPreviewScale(0.8)}
+                  style={{ padding: "2px 7px", fontSize: "0.75rem" }}
+                >
+                  Reset Zoom
+                </button>
+              </div>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
@@ -5059,6 +5307,7 @@ export default function DynamicCatalogueStudio({
 
           {/* Quick Page Reorder & Management Strip */}
           <div
+            className="hide-on-mobile"
             style={{
               display: "flex",
               alignItems: "center",
@@ -5144,10 +5393,10 @@ export default function DynamicCatalogueStudio({
                       e.stopPropagation();
                       handleDeletePage(pIdx);
                     }}
-                    style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", padding: "1px 2px", display: "inline-flex", alignItems: "center" }}
+                    style={{ background: "rgba(239, 68, 68, 0.12)", border: "none", borderRadius: "4px", color: "#dc2626", cursor: "pointer", padding: "3px 5px", display: "inline-flex", alignItems: "center" }}
                     title="Delete this page"
                   >
-                    <X size={12} />
+                    <Trash2 size={12} />
                   </button>
                 </div>
               ))}
@@ -5177,10 +5426,11 @@ export default function DynamicCatalogueStudio({
         </div>
       </div>
 
-      {/* Floating Restore Pill if Sidebar is collapsed */}
+      {/* Floating Restore Pill if Sidebar is collapsed (desktop only) */}
       {isSidebarCollapsed && (
         <button
           type="button"
+          className="hide-on-mobile"
           onClick={() => setIsSidebarCollapsed(false)}
           style={{
             position: "fixed",
@@ -5503,11 +5753,27 @@ export default function DynamicCatalogueStudio({
 
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                aria-label="Close"
                 onClick={() => setIsSwapModalOpen(false)}
-                style={{ padding: "4px 8px" }}
+                style={{
+                  position: "absolute",
+                  top: "14px",
+                  right: "14px",
+                  width: "34px",
+                  height: "34px",
+                  minWidth: "34px",
+                  padding: 0,
+                  borderRadius: "50%",
+                  border: "1px solid var(--border-medium)",
+                  background: "var(--bg-surface-elevated)",
+                  color: "var(--text-primary)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             </div>
 
@@ -5540,7 +5806,9 @@ export default function DynamicCatalogueStudio({
                   { key: "garlic", label: ` Garlic (${GARLIC_ASSETS.length})` },
                   { key: "products", label: ` Catalogue Products (${activeProducts.length})` },
                   { key: "upload", label: " Upload / URL" }
-                ].map(tab => (
+                ]
+                  .filter((tab) => !signupFamily || tab.key === signupFamily || tab.key === "products" || tab.key === "upload")
+                  .map(tab => (
                   <button
                     key={tab.key}
                     type="button"
@@ -5708,10 +5976,12 @@ export default function DynamicCatalogueStudio({
           onClick={() => setIsLiveModalOpen(false)}
         >
           <div
-            className="card"
+            className="card modal-card dyn-live-modal-card"
             style={{
               width: "100%",
               maxWidth: "640px",
+              maxHeight: "90vh",
+              overflowY: "auto",
               margin: "auto",
               position: "relative",
               zIndex: 100000,
@@ -5724,50 +5994,133 @@ export default function DynamicCatalogueStudio({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.25rem" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: "42px", marginBottom: "1rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <div
                   style={{
-                    width: "46px",
-                    height: "46px",
-                    borderRadius: "12px",
+                    width: "40px",
+                    height: "40px",
+                    borderRadius: "10px",
                     background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     color: "#ffffff",
-                    boxShadow: "0 6px 18px rgba(16, 185, 129, 0.45)",
+                    boxShadow: "0 4px 12px rgba(16, 185, 129, 0.35)",
                     flexShrink: 0
                   }}
                 >
-                  <Globe size={24} />
+                  <Globe size={20} />
                 </div>
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: "1.25rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
-                     Catalogue is Live on Web!
-                    <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: "12px", background: "rgba(16, 185, 129, 0.15)", color: "#10b981", border: "1px solid #10b981", fontWeight: 700 }}>
-                      PUBLIC ACCESS
-                    </span>
-                  </div>
-                  <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: "2px" }}>
-                    Your digital catalogue is published and accessible worldwide on any smartphone, tablet, or desktop browser.
-                  </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                  <span style={{ fontWeight: 800, fontSize: "1.12rem", color: "var(--text-primary)" }}>
+                    Catalogue is Live!
+                  </span>
+                  <span style={{ fontSize: "0.68rem", padding: "2px 8px", borderRadius: "99px", background: "rgba(16, 185, 129, 0.14)", color: "#10b981", border: "1px solid rgba(16, 185, 129, 0.45)", fontWeight: 700 }}>
+                    PUBLIC
+                  </span>
                 </div>
               </div>
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
                 onClick={() => setIsLiveModalOpen(false)}
-                style={{ padding: "4px 8px", borderRadius: "8px" }}
+                aria-label="Close"
+                style={{
+                  position: "absolute",
+                  top: "14px",
+                  right: "14px",
+                  width: "34px",
+                  height: "34px",
+                  minWidth: "34px",
+                  padding: 0,
+                  borderRadius: "50%",
+                  border: "1px solid var(--border-medium)",
+                  background: "var(--bg-surface-elevated)",
+                  color: "var(--text-primary)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             </div>
 
+            {/* QR Code Section (Above Link) */}
+            <div
+              className="dyn-live-qr-banner"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                textAlign: "center",
+                gap: "10px",
+                background: "var(--bg-surface-elevated)",
+                padding: "14px",
+                borderRadius: "14px",
+                border: "1px solid var(--border-subtle)",
+                marginBottom: "1rem"
+              }}
+            >
+              {liveQrCodeUrl ? (
+                <div style={{ background: "#ffffff", padding: "8px", borderRadius: "12px", boxShadow: "0 2px 10px rgba(0,0,0,0.08)" }}>
+                  <img src={liveQrCodeUrl} alt="Catalogue QR Code" style={{ width: "118px", height: "118px", display: "block" }} />
+                </div>
+              ) : (
+                <div style={{ width: "118px", height: "118px", background: "rgba(255,255,255,0.05)", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <QrCode size={40} color="var(--text-secondary)" />
+                </div>
+              )}
+
+              <div style={{ fontWeight: 700, fontSize: "0.84rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
+                <QrCode size={15} color="var(--primary)" /> Scan to Open Catalogue
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", flexWrap: "wrap" }}>
+                {currentLiveUrl && (
+                  <a
+                    href={currentLiveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="qr-click-btn"
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "#ffffff",
+                      background: "#10b981",
+                      fontWeight: 700,
+                      padding: "5px 12px",
+                      borderRadius: "99px",
+                      textDecoration: "none",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      boxShadow: "0 2px 6px rgba(16,185,129,0.28)"
+                    }}
+                  >
+                    Open Link ↗
+                  </a>
+                )}
+                {liveQrCodeUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const fname = `${(activeCompany?.name || company?.name || "catalogue").toLowerCase().replace(/[^a-z0-9]+/g, "_")}_live_qr.png`;
+                      triggerFileDownload({ dataUrl: liveQrCodeUrl, filename: fname, mimeType: "image/png" });
+                    }}
+                    className="btn btn-outline btn-sm"
+                    style={{ fontSize: "0.75rem", padding: "5px 12px", display: "inline-flex", alignItems: "center", gap: "5px", width: "auto" }}
+                  >
+                    <Download size={13} /> Save QR
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* Live URL Copy Box */}
-            <div style={{ marginBottom: "1.25rem" }}>
-              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                 Shareable Public Catalogue Link
+            <div style={{ marginBottom: "1rem" }}>
+              <label style={{ display: "block", fontSize: "0.74rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                Shareable Link
               </label>
               <div
                 style={{
@@ -5787,11 +6140,12 @@ export default function DynamicCatalogueStudio({
                   onClick={(e) => e.target.select()}
                   style={{
                     flex: 1,
+                    minWidth: 0,
                     background: "transparent",
                     border: "none",
                     outline: "none",
                     color: "var(--text-primary)",
-                    fontSize: "0.88rem",
+                    fontSize: "0.84rem",
                     fontWeight: 600,
                     padding: "6px 8px",
                     fontFamily: "monospace"
@@ -5805,31 +6159,32 @@ export default function DynamicCatalogueStudio({
                     background: copiedLiveLink ? "#10b981" : "var(--primary)",
                     color: "#ffffff",
                     fontWeight: 700,
-                    fontSize: "0.82rem",
-                    padding: "7px 14px",
+                    fontSize: "0.8rem",
+                    padding: "7px 12px",
                     borderRadius: "8px",
                     display: "flex",
                     alignItems: "center",
-                    gap: "6px",
+                    gap: "5px",
                     border: "none",
                     cursor: "pointer",
+                    flexShrink: 0,
                     transition: "all 0.2s ease"
                   }}
                 >
-                  {copiedLiveLink ? <Check size={15} /> : <Copy size={15} />}
-                  {copiedLiveLink ? "Copied!" : "Copy Link"}
+                  {copiedLiveLink ? <Check size={14} /> : <Copy size={14} />}
+                  {copiedLiveLink ? "Copied!" : "Copy"}
                 </button>
               </div>
             </div>
 
             {/* Quick Share Action Row */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "1.25rem" }}>
+            <div className="dyn-live-share-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => window.open(currentLiveUrl, "_blank")}
                 style={{
-                  background: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+                  background: "linear-gradient(135deg, var(--primary) 0%, #14532d 100%)",
                   fontWeight: 700,
                   fontSize: "0.85rem",
                   padding: "10px 14px",
@@ -5841,7 +6196,7 @@ export default function DynamicCatalogueStudio({
                   boxShadow: "0 4px 12px rgba(37, 99, 235, 0.3)"
                 }}
               >
-                <ExternalLink size={16} />  Open Live Viewer
+                <ExternalLink size={16} /> Open Live Viewer
               </button>
 
               <button
@@ -5868,80 +6223,12 @@ export default function DynamicCatalogueStudio({
                   cursor: "pointer"
                 }}
               >
-                <MessageCircle size={16} />  Share on WhatsApp
+                <MessageCircle size={16} /> Share on WhatsApp
               </button>
             </div>
 
-            {/* QR Code and Highlights Banner */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "16px",
-                background: "var(--bg-surface-elevated)",
-                padding: "14px",
-                borderRadius: "12px",
-                border: "1px solid var(--border-subtle)"
-              }}
-            >
-              {liveQrCodeUrl ? (
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", flexShrink: 0 }}>
-                  <div style={{ background: "#ffffff", padding: "8px", borderRadius: "10px", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
-                    <img src={liveQrCodeUrl} alt="Catalogue QR Code" style={{ width: "95px", height: "95px", display: "block" }} />
-                  </div>
-                  {currentLiveUrl && (
-                    <a
-                      href={currentLiveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="qr-click-btn"
-                      style={{
-                        fontSize: "0.74rem",
-                        color: "#ffffff",
-                        background: "#10b981",
-                        fontWeight: 700,
-                        padding: "3px 10px",
-                        borderRadius: "99px",
-                        textDecoration: "none",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "2px",
-                        marginTop: "4px",
-                        boxShadow: "0 2px 6px rgba(16,185,129,0.3)"
-                      }}
-                    >
-                      Click here ↗
-                    </a>
-                  )}
-                </div>
-              ) : (
-                <div style={{ width: "95px", height: "95px", background: "rgba(255,255,255,0.05)", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <QrCode size={36} color="var(--text-secondary)" />
-                </div>
-              )}
-
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 800, fontSize: "0.88rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
-                  <QrCode size={16} color="var(--primary)" /> Scan with Any Smartphone
-                </div>
-                <div style={{ fontSize: "0.76rem", color: "var(--text-secondary)", marginTop: "4px", lineHeight: "1.4" }}>
-                  Buyers can instantly point their phone camera at this QR code to view your full multi-page flipbook, zoom products, and download the high-DPI PDF.
-                </div>
-                {liveQrCodeUrl && (
-                  <a
-                    href={liveQrCodeUrl}
-                    download={`${(activeCompany?.name || company?.name || "catalogue").toLowerCase().replace(/[^a-z0-9]+/g, "_")}_live_qr.png`}
-                    className="btn btn-outline btn-sm"
-                    style={{ marginTop: "8px", fontSize: "0.75rem", padding: "3px 10px", display: "inline-flex", alignItems: "center", gap: "5px" }}
-                  >
-                    <Download size={13} /> Save QR Image
-                  </a>
-                )}
-              </div>
-            </div>
-
             {/* Viewer Features Pill List */}
-            <div style={{ marginTop: "1rem", display: "flex", flexWrap: "wrap", gap: "8px", fontSize: "0.74rem", color: "var(--text-secondary)" }}>
+            <div className="hide-on-mobile" style={{ marginTop: "1rem", display: "flex", flexWrap: "wrap", gap: "8px", fontSize: "0.74rem", color: "var(--text-secondary)" }}>
               <span style={{ padding: "4px 8px", background: "rgba(16, 185, 129, 0.1)", borderRadius: "6px", color: "#10b981", fontWeight: 600 }}>
                  No Login Needed for Buyers
               </span>
@@ -5988,6 +6275,93 @@ export default function DynamicCatalogueStudio({
           confetti({ particleCount: 40, spread: 55 });
         }}
       />
+
+      {/* Delete Page Confirmation Toast Popup */}
+      {pendingDeletePageIdx !== null && (
+        <div
+          className="no-print"
+          onClick={() => setPendingDeletePageIdx(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 99998,
+            background: "rgba(15, 23, 42, 0.48)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "1rem",
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "min(92vw, 360px)",
+              background: "var(--bg-surface)",
+              color: "var(--text-primary)",
+              borderRadius: "16px",
+              border: "1px solid var(--border-medium)",
+              boxShadow: "0 18px 44px rgba(0, 0, 0, 0.24)",
+              padding: "1.25rem",
+              display: "flex",
+              flexDirection: "column",
+              gap: "1rem",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <div
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: "12px",
+                  background: "rgba(220, 38, 38, 0.12)",
+                  color: "#dc2626",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <Trash2 size={20} />
+              </div>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: "1rem" }}>Delete Page {pendingDeletePageIdx + 1}?</div>
+                <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: "2px" }}>
+                  Are you sure you want to delete this page from your catalogue?
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: "0.65rem", justifyContent: "flex-end" }}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setPendingDeletePageIdx(null)}
+                style={{ flex: 1, minHeight: 40, fontWeight: 700 }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={confirmDeletePage}
+                style={{
+                  flex: 1,
+                  minHeight: 40,
+                  fontWeight: 700,
+                  background: "#dc2626",
+                  color: "#ffffff",
+                  border: "none",
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

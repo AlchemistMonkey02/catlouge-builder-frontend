@@ -12,6 +12,8 @@ import {
   Database,
   Layers,
   Sparkles,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import {
   parseProductCatalogueCsv,
@@ -43,6 +45,7 @@ export default function ProductSheetUploadModal({
   const [importSuccess, setImportSuccess] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [selectedFamily, setSelectedFamily] = useState(categoryFamily);
+  const [showTemplates, setShowTemplates] = useState(false);
   const fileInputRef = useRef(null);
 
   if (!isOpen) return null;
@@ -132,6 +135,7 @@ export default function ProductSheetUploadModal({
 
   return (
     <div
+      className="psu-overlay"
       style={{
         position: "fixed",
         inset: 0,
@@ -148,7 +152,7 @@ export default function ProductSheetUploadModal({
       }}
     >
       <div
-        className="card"
+        className="card psu-modal-card"
         style={{
           width: "95vw",
           maxWidth: "1050px",
@@ -165,7 +169,9 @@ export default function ProductSheetUploadModal({
       >
         {/* HEADER */}
         <div
+          className="psu-header"
           style={{
+            position: "relative",
             padding: "1.2rem 1.6rem",
             borderBottom: "1px solid var(--border-subtle, #e2e8f0)",
             display: "flex",
@@ -174,8 +180,9 @@ export default function ProductSheetUploadModal({
             background: "linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.05) 100%)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <div className="psu-header-identity" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <div
+              className="psu-header-icon"
               style={{
                 width: "42px",
                 height: "42px",
@@ -186,12 +193,13 @@ export default function ProductSheetUploadModal({
                 justifyContent: "center",
                 color: "#ffffff",
                 boxShadow: "0 3px 10px rgba(16, 185, 129, 0.35)",
+                flexShrink: 0,
               }}
             >
               <FileSpreadsheet size={22} />
             </div>
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="psu-title-row" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 800, color: "var(--text-primary)" }}>
                   Upload Products Sheet (Excel / CSV)
                 </h3>
@@ -209,7 +217,7 @@ export default function ProductSheetUploadModal({
                    {categoryFamily.toUpperCase()} SPECIFICATIONS READY
                 </span>
               </div>
-              <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "2px" }}>
+              <div className="hide-on-mobile" style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "2px" }}>
                 Upload an Excel or CSV spreadsheet of products to instantly add all items with category specifications. No need to write them one-by-one!
               </div>
             </div>
@@ -217,8 +225,10 @@ export default function ProductSheetUploadModal({
 
           <button
             type="button"
+            className="psu-close-btn"
             onClick={onClose}
             disabled={isImporting}
+            aria-label="Close"
             style={{
               background: "none",
               border: "none",
@@ -226,6 +236,7 @@ export default function ProductSheetUploadModal({
               cursor: "pointer",
               padding: "6px",
               borderRadius: "8px",
+              flexShrink: 0,
             }}
           >
             <X size={20} />
@@ -233,141 +244,210 @@ export default function ProductSheetUploadModal({
         </div>
 
         {/* BODY */}
-        <div style={{ padding: "1.4rem 1.6rem", overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: "1.2rem" }}>
-          {/* STEP 1: DOWNLOAD TEMPLATE & INSTRUCTIONS */}
+        <div className="psu-body" style={{ padding: "1.4rem 1.6rem", overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          {/* STEP 1: COLLAPSIBLE TEMPLATES & SAMPLE SHEETS */}
           <div
             style={{
-              background: "var(--bg-surface-elevated, #f8fafc)",
-              padding: "1rem 1.25rem",
+              background: "#ffffff",
               borderRadius: "12px",
-              border: "1.5px dashed var(--border-medium, #cbd5e1)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "1rem",
+              border: "1px solid var(--border-medium, #e2e8f0)",
+              boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
+              overflow: "hidden",
             }}
           >
-            <div style={{ display: "flex", alignItems: "flex-start", gap: "12px", maxWidth: "650px" }}>
-              <div style={{ color: "#3b82f6", marginTop: "2px" }}>
-                <HelpCircle size={20} />
-              </div>
-              <div>
-                <div style={{ fontSize: "0.88rem", fontWeight: 750, color: "var(--text-primary)" }}>
-                  Step 1: Download Pre-Formatted Excel/CSV Template (5 Sample Products Per Category)
-                </div>
-                <div style={{ fontSize: "0.78rem", color: "var(--text-secondary)", marginTop: "2px", lineHeight: 1.4 }}>
-                  Verified column headers (Name, SKU, Price, MRP, Unit, Size, Thickness/Grade, Finish, Material, Application, Stock, Image_URL, Description) with 5 authentic products per category. Open in Excel, customize, and upload below.
-                </div>
-                {/* Category Selection Tabs */}
-                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "10px" }}>
-                  {[
-                    { id: "garlic", label: " Garlic" },
-                    { id: "kotastone", label: " Kota Stone" },
-                    { id: "sandstone", label: " Sandstone" },
-                    { id: "kotadoria", label: " Kota Doria" },
-                    { id: "general", label: " General" },
-                  ].map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setSelectedFamily(cat.id)}
-                      style={{
-                        fontSize: "0.75rem",
-                        padding: "4px 10px",
-                        borderRadius: "6px",
-                        border: cat.id === selectedFamily ? "1.5px solid #2563eb" : "1px solid var(--border-medium, #cbd5e1)",
-                        background: cat.id === selectedFamily ? "rgba(37, 99, 235, 0.12)" : "var(--bg-surface-elevated, #ffffff)",
-                        color: cat.id === selectedFamily ? "#2563eb" : "var(--text-secondary)",
-                        fontWeight: cat.id === selectedFamily ? 750 : 600,
-                        cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px",
-                      }}
-                    >
-                      {cat.label} {cat.id === selectedFamily && ""}
-                    </button>
-                  ))}
-                </div>
-
-                {/* 5 Distinct Specialized Sample Sheets for Selected Category */}
+            {/* Collapsible Header */}
+            <button
+              type="button"
+              onClick={() => setShowTemplates((prev) => !prev)}
+              style={{
+                width: "100%",
+                padding: "0.85rem 1rem",
+                background: showTemplates ? "rgba(37, 99, 235, 0.03)" : "transparent",
+                border: "none",
+                borderBottom: showTemplates ? "1px solid var(--border-light, #e2e8f0)" : "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "10px",
+                cursor: "pointer",
+                textAlign: "left",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
                 <div
                   style={{
-                    marginTop: "10px",
-                    background: "rgba(37, 99, 235, 0.04)",
-                    border: "1px solid rgba(37, 99, 235, 0.2)",
+                    width: "32px",
+                    height: "32px",
                     borderRadius: "8px",
-                    padding: "8px 10px",
+                    background: "rgba(37, 99, 235, 0.1)",
+                    color: "#2563eb",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
                   }}
                 >
-                  <div
-                    style={{
-                      fontSize: "0.72rem",
-                      fontWeight: 750,
-                      color: "#1d4ed8",
-                      marginBottom: "6px",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "6px",
-                    }}
-                  >
-                    <span>5 Ready-to-Use Sheets for {selectedFamily.toUpperCase()}:</span>
-                    <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
-                      (Click any sheet to download .csv)
+                  <FileSpreadsheet size={16} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <span style={{ fontSize: "0.88rem", fontWeight: 700, color: "var(--text-primary)" }}>
+                      Step 1: Templates & Sample Sheets
+                    </span>
+                    <span
+                      style={{
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                        padding: "2px 8px",
+                        borderRadius: "999px",
+                        background: "rgba(16, 185, 129, 0.12)",
+                        color: "#059669",
+                      }}
+                    >
+                      5 Ready Sheets
                     </span>
                   </div>
-                  <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "2px" }}>
+                    Download pre-formatted CSV templates or sample sheets
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px",
+                  fontSize: "0.76rem",
+                  fontWeight: 650,
+                  color: "#2563eb",
+                  flexShrink: 0,
+                }}
+              >
+                <span>{showTemplates ? "Hide" : "Show"}</span>
+                {showTemplates ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              </div>
+            </button>
+
+            {/* Collapsible Body */}
+            {showTemplates && (
+              <div style={{ padding: "0.95rem 1rem", display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                {/* Category Selection Tabs (filtered to user's signup product category) */}
+                {(() => {
+                  const rawSignupCat = (localStorage.getItem("user_product_category") || company?.odopProduct || "").trim().toLowerCase();
+                  const allCats = [
+                    { id: "garlic", label: "Garlic" },
+                    { id: "kotastone", label: "Kota Stone" },
+                    { id: "sandstone", label: "Sandstone" },
+                    { id: "kotadoria", label: "Kota Doria" },
+                    { id: "general", label: "General" },
+                  ];
+                  let visibleCats = allCats;
+                  if (rawSignupCat.includes("garlic")) visibleCats = allCats.filter((c) => c.id === "garlic");
+                  else if (rawSignupCat.includes("kota stone")) visibleCats = allCats.filter((c) => c.id === "kotastone");
+                  else if (rawSignupCat.includes("sandstone") || rawSignupCat.includes("sand stone")) visibleCats = allCats.filter((c) => c.id === "sandstone");
+                  else if (rawSignupCat.includes("kota doria") || rawSignupCat.includes("doria")) visibleCats = allCats.filter((c) => c.id === "kotadoria");
+                  if (visibleCats.length <= 1) return null;
+                  return (
+                    <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                      {visibleCats.map((cat) => (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setSelectedFamily(cat.id)}
+                          style={{
+                            fontSize: "0.75rem",
+                            padding: "5px 11px",
+                            borderRadius: "999px",
+                            border: cat.id === selectedFamily ? "1.5px solid #2563eb" : "1px solid var(--border-medium, #cbd5e1)",
+                            background: cat.id === selectedFamily ? "rgba(37, 99, 235, 0.1)" : "#f8fafc",
+                            color: cat.id === selectedFamily ? "#2563eb" : "var(--text-secondary)",
+                            fontWeight: cat.id === selectedFamily ? 700 : 600,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {cat.label}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
+
+                {/* 5 Distinct Specialized Sample Sheets */}
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    Ready-to-Use Sheets ({selectedFamily.toUpperCase()})
+                  </div>
+                  <div className="psu-sample-sheets-list" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                     {getCategorySampleSheets(selectedFamily).map((sheet) => (
                       <a
                         key={sheet.filename}
                         href={`/sample_sheets/${sheet.type === "databank" ? "databank" : "product"}/${sheet.filename}`}
                         download={sheet.filename}
                         style={{
-                          fontSize: "0.72rem",
-                          padding: "4px 9px",
-                          borderRadius: "6px",
-                          border: "1px solid rgba(37, 99, 235, 0.35)",
-                          background: "#ffffff",
-                          color: "#1d4ed8",
-                          fontWeight: 650,
+                          fontSize: "0.78rem",
+                          padding: "8px 10px",
+                          borderRadius: "8px",
+                          border: "1px solid #e2e8f0",
+                          background: "#f8fafc",
+                          color: "#1e293b",
+                          fontWeight: 600,
                           textDecoration: "none",
-                          display: "inline-flex",
+                          display: "flex",
                           alignItems: "center",
-                          gap: "5px",
-                          boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+                          justifyContent: "space-between",
+                          gap: "8px",
                           transition: "all 0.15s ease",
                         }}
                         title={`${sheet.description} — File: ${sheet.filename}`}
                       >
-                        <FileSpreadsheet size={12} color="#2563eb" />
-                        <span>Sheet {sheet.sheetNumber}: {sheet.title}</span>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+                          <span
+                            style={{
+                              fontSize: "0.68rem",
+                              fontWeight: 750,
+                              color: "#2563eb",
+                              background: "rgba(37, 99, 235, 0.1)",
+                              padding: "2px 6px",
+                              borderRadius: "5px",
+                              flexShrink: 0,
+                            }}
+                          >
+                            S{sheet.sheetNumber}
+                          </span>
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {sheet.title}
+                          </span>
+                        </div>
+                        <Download size={14} color="#2563eb" style={{ flexShrink: 0 }} />
                       </a>
                     ))}
                   </div>
                 </div>
-              </div>
-            </div>
 
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => handleDownloadTemplate(selectedFamily)}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                fontWeight: 700,
-                fontSize: "0.82rem",
-                color: "#2563eb",
-                borderColor: "#3b82f6",
-                background: "rgba(59, 130, 246, 0.08)",
-                whiteSpace: "nowrap",
-                padding: "8px 14px",
-              }}
-            >
-              <Download size={15} /> Download {selectedFamily.toUpperCase()} Template (.csv)
-            </button>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => handleDownloadTemplate(selectedFamily)}
+                  style={{
+                    width: "100%",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "7px",
+                    fontWeight: 700,
+                    fontSize: "0.82rem",
+                    color: "#2563eb",
+                    borderColor: "#bfdbfe",
+                    background: "rgba(59, 130, 246, 0.06)",
+                    padding: "9px 14px",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <Download size={15} /> Download {selectedFamily.toUpperCase()} Template (.csv)
+                </button>
+              </div>
+            )}
           </div>
 
           {/* STEP 2: DROPZONE */}
@@ -545,6 +625,7 @@ export default function ProductSheetUploadModal({
 
         {/* FOOTER */}
         <div
+          className="psu-footer"
           style={{
             padding: "1rem 1.6rem",
             borderTop: "1px solid var(--border-subtle, #e2e8f0)",
@@ -554,11 +635,11 @@ export default function ProductSheetUploadModal({
             alignItems: "center",
           }}
         >
-          <div style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
+          <div className="hide-on-mobile" style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
             Need specifications? Use the <strong>Category Data Bank</strong> to configure standard pricing and grading presets.
           </div>
 
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div className="psu-footer-actions" style={{ display: "flex", gap: "8px" }}>
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={isImporting}>
               Cancel
             </button>

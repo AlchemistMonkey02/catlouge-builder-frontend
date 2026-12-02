@@ -50,13 +50,14 @@ export function getCategoryDataBankConfig(company) {
   const family = resolveCompanyCategory(company);
   const loc = resolveCompanyLocation(company);
   const sym = loc.currencySymbol || "₹";
-  const locLabel = loc.locationDisplay || "Rajasthan, India";
+  const rawLoc = loc.locationDisplay || "Rajasthan, India";
+  const locLabel = rawLoc.replace(/,\s*([^,]+),\s*\1$/i, ", $1");
 
   const configs = {
     garlic: {
       family: "garlic",
       icon: "",
-      corridorBadge: ` ODOP Garlic Corridor Connected (${locLabel})`,
+      corridorBadge: ` ODOP Garlic Corridor (${locLabel})`,
       thicknessTitle: "Produce Grading, Bulb Caliber & Mandi Rate Presets",
       thicknessSubtitle:
         `Select bulb caliber/grade to auto-calculate wholesale Mandi selling rate (${sym}/kg), list price, and price range.`,
@@ -114,7 +115,7 @@ export function getCategoryDataBankConfig(company) {
     kotastone: {
       family: "kotastone",
       icon: "",
-      corridorBadge: ` ODOP Kota Stone Corridor Connected (${locLabel})`,
+      corridorBadge: ` ODOP Kota Stone Corridor (${locLabel})`,
       thicknessTitle: "Stone Thickness & Quarry Calibration Rate Presets",
       thicknessSubtitle:
         `Select stone thickness/gauging to auto-calculate quarry rate (${sym}/sq.ft), list MRP, and price range.`,
@@ -172,7 +173,7 @@ export function getCategoryDataBankConfig(company) {
     sandstone: {
       family: "sandstone",
       icon: "",
-      corridorBadge: ` ODOP Sandstone Corridor Connected (${locLabel})`,
+      corridorBadge: ` ODOP Sandstone Corridor (${locLabel})`,
       thicknessTitle: "Sandstone Thickness & Calibrated Rate Presets",
       thicknessSubtitle:
         `Select calibrated thickness to auto-calculate square-foot rate (${sym}/sq.ft), list MRP, and price range.`,
@@ -232,7 +233,7 @@ export function getCategoryDataBankConfig(company) {
     kotadoria: {
       family: "kotadoria",
       icon: "",
-      corridorBadge: ` ODOP Kota Doria Corridor Connected (${locLabel})`,
+      corridorBadge: ` ODOP Kota Doria Corridor (${locLabel})`,
       thicknessTitle: "Fabric Length, Cut & Weaver Rate Presets",
       thicknessSubtitle:
         `Select fabric length/ensemble cut to auto-calculate saree/suit rate (${sym}), MRP, and boutique pricing.`,
@@ -294,7 +295,7 @@ export function getCategoryDataBankConfig(company) {
     general: {
       family: "general",
       icon: "",
-      corridorBadge: ` Enterprise Brand Connected (${locLabel})`,
+      corridorBadge: ` Enterprise Brand (${locLabel})`,
       thicknessTitle: "Product Sizing, Grade & Rate Presets",
       thicknessSubtitle:
         `Configure standardized sizes and grades with automated pricing rules in ${sym}.`,
@@ -732,7 +733,11 @@ export default function CompanyDataBankModal({
   };
 
   const addSpecItem = (fieldKey, itemState, setItemState, itemName) => {
-    if (!itemState.value.trim()) return;
+    const val = (itemState?.value || "").trim();
+    if (!val) {
+      showToast(`Please enter a ${itemName} first`);
+      return;
+    }
     const specs = dataBank?.specifications || {};
     const updated = {
       ...dataBank,
@@ -741,9 +746,9 @@ export default function CompanyDataBankModal({
         [fieldKey]: [
           ...(specs[fieldKey] || []),
           {
-            value: itemState.value.trim(),
-            chipLabel: itemState.chipLabel.trim() || itemState.value.slice(0, 16),
-            label: itemState.label.trim() || itemState.value.trim(),
+            value: val,
+            chipLabel: (itemState?.chipLabel || "").trim() || val.slice(0, 16),
+            label: (itemState?.label || "").trim() || val,
           },
         ],
       },
@@ -769,6 +774,7 @@ export default function CompanyDataBankModal({
 
   return (
     <div
+      className="databank-overlay"
       style={{
         position: "fixed",
         inset: 0,
@@ -782,8 +788,9 @@ export default function CompanyDataBankModal({
       }}
     >
       <div
-        className="card modal-card"
+        className="card modal-card databank-modal-card"
         style={{
+          position: "relative",
           width: "100%",
           maxWidth: "1050px",
           maxHeight: "92vh",
@@ -797,10 +804,38 @@ export default function CompanyDataBankModal({
           border: "1px solid var(--border-medium)",
         }}
       >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          style={{
+            position: "absolute",
+            top: "12px",
+            right: "12px",
+            zIndex: 10,
+            width: "34px",
+            height: "34px",
+            minWidth: "34px",
+            padding: 0,
+            borderRadius: "50%",
+            border: "1px solid var(--border-medium)",
+            background: "var(--bg-surface-elevated)",
+            color: "var(--text-primary)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+          }}
+        >
+          <X size={18} />
+        </button>
+
         {/* Header */}
         <div
+          className="databank-header"
           style={{
-            padding: "1.2rem 1.6rem",
+            padding: "1.1rem 3.2rem 1.1rem 1.4rem",
             borderBottom: "1px solid var(--border-subtle)",
             display: "flex",
             alignItems: "center",
@@ -811,8 +846,9 @@ export default function CompanyDataBankModal({
               "linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.04) 100%)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <div className="databank-header-identity" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <div
+              className="databank-header-icon"
               style={{
                 width: "44px",
                 height: "44px",
@@ -824,12 +860,13 @@ export default function CompanyDataBankModal({
                 justifyContent: "center",
                 boxShadow: "0 4px 12px rgba(99, 102, 241, 0.35)",
                 fontSize: "1.4rem",
+                flexShrink: 0,
               }}
             >
-              {cfg.icon}
+              {cfg.icon || <Database size={20} />}
             </div>
-            <div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div className="databank-title-row" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <h3
                   style={{
                     margin: 0,
@@ -855,6 +892,7 @@ export default function CompanyDataBankModal({
                 </span>
               </div>
               <div
+                className="hide-on-mobile"
                 style={{
                   fontSize: "0.8rem",
                   color: "var(--text-secondary)",
@@ -867,7 +905,7 @@ export default function CompanyDataBankModal({
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div className="databank-actions-grid" style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             <button
               type="button"
               className="btn btn-outline btn-sm"
@@ -941,21 +979,6 @@ export default function CompanyDataBankModal({
               <Save size={15} />
               <span>{isSaving ? "Saving..." : "Save Data Bank"}</span>
             </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              style={{
-                background: "none",
-                border: "none",
-                color: "var(--text-muted)",
-                cursor: "pointer",
-                padding: "6px",
-                borderRadius: "8px",
-              }}
-            >
-              <X size={20} />
-            </button>
           </div>
         </div>
 
@@ -981,12 +1004,15 @@ export default function CompanyDataBankModal({
 
         {/* Tab Selector */}
         <div
+          className="databank-tabs hide-on-mobile"
           style={{
             display: "flex",
             borderBottom: "1px solid var(--border-subtle)",
             background: "var(--bg-glass)",
             padding: "0 1.6rem",
             gap: "8px",
+            flexShrink: 0,
+            overflowX: "auto",
           }}
         >
           <button
@@ -1068,6 +1094,7 @@ export default function CompanyDataBankModal({
             <FileSpreadsheet size={16} />
             <span>Excel / CSV Sheet Upload</span>
             <span
+              className="hide-on-mobile"
               style={{
                 fontSize: "0.7rem",
                 background: "rgba(16, 185, 129, 0.15)",
@@ -1101,6 +1128,7 @@ export default function CompanyDataBankModal({
 
         {/* Modal Body */}
         <div
+          className="databank-body"
           style={{
             padding: "1.5rem",
             overflowY: "auto",
@@ -1448,7 +1476,7 @@ export default function CompanyDataBankModal({
                     ))}
                   </div>
 
-                  <div style={{ display: "flex", gap: "5px" }}>
+                  <div className="databank-chip-add-row" style={{ display: "flex", gap: "5px" }}>
                     <input
                       type="text"
                       className="input-field"
@@ -1461,14 +1489,21 @@ export default function CompanyDataBankModal({
                           chipLabel: e.target.value.slice(0, 14),
                         })
                       }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addSpecItem("sizes", newSize, setNewSize, "Size");
+                        }
+                      }}
                       style={{ paddingLeft: "0.6rem", fontSize: "0.76rem", flex: 1 }}
                     />
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-primary btn-sm databank-chip-add-btn"
                       onClick={() => addSpecItem("sizes", newSize, setNewSize, "Size")}
+                      title="Add Size"
                     >
-                      <Plus size={13} />
+                      <Plus size={14} />
                     </button>
                   </div>
                 </div>
@@ -1546,7 +1581,7 @@ export default function CompanyDataBankModal({
                     ))}
                   </div>
 
-                  <div style={{ display: "flex", gap: "5px" }}>
+                  <div className="databank-chip-add-row" style={{ display: "flex", gap: "5px" }}>
                     <input
                       type="text"
                       className="input-field"
@@ -1559,16 +1594,23 @@ export default function CompanyDataBankModal({
                           chipLabel: e.target.value.slice(0, 14),
                         })
                       }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addSpecItem("finishes", newFinish, setNewFinish, "Finish");
+                        }
+                      }}
                       style={{ paddingLeft: "0.6rem", fontSize: "0.76rem", flex: 1 }}
                     />
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-primary btn-sm databank-chip-add-btn"
                       onClick={() =>
                         addSpecItem("finishes", newFinish, setNewFinish, "Finish")
                       }
+                      title="Add Finish"
                     >
-                      <Plus size={13} />
+                      <Plus size={14} />
                     </button>
                   </div>
                 </div>
@@ -1668,7 +1710,7 @@ export default function CompanyDataBankModal({
                       ))}
                   </div>
 
-                  <div style={{ display: "flex", gap: "5px" }}>
+                  <div className="databank-chip-add-row" style={{ display: "flex", gap: "5px" }}>
                     <input
                       type="text"
                       className="input-field"
@@ -1681,11 +1723,22 @@ export default function CompanyDataBankModal({
                           chipLabel: e.target.value.slice(0, 15),
                         })
                       }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addSpecItem(
+                            "materials",
+                            newMaterial,
+                            setNewMaterial,
+                            "Material/Application"
+                          );
+                        }
+                      }}
                       style={{ paddingLeft: "0.6rem", fontSize: "0.76rem", flex: 1 }}
                     />
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-primary btn-sm databank-chip-add-btn"
                       onClick={() =>
                         addSpecItem(
                           "materials",
@@ -1694,8 +1747,9 @@ export default function CompanyDataBankModal({
                           "Material/Application"
                         )
                       }
+                      title="Add Material/Application"
                     >
-                      <Plus size={13} />
+                      <Plus size={14} />
                     </button>
                   </div>
                 </div>
@@ -1775,7 +1829,7 @@ export default function CompanyDataBankModal({
                     ))}
                   </div>
 
-                  <div style={{ display: "flex", gap: "5px" }}>
+                  <div className="databank-chip-add-row" style={{ display: "flex", gap: "5px" }}>
                     <input
                       type="text"
                       className="input-field"
@@ -1788,11 +1842,22 @@ export default function CompanyDataBankModal({
                           chipLabel: e.target.value.slice(0, 16),
                         })
                       }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addSpecItem(
+                            "priceRanges",
+                            newPriceRange,
+                            setNewPriceRange,
+                            "Price Range"
+                          );
+                        }
+                      }}
                       style={{ paddingLeft: "0.6rem", fontSize: "0.76rem", flex: 1 }}
                     />
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
+                      className="btn btn-primary btn-sm databank-chip-add-btn"
                       onClick={() =>
                         addSpecItem(
                           "priceRanges",
@@ -1801,8 +1866,9 @@ export default function CompanyDataBankModal({
                           "Price Range"
                         )
                       }
+                      title="Add Price Range"
                     >
-                      <Plus size={13} />
+                      <Plus size={14} />
                     </button>
                   </div>
                 </div>
@@ -2408,8 +2474,8 @@ export default function CompanyDataBankModal({
                       <strong style={{ color: "var(--text-primary)" }}>
                         Stored Once Per Company in Cloud:
                       </strong>{" "}
-                      Each company has its own persistent Data Bank saved in MongoDB
-                      Atlas. When you register a stone quarry, garlic exporter, or
+                      Each company has its own persistent Data Bank saved to your
+                      company profile. When you register a stone quarry, garlic exporter, or
                       handloom enterprise, its Data Bank is initialized with verified{" "}
                       {cfg.family.toUpperCase()} industry standards.
                     </div>
@@ -2512,6 +2578,7 @@ export default function CompanyDataBankModal({
             <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
               {/* Category Status & Instructions Banner */}
               <div
+                className="databank-sheet-banner"
                 style={{
                   background: "linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(99, 102, 241, 0.06) 100%)",
                   padding: "1.2rem 1.4rem",
@@ -2531,22 +2598,30 @@ export default function CompanyDataBankModal({
                       {company.name} — {cfg.family.toUpperCase()} Category Data Bank Spreadsheet
                     </h4>
                   </div>
-                  <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                    Instead of repeatedly typing product specifications, sizing dimensions, and rate presets, you can download pre-configured spreadsheet templates (5 items per section), update them in Microsoft Excel or Google Sheets, and upload them back. All specifications and copy presets will automatically populate into your product listing forms!
+                  <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--text-secondary)", lineHeight: 1.4 }}>
+                    Download a CSV template, edit in Excel/Sheets, and upload to update your Data Bank.
                   </p>
-                  {/* Category Selection Tabs */}
+                  {/* Category Selection Tabs (filtered to user's signup product category) */}
                   {(() => {
-                    const activeFamily = selectedDataBankFamily || cfg.family;
+                    const rawSignupCat = (localStorage.getItem("user_product_category") || company?.odopProduct || "").trim().toLowerCase();
+                    const allCats = [
+                      { id: "garlic", label: "Garlic" },
+                      { id: "kotastone", label: "Kota Stone" },
+                      { id: "sandstone", label: "Sandstone" },
+                      { id: "kotadoria", label: "Kota Doria" },
+                      { id: "general", label: "General" },
+                    ];
+                    let visibleCats = allCats;
+                    if (rawSignupCat.includes("garlic")) visibleCats = allCats.filter((c) => c.id === "garlic");
+                    else if (rawSignupCat.includes("kota stone")) visibleCats = allCats.filter((c) => c.id === "kotastone");
+                    else if (rawSignupCat.includes("sandstone") || rawSignupCat.includes("sand stone")) visibleCats = allCats.filter((c) => c.id === "sandstone");
+                    else if (rawSignupCat.includes("kota doria") || rawSignupCat.includes("doria")) visibleCats = allCats.filter((c) => c.id === "kotadoria");
+                    const activeFamily = visibleCats.length === 1 ? visibleCats[0].id : (selectedDataBankFamily || cfg.family);
                     return (
                       <>
+                        {visibleCats.length > 1 && (
                         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "10px" }}>
-                          {[
-                            { id: "garlic", label: " Garlic" },
-                            { id: "kotastone", label: " Kota Stone" },
-                            { id: "sandstone", label: " Sandstone" },
-                            { id: "kotadoria", label: " Kota Doria" },
-                            { id: "general", label: " General" },
-                          ].map((cat) => (
+                          {visibleCats.map((cat) => (
                             <button
                               key={cat.id}
                               type="button"
@@ -2565,10 +2640,11 @@ export default function CompanyDataBankModal({
                                 gap: "4px",
                               }}
                             >
-                              {cat.label} {cat.id === activeFamily && ""}
+                              {cat.label}
                             </button>
                           ))}
                         </div>
+                        )}
 
                         {/* 5 Distinct Specialized Sample Sheets for Selected Category */}
                         <div
@@ -2596,7 +2672,7 @@ export default function CompanyDataBankModal({
                               (Click any sheet to download .csv)
                             </span>
                           </div>
-                          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                          <div className="databank-sample-sheets-list" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                             {getCategorySampleSheets(activeFamily).map((sheet) => (
                               <a
                                 key={sheet.filename}
@@ -2844,7 +2920,7 @@ export default function CompanyDataBankModal({
               ) : (
                 /* Upload Dropzone */
                 <div
-                  className="card"
+                  className="card databank-dropzone"
                   onDragOver={(e) => {
                   e.preventDefault();
                   setSheetDragOver(true);
@@ -3051,6 +3127,7 @@ export default function CompanyDataBankModal({
 
               {/* Direct Products Batch Upload Card */}
               <div
+                className="databank-batch-card"
                 style={{
                   background: "var(--bg-surface-elevated, #f8fafc)",
                   padding: "1.2rem 1.4rem",
@@ -3101,6 +3178,7 @@ export default function CompanyDataBankModal({
 
         {/* Modal Footer */}
         <div
+          className="databank-footer"
           style={{
             padding: "0.85rem 1.6rem",
             borderTop: "1px solid var(--border-subtle)",
@@ -3110,10 +3188,10 @@ export default function CompanyDataBankModal({
             background: "var(--bg-surface)",
           }}
         >
-          <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+          <div className="hide-on-mobile" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
             Changes are saved to {company.name}'s cloud profile.
           </div>
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div className="databank-footer-actions" style={{ display: "flex", gap: "8px" }}>
             <button
               type="button"
               className="btn btn-outline btn-sm"

@@ -1809,7 +1809,15 @@ export default function TemplateDesignStudio({
 
                         <button
                           type="button"
-                          onClick={() => setTemplateId(ct.id)}
+                          onClick={() => {
+                            setTemplateId(ct.id);
+                            if (ct.config && typeof setDesignConfig === "function") {
+                              setDesignConfig((prev) => ({
+                                ...prev,
+                                ...ct.config,
+                              }));
+                            }
+                          }}
                           className={`btn btn-sm ${isSelected ? "btn-primary" : "btn-outline"}`}
                           style={{ width: "100%", fontSize: "0.76rem", fontWeight: 700 }}
                         >

@@ -1147,7 +1147,7 @@ export default function ProductStudioDrawer({ product, onClose, onSave }) {
                 </div>
                 <button
                   type="button"
-                  className="btn btn-primary btn-sm"
+                  className="btn btn-primary btn-sm hide-on-mobile"
                   style={{ display: "inline-flex", gap: "6px", alignItems: "center", whiteSpace: "nowrap", fontWeight: 700 }}
                   onClick={() => {
                     navigate("/ai-studio", {

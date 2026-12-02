@@ -968,17 +968,17 @@ export default function PdfCatalogueGenerator() {
 
       {/* STEP 1: COMPANY SELECTOR */}
       <div className={`card no-print mobile-step-panel ${mobileStep === "company" ? "is-active" : ""}`} style={{ marginBottom: "1.25rem", padding: "1.25rem" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1rem" }}>
           <div style={{ fontWeight: 800, fontSize: "1rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Building2 size={20} color="var(--primary)" />
-            Step 1: Target Company Profile ({companies.length} Available)
+            <span>Step 1: Target Company Profile ({companies.length} Available)</span>
           </div>
-          <button className="btn btn-outline btn-sm" style={{ fontWeight: 700 }} onClick={() => setIsCompanyModalOpen(true)}>
+          <button className="btn btn-outline btn-sm" style={{ fontWeight: 700, borderRadius: "8px" }} onClick={() => setIsCompanyModalOpen(true)}>
             <Plus size={14} /> New Company Profile
           </button>
         </div>
 
-        <div className="company-picker-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "0.85rem" }}>
+        <div className="company-picker-grid" style={{ display: "grid", gridTemplateColumns: companies.length <= 1 ? "1fr" : "repeat(auto-fit, minmax(260px, 1fr))", gap: "0.85rem" }}>
           {(showAllCompanies ? companies : companies.slice(0, 6)).map((comp) => {
             const isSelected = comp._id === selectedCompanyId;
             return (
@@ -986,30 +986,31 @@ export default function PdfCatalogueGenerator() {
                 key={comp._id}
                 onClick={() => handleSelectCompany(comp)}
                 style={{
-                  padding: "0.95rem 1rem",
-                  borderRadius: "var(--radius-md)",
-                  background: isSelected ? "var(--bg-surface-elevated)" : "var(--bg-surface)",
-                  border: isSelected ? `2px solid var(--primary)` : "1px solid var(--border-subtle)",
+                  padding: "1rem 1.1rem",
+                  borderRadius: "12px",
+                  background: isSelected ? "rgba(22, 101, 52, 0.04)" : "var(--bg-surface)",
+                  border: isSelected ? "2px solid var(--primary)" : "1px solid var(--border-subtle)",
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
-                  gap: "0.85rem",
-                  boxShadow: isSelected ? "var(--shadow-sm)" : "none",
+                  gap: "0.9rem",
+                  boxShadow: isSelected ? "0 4px 14px rgba(15, 23, 42, 0.06)" : "none",
+                  transition: "all 0.15s ease",
                 }}
               >
                 {failedLogos[comp._id] || !comp.logoUrl ? (
                   <div
                     style={{
-                      width: "42px",
-                      height: "42px",
-                      borderRadius: "8px",
+                      width: "46px",
+                      height: "46px",
+                      borderRadius: "10px",
                       background: `linear-gradient(135deg, var(--primary) 0%, #1e1b4b 100%)`,
                       color: "#ffffff",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       fontWeight: 800,
-                      fontSize: "0.95rem",
+                      fontSize: "1rem",
                       flexShrink: 0,
                     }}
                   >
@@ -1020,25 +1021,25 @@ export default function PdfCatalogueGenerator() {
                     src={comp.logoUrl}
                     alt={comp.name}
                     onError={() => setFailedLogos((prev) => ({ ...prev, [comp._id]: true }))}
-                    style={{ width: "42px", height: "42px", borderRadius: "8px", objectFit: "cover", background: "#fff", padding: "2px", border: "1px solid var(--border-subtle)", flexShrink: 0 }}
+                    style={{ width: "46px", height: "46px", borderRadius: "10px", objectFit: "cover", background: "#fff", padding: "2px", border: "1px solid var(--border-subtle)", flexShrink: 0 }}
                   />
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ fontWeight: 800, fontSize: "0.98rem", color: "var(--text-primary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {comp.name}
                   </div>
                   {(() => {
                     const { odopProduct: pOdop, district: pDist } = resolveCompanyLocationAndProduct(comp);
                     return (
-                      <div style={{ fontSize: "0.80rem", color: "var(--text-secondary)", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: "2px", display: "flex", alignItems: "center", gap: "6px" }}>
+                      <div style={{ fontSize: "0.80rem", color: "var(--text-secondary)", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: "3px", display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
                         <span style={{ color: "var(--primary)", fontWeight: 750 }}>{pOdop}</span>
                         <span>•</span>
-                        <span style={{ color: "#047857", fontWeight: 700 }}> {pDist}</span>
+                        <span style={{ color: "#047857", fontWeight: 700 }}>{pDist}</span>
                       </div>
                     );
                   })()}
                 </div>
-                {isSelected && <CheckCircle size={18} color="var(--primary)" />}
+                {isSelected && <CheckCircle size={20} color="var(--primary)" style={{ flexShrink: 0 }} />}
               </div>
             );
           })}
@@ -1284,26 +1285,20 @@ export default function PdfCatalogueGenerator() {
       {/* STEP 2.5: INTERACTIVE QR CODE STUDIO & BUSINESS PROFILE LINKS */}
       <div className={`card no-print mobile-step-panel ${mobileStep === "qr" ? "is-active" : ""}`} style={{ marginBottom: "1.25rem", padding: "1.25rem", borderRadius: "16px", border: "1px solid var(--border-subtle)", background: "var(--bg-card)", boxShadow: "0 2px 12px -2px rgba(15, 23, 42, 0.04)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: isQrStudioOpen ? "1.25rem" : "0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div className="qr-header-identity" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
             <div style={{ width: "42px", height: "42px", borderRadius: "10px", background: "var(--primary-light)", border: "1px solid var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--primary)", flexShrink: 0 }}>
               <QrCode size={22} />
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                {studioEngine === "dynamic" ? "Step 2" : "Step 3"}: Dynamic QR Code Studio &amp; Business Profile Link
-                <span style={{ fontSize: "0.72rem", padding: "3px 9px", borderRadius: "12px", background: "var(--primary-light)", color: "var(--primary)", fontWeight: 800, border: "1px solid var(--border-medium)" }}>
-                  Active in All Formats
-                </span>
-              </div>
-              <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 500, marginTop: "2px" }}>
-                Add custom URLs or auto-generate scannable QR codes connected to <strong style={{ color: "var(--text-primary)" }}>{currentCompany.name || "Business Profile"}</strong>
+                {studioEngine === "dynamic" ? "Step 2" : "Step 3"}: QR Code Studio
               </div>
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
+          <div className="qr-header-controls" style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
             {/* Toggle Inclusion in Catalogue */}
-            <label style={{ display: "flex", alignItems: "center", gap: "0.55rem", fontSize: "0.85rem", color: "var(--text-primary)", cursor: "pointer", background: "var(--bg-surface-elevated)", padding: "7px 14px", borderRadius: "8px", border: "1px solid var(--border-subtle)", fontWeight: 700 }}>
+            <label className="qr-embed-toggle" style={{ display: "flex", alignItems: "center", gap: "0.55rem", fontSize: "0.85rem", color: "var(--text-primary)", cursor: "pointer", background: "var(--bg-surface-elevated)", padding: "7px 14px", borderRadius: "8px", border: "1px solid var(--border-subtle)", fontWeight: 700 }}>
               <input
                 type="checkbox"
                 checked={includeQrInCatalogue}
@@ -1316,11 +1311,24 @@ export default function PdfCatalogueGenerator() {
             {/* Quick Auto-generate Button */}
             <button
               className="btn btn-outline btn-sm"
-              style={{ color: "var(--primary)", borderColor: "var(--border-medium)", fontWeight: 700 }}
+              style={{
+                color: "var(--primary)",
+                borderColor: "var(--border-medium)",
+                fontWeight: 700,
+                fontSize: "0.82rem",
+                padding: "0.45rem 0.9rem",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "6px",
+                whiteSpace: "nowrap",
+                maxWidth: "100%",
+              }}
               onClick={() => syncAndGenerateQrs(currentCompany)}
               title="Auto-fill links from phone, website & address"
             >
-              <RefreshCw size={14} /> Auto-Generate from Profile
+              <RefreshCw size={14} style={{ flexShrink: 0 }} />
+              <span>Auto-Generate from Profile</span>
             </button>
 
             {/* Save to Company Profile Button */}
@@ -1336,7 +1344,7 @@ export default function PdfCatalogueGenerator() {
 
             {/* Toggle Collapse */}
             <button
-              className="btn btn-outline btn-sm"
+              className="btn btn-outline btn-sm qr-collapse-btn"
               onClick={() => setIsQrStudioOpen(!isQrStudioOpen)}
               style={{ color: "var(--text-secondary)", fontWeight: 700 }}
             >
@@ -1349,16 +1357,16 @@ export default function PdfCatalogueGenerator() {
         {isQrStudioOpen && (
           <div>
             {/* QUICK SELECTION TOOLBAR: ALL, TWO ONLY, OR CUSTOM */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--bg-surface-elevated)", padding: "10px 14px", borderRadius: "10px", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.75rem", border: "1px solid var(--border-subtle)" }}>
-              <div style={{ fontSize: "0.88rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px", fontWeight: 700 }}>
+            <div className="qr-selection-bar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--bg-surface-elevated)", padding: "10px 14px", borderRadius: "10px", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.75rem", border: "1px solid var(--border-subtle)" }}>
+              <div className="qr-selection-header" style={{ fontSize: "0.88rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "8px", fontWeight: 700 }}>
                 <span style={{ color: "var(--text-secondary)" }}>Choose which QR codes appear in the catalogue:</span>
-                <span style={{ fontWeight: 800, color: "var(--primary)", background: "var(--primary-light)", padding: "2px 9px", borderRadius: "12px", border: "1px solid var(--border-medium)", fontSize: "0.8rem" }}>
+                <span style={{ fontWeight: 800, color: "var(--primary)", background: "var(--primary-light)", padding: "2px 9px", borderRadius: "12px", border: "1px solid var(--border-medium)", fontSize: "0.8rem", whiteSpace: "nowrap" }}>
                   {selectedQrKeys.length} of 6 Selected
                 </span>
               </div>
 
-              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
-                <div style={{ display: "inline-flex", background: "var(--bg-surface)", padding: "3px", borderRadius: "8px", border: "1px solid var(--border-subtle)", gap: "2px" }}>
+              <div className="qr-selection-actions" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+                <div className="qr-selection-segmented" style={{ display: "inline-flex", background: "var(--bg-surface)", padding: "3px", borderRadius: "8px", border: "1px solid var(--border-subtle)", gap: "2px" }}>
                   <button
                     type="button"
                     style={{
@@ -2576,8 +2584,9 @@ export default function PdfCatalogueGenerator() {
       {isCompanyModalOpen && (
         <div className="drawer-backdrop" onClick={() => setIsCompanyModalOpen(false)}>
           <div
-            className="card"
+            className="card modal-card"
             style={{
+              position: "relative",
               width: "100%",
               maxWidth: "600px",
               margin: "auto",
@@ -2586,12 +2595,33 @@ export default function PdfCatalogueGenerator() {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingRight: "42px", marginBottom: "1rem" }}>
               <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <Building2 size={18} color="var(--primary)" /> Add New Company Profile
               </h3>
-              <button className="btn btn-outline btn-sm" onClick={() => setIsCompanyModalOpen(false)}>
-                <X size={16} />
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setIsCompanyModalOpen(false)}
+                style={{
+                  position: "absolute",
+                  top: "14px",
+                  right: "14px",
+                  width: "34px",
+                  height: "34px",
+                  minWidth: "34px",
+                  padding: 0,
+                  borderRadius: "50%",
+                  border: "1px solid var(--border-medium)",
+                  background: "var(--bg-surface-elevated)",
+                  color: "var(--text-primary)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
+              >
+                <X size={17} />
               </button>
             </div>
 

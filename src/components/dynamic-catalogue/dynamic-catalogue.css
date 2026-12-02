@@ -71,14 +71,9 @@
 
 @media (max-width: 768px) {
   .dyn-preview-container {
-    padding: 12px 8px;
+    padding: 8px 4px;
     min-height: 360px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .dyn-preview-scaler {
-    zoom: 0.45;
+    overflow-x: hidden;
   }
 
   .dyn-header-actions {
@@ -96,7 +91,93 @@
   .dyn-header-actions > button:nth-last-child(-n+2) {
     grid-column: 1 / -1;
   }
+
+  .dyn-mobile-tmpl-list {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .dyn-mobile-tmpl-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0.45rem 0.45rem !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  .dyn-mobile-tmpl-card > div:first-child {
+    margin-right: 0 !important;
+    width: 100% !important;
+  }
+
+  .dyn-mobile-tmpl-title {
+    font-size: 0.68rem !important;
+    line-height: 1.2 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .dyn-mobile-tmpl-desc {
+    display: none !important;
+  }
+
+  .pvdel-mobile {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 25;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(220, 38, 38, 0.28);
+    background: rgba(254, 226, 226, 0.94);
+    color: #dc2626;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
 }
+
+.pvdel-mobile {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .dyn-two-col-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dyn-live-modal-card {
+    padding: 1.15rem !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+  }
+
+  .dyn-live-qr-banner {
+    flex-direction: column !important;
+    text-align: center !important;
+    align-items: center !important;
+  }
+
+  .dyn-live-qr-banner > div:last-child > div:first-child {
+    justify-content: center !important;
+  }
+
+  .dyn-live-share-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.pvpage {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
   border-radius: 6px;
   background: #ffffff;

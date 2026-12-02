@@ -338,7 +338,7 @@ export default function CompanyManager() {
       {/* Header Banner */}
       <div className="workspace-toolbar" style={{ marginBottom: "1.5rem" }}>
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <div className="hide-on-mobile" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <span
               style={{
                 display: "inline-flex",
@@ -356,23 +356,9 @@ export default function CompanyManager() {
             >
               <Sparkles size={13} /> Enterprise Brand Hub
             </span>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-                padding: "3px 8px",
-                borderRadius: "var(--radius-full)",
-                background: "var(--success-bg)",
-                color: "var(--success)",
-                fontSize: "0.75rem",
-                fontWeight: 700,
-              }}
-            >
-              <CheckCircle size={12} /> Atlas Connected
-            </span>
           </div>
           <h1
+            className="cm-page-title"
             style={{
               fontFamily: "var(--font-display)",
               fontSize: "2.15rem",
@@ -386,6 +372,7 @@ export default function CompanyManager() {
             Company Profiles &amp; Catalogues
           </h1>
           <p
+            className="hide-on-mobile"
             style={{
               color: "var(--text-secondary)",
               fontSize: "0.96rem",
@@ -556,36 +543,6 @@ export default function CompanyManager() {
           </div>
         </div>
       </div>
-
-      {/* Server Error Notice Banner */}
-      {loadError && (
-        <div
-          className="card"
-          style={{
-            padding: "1rem 1.25rem",
-            marginBottom: "1.25rem",
-            background: "rgba(239, 68, 68, 0.08)",
-            border: "1px solid rgba(239, 68, 68, 0.25)",
-            borderRadius: "var(--radius-md)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            flexWrap: "wrap",
-          }}
-        >
-          <div style={{ color: "#b91c1c", fontSize: "0.88rem", fontWeight: 600 }}>
-             Server Notice: {loadError}. Cached or mock data has been disabled.
-          </div>
-          <button
-            className="btn btn-sm btn-primary"
-            onClick={loadCompanies}
-            style={{ fontSize: "0.82rem", padding: "0.4rem 0.85rem" }}
-          >
-            Retry API Call
-          </button>
-        </div>
-      )}
 
       {/* Search & Filter Toolbar */}
       <div
@@ -976,7 +933,7 @@ export default function CompanyManager() {
       {isModalOpen && (
         <div className="drawer-backdrop" onClick={closeModal}>
           <div
-            className="card"
+            className="card cm-modal-card"
             style={{
               width: "100%",
               maxWidth: "720px",
@@ -994,6 +951,7 @@ export default function CompanyManager() {
           >
             {/* Modal Header */}
             <div
+              className="cm-modal-header"
               style={{
                 position: "relative",
                 display: "flex",
@@ -1004,7 +962,7 @@ export default function CompanyManager() {
                 background: "var(--bg-surface-elevated)",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <div className="cm-modal-title-wrap" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
                 <div
                   className="brand-icon-box"
                   style={{
@@ -1072,6 +1030,7 @@ export default function CompanyManager() {
 
             {/* Modal Navigation Tabs */}
             <div
+              className="cm-modal-tabs"
               style={{
                 display: "flex",
                 gap: "0.25rem",
@@ -1095,6 +1054,7 @@ export default function CompanyManager() {
                   <button
                     key={tab.id}
                     type="button"
+                    className={`cm-modal-tab-btn ${isActive ? "active" : ""}`}
                     style={{
                       display: "flex",
                       alignItems: "center",
@@ -1121,6 +1081,8 @@ export default function CompanyManager() {
 
             {/* Form Body */}
             <form
+              id="cm-company-form"
+              className="cm-modal-form"
               onSubmit={handleSubmitCompany}
               style={{
                 display: "flex",
@@ -1134,39 +1096,124 @@ export default function CompanyManager() {
               {/* TAB 1: GENERAL & BRANDING */}
               {activeTab === "general" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
-                  <div>
+                  {/* Logo Section (Top across all devices, clean unboxed layout) */}
+                  <div className="cm-logo-card">
                     <label
                       style={{
                         fontSize: "0.88rem",
                         fontWeight: 650,
                         color: "var(--text-primary)",
                         display: "block",
-                        marginBottom: "5px",
+                        marginBottom: "6px",
                       }}
                     >
-                      Company Name *
+                      Company Logo <span className="hide-on-mobile">(Upload File or Enter Image URL)</span>
                     </label>
-                    <input
-                      type="text"
-                      required
-                      className="input-field"
-                      style={{ paddingLeft: "0.85rem" }}
-                      placeholder="e.g. Supreme Granite & Stones or Malwa Fresh Garlic"
-                      value={formData.name}
-                      onChange={(e) => {
-                        setFormData({ ...formData, name: e.target.value });
-                      }}
-                    />
+
+                    <div className="cm-logo-row" style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+                      <label
+                        className="btn btn-secondary btn-sm cm-logo-upload-btn"
+                        style={{
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          gap: "6px",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Upload size={14} /> Upload Image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          style={{ display: "none" }}
+                          onChange={handleLogoFileUpload}
+                        />
+                      </label>
+
+                      <input
+                        type="text"
+                        className="input-field cm-logo-url-input"
+                        style={{ paddingLeft: "0.85rem", flex: 1 }}
+                        placeholder="Or paste Logo URL"
+                        value={formData.logoUrl}
+                        onChange={(e) => {
+                          setFormData({ ...formData, logoUrl: e.target.value });
+                          setLogoPreview(e.target.value);
+                        }}
+                      />
+
+                      {formData.logoUrl ? (
+                        <img
+                          src={formData.logoUrl}
+                          alt="Logo Preview"
+                          className="cm-logo-preview"
+                          style={{
+                            width: "44px",
+                            height: "44px",
+                            objectFit: "cover",
+                            borderRadius: "6px",
+                            border: "1px solid var(--border-medium)",
+                            background: "#fff",
+                            flexShrink: 0,
+                          }}
+                          onError={(e) => {
+                            e.target.src =
+                              "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200";
+                          }}
+                        />
+                      ) : (
+                        <div
+                          className="cm-logo-preview"
+                          style={{
+                            width: "44px",
+                            height: "44px",
+                            borderRadius: "6px",
+                            border: "1px dashed var(--border-medium)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: "var(--text-muted)",
+                            fontSize: "0.7rem",
+                            flexShrink: 0,
+                          }}
+                        >
+                          No logo
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  {/* ODOP CATEGORY & DISTRICT REGISTRATION */}
+                  {/* ODOP CATEGORY & DISTRICT REGISTRATION (ABOVE COMPANY NAME) */}
+                  {localStorage.getItem("user_product_category") ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "0.4rem 1.25rem",
+                        fontSize: "0.86rem",
+                        color: "var(--text-secondary)",
+                        padding: "0.15rem 0",
+                      }}
+                    >
+                      <span>
+                        Product Category:{" "}
+                        <strong style={{ color: "var(--text-primary)" }}>
+                          {formData.odopProduct || localStorage.getItem("user_product_category")}
+                        </strong>
+                      </span>
+                      <span>
+                        District:{" "}
+                        <strong style={{ color: "var(--text-primary)" }}>
+                          {formData.district || "Rajasthan"}
+                        </strong>
+                      </span>
+                    </div>
+                  ) : (
                   <div
                     style={{
                       background: "var(--bg-surface-elevated)",
                       padding: "1rem",
                       borderRadius: "var(--radius-md)",
                       border: "1px solid var(--border-subtle)",
-                      marginBottom: "1rem",
                     }}
                   >
                     <label
@@ -1177,11 +1224,11 @@ export default function CompanyManager() {
                         display: "flex",
                         alignItems: "center",
                         gap: "6px",
-                        marginBottom: "4px",
+                        marginBottom: "8px",
                       }}
                     >
-                      <MapPin size={16} style={{ color: "var(--primary)" }} />
-                      Registered District &amp; ODOP Product Category
+                      <MapPin size={16} style={{ color: "var(--primary)", flexShrink: 0 }} />
+                      <span>Registered District &amp; ODOP Product Category</span>
                     </label>
                     {!localStorage.getItem("user_product_category") && (
                       <>
@@ -1288,15 +1335,32 @@ export default function CompanyManager() {
                         />
                       </div>
                     </div>
+                  </div>
+                  )}
 
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px", fontSize: "0.76rem" }}>
-                      <span style={{ background: "rgba(99, 102, 241, 0.12)", color: "var(--primary)", padding: "2px 8px", borderRadius: "4px", fontWeight: 700 }}>
-                         Registered District: {formData.district || "Pending Registration"}
-                      </span>
-                      <span style={{ background: "rgba(16, 185, 129, 0.12)", color: "#059669", padding: "2px 8px", borderRadius: "4px", fontWeight: 700 }}>
-                         ODOP Product: {formData.odopProduct || "Pending Selection"}
-                      </span>
-                    </div>
+                  <div>
+                    <label
+                      style={{
+                        fontSize: "0.88rem",
+                        fontWeight: 650,
+                        color: "var(--text-primary)",
+                        display: "block",
+                        marginBottom: "5px",
+                      }}
+                    >
+                      Company Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      className="input-field"
+                      style={{ paddingLeft: "0.85rem" }}
+                      placeholder="e.g. Supreme Granite & Stones or Malwa Fresh Garlic"
+                      value={formData.name}
+                      onChange={(e) => {
+                        setFormData({ ...formData, name: e.target.value });
+                      }}
+                    />
                   </div>
 
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
@@ -1341,246 +1405,6 @@ export default function CompanyManager() {
                         value={formData.industry}
                         onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
                       />
-                    </div>
-                  </div>
-
-                  {/* Logo Section */}
-                  <div
-                    style={{
-                      background: "var(--bg-surface-elevated)",
-                      padding: "1rem",
-                      borderRadius: "var(--radius-md)",
-                      border: "1px solid var(--border-subtle)",
-                    }}
-                  >
-                    <label
-                      style={{
-                        fontSize: "0.88rem",
-                        fontWeight: 650,
-                        color: "var(--text-primary)",
-                        display: "block",
-                        marginBottom: "6px",
-                      }}
-                    >
-                      Company Logo (Upload File or Enter Image URL)
-                    </label>
-
-                    <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-                      <label
-                        className="btn btn-secondary btn-sm"
-                        style={{
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          gap: "6px",
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Upload size={14} /> Upload Image
-                        <input
-                          type="file"
-                          accept="image/*"
-                          style={{ display: "none" }}
-                          onChange={handleLogoFileUpload}
-                        />
-                      </label>
-
-                      <input
-                        type="text"
-                        className="input-field"
-                        style={{ paddingLeft: "0.85rem", flex: 1 }}
-                        placeholder="Or paste Logo URL"
-                        value={formData.logoUrl}
-                        onChange={(e) => {
-                          setFormData({ ...formData, logoUrl: e.target.value });
-                          setLogoPreview(e.target.value);
-                        }}
-                      />
-
-                      {formData.logoUrl ? (
-                        <img
-                          src={formData.logoUrl}
-                          alt="Logo Preview"
-                          style={{
-                            width: "44px",
-                            height: "44px",
-                            objectFit: "cover",
-                            borderRadius: "6px",
-                            border: "1px solid var(--border-medium)",
-                            background: "#fff",
-                            flexShrink: 0,
-                          }}
-                          onError={(e) => {
-                            e.target.src =
-                              "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200";
-                          }}
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            width: "44px",
-                            height: "44px",
-                            borderRadius: "6px",
-                            border: "1px dashed var(--border-medium)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            color: "var(--text-muted)",
-                            fontSize: "0.7rem",
-                            flexShrink: 0,
-                          }}
-                        >
-                          No logo
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Brand Color Palettes */}
-                  <div>
-                    <label
-                      style={{
-                        fontSize: "0.88rem",
-                        fontWeight: 650,
-                        color: "var(--text-primary)",
-                        display: "block",
-                        marginBottom: "6px",
-                      }}
-                    >
-                      Brand Color Scheme (Used on PDF headers, cards, and catalogue badges)
-                    </label>
-
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.75rem" }}>
-                      <div
-                        style={{
-                          background: "var(--bg-surface-elevated)",
-                          padding: "0.75rem",
-                          borderRadius: "8px",
-                          border: "1px solid var(--border-subtle)",
-                        }}
-                      >
-                        <span style={{ fontSize: "0.78rem", fontWeight: 650, color: "var(--text-secondary)" }}>
-                          Primary Color
-                        </span>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px" }}>
-                          <input
-                            type="color"
-                            style={{
-                              width: "36px",
-                              height: "32px",
-                              border: "none",
-                              borderRadius: "4px",
-                              cursor: "pointer",
-                            }}
-                            value={formData.brandColors?.primary || "#6366f1"}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                brandColors: { ...formData.brandColors, primary: e.target.value },
-                              })
-                            }
-                          />
-                          <input
-                            type="text"
-                            className="input-field"
-                            style={{ padding: "0.3rem 0.5rem", fontSize: "0.82rem" }}
-                            value={formData.brandColors?.primary || "#6366f1"}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                brandColors: { ...formData.brandColors, primary: e.target.value },
-                              })
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div
-                        style={{
-                          background: "var(--bg-surface-elevated)",
-                          padding: "0.75rem",
-                          borderRadius: "8px",
-                          border: "1px solid var(--border-subtle)",
-                        }}
-                      >
-                        <span style={{ fontSize: "0.78rem", fontWeight: 650, color: "var(--text-secondary)" }}>
-                          Secondary Color
-                        </span>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px" }}>
-                          <input
-                            type="color"
-                            style={{
-                              width: "36px",
-                              height: "32px",
-                              border: "none",
-                              borderRadius: "4px",
-                              cursor: "pointer",
-                            }}
-                            value={formData.brandColors?.secondary || "#0f172a"}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                brandColors: { ...formData.brandColors, secondary: e.target.value },
-                              })
-                            }
-                          />
-                          <input
-                            type="text"
-                            className="input-field"
-                            style={{ padding: "0.3rem 0.5rem", fontSize: "0.82rem" }}
-                            value={formData.brandColors?.secondary || "#0f172a"}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                brandColors: { ...formData.brandColors, secondary: e.target.value },
-                              })
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div
-                        style={{
-                          background: "var(--bg-surface-elevated)",
-                          padding: "0.75rem",
-                          borderRadius: "8px",
-                          border: "1px solid var(--border-subtle)",
-                        }}
-                      >
-                        <span style={{ fontSize: "0.78rem", fontWeight: 650, color: "var(--text-secondary)" }}>
-                          Accent Color
-                        </span>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "5px" }}>
-                          <input
-                            type="color"
-                            style={{
-                              width: "36px",
-                              height: "32px",
-                              border: "none",
-                              borderRadius: "4px",
-                              cursor: "pointer",
-                            }}
-                            value={formData.brandColors?.accent || "#10b981"}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                brandColors: { ...formData.brandColors, accent: e.target.value },
-                              })
-                            }
-                          />
-                          <input
-                            type="text"
-                            className="input-field"
-                            style={{ padding: "0.3rem 0.5rem", fontSize: "0.82rem" }}
-                            value={formData.brandColors?.accent || "#10b981"}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                brandColors: { ...formData.brandColors, accent: e.target.value },
-                              })
-                            }
-                          />
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -1716,6 +1540,7 @@ export default function CompanyManager() {
               {activeTab === "qr" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
                   <div
+                    className="hide-on-mobile"
                     style={{
                       background: "var(--bg-surface-elevated)",
                       padding: "0.85rem 1rem",
@@ -2012,61 +1837,66 @@ export default function CompanyManager() {
                 </div>
               )}
 
-              {/* Modal Footer */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  borderTop: "1px solid var(--border-subtle)",
-                  paddingTop: "1rem",
-                  marginTop: "auto",
-                }}
-              >
-                {saveSuccess ? (
-                  <span
-                    style={{
-                      color: "var(--success)",
-                      fontSize: "0.88rem",
-                      fontWeight: 700,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "4px",
-                    }}
-                  >
-                    <Check size={16} /> Saved successfully!
-                  </span>
-                ) : (
-                  <span />
-                )}
-
-                <div style={{ display: "flex", gap: "0.75rem" }}>
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={saving}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      fontWeight: 700,
-                    }}
-                  >
-                    {saving ? (
-                      "Saving..."
-                    ) : editingCompanyId ? (
-                      <>
-                        <Check size={16} /> Save Changes
-                      </>
-                    ) : (
-                      <>
-                        <Plus size={16} /> Create Company Profile
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
             </form>
+
+            {/* Fixed Modal Footer (always visible without scrolling) */}
+            <div
+              className="cm-modal-footer"
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderTop: "1px solid var(--border-subtle)",
+                padding: "0.85rem 1.25rem",
+                background: "var(--bg-surface-elevated)",
+                flexShrink: 0,
+                gap: "0.75rem",
+              }}
+            >
+              {saveSuccess ? (
+                <span
+                  style={{
+                    color: "var(--success)",
+                    fontSize: "0.88rem",
+                    fontWeight: 700,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "4px",
+                  }}
+                >
+                  <Check size={16} /> Saved successfully!
+                </span>
+              ) : (
+                <span />
+              )}
+
+              <div className="cm-modal-footer-actions" style={{ display: "flex", gap: "0.75rem" }}>
+                <button
+                  type="submit"
+                  form="cm-company-form"
+                  className="btn btn-primary"
+                  disabled={saving}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    fontWeight: 700,
+                  }}
+                >
+                  {saving ? (
+                    "Saving..."
+                  ) : editingCompanyId ? (
+                    <>
+                      <Check size={16} /> Save Changes
+                    </>
+                  ) : (
+                    <>
+                      <Plus size={16} /> Create Company Profile
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

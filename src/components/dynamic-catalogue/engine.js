@@ -641,6 +641,7 @@ export async function buildCatalogue({
   products,
   templateUid,
   colorOverride,
+  themeOverride,
   textOverrides,
   includeQr = true,
   customQrList = []
@@ -893,10 +894,12 @@ export async function buildCatalogue({
     }
   }
 
-  const effectiveColor = colorOverride || info?.brandColors?.primary || info?.brandColors?.accent || (company?.brandColors && (company.brandColors.primary || company.brandColors.accent));
-  const themedSel = effectiveColor && sel.theme
-    ? Object.assign({}, sel.t, { theme: recolorTheme(sel.theme, effectiveColor) })
-    : (sel.t || sel);
+  const effectiveColor = colorOverride || null;
+  const baseTheme = effectiveColor && sel.theme
+    ? recolorTheme(sel.theme, effectiveColor)
+    : (sel.theme || {});
+  const mergedTheme = themeOverride ? Object.assign({}, baseTheme, themeOverride) : baseTheme;
+  const themedSel = Object.assign({}, sel.t || sel, { theme: mergedTheme });
 
   const ctx = {
     info,
@@ -905,12 +908,13 @@ export async function buildCatalogue({
     qr: primaryQr,
     qrs,
     pf: 'Digital Profile',
-    th: themedSel.theme || sel.theme
+    th: mergedTheme
   };
 
   const pgs = sel.mod.render(themedSel, ctx);
   if (includeQr && qrs.length > 0) {
-    const qp = qrPageHtml(info, sel, qrs, colorOverride);
+    const selWithTheme = Object.assign({}, sel, { theme: mergedTheme });
+    const qp = qrPageHtml(info, selWithTheme, qrs, themeOverride ? null : colorOverride);
     if (qp) pgs.push(qp);
   }
 

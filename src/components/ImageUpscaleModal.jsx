@@ -845,7 +845,7 @@ export default function ImageUpscaleModal({
           {/* OPTION TO EDIT IN AI STUDIO */}
           <button
             type="button"
-            className="btn btn-outline"
+            className="btn btn-outline hide-on-mobile"
             onClick={handleOpenInAiStudio}
             disabled={isProcessing}
             style={{

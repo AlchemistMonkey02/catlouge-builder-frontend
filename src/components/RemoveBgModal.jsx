@@ -40,6 +40,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
 
   return (
     <div
+      className="rembg-overlay"
       style={{
         position: "fixed",
         inset: 0,
@@ -54,7 +55,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
       onClick={onClose}
     >
       <div
-        className="card"
+        className="card rembg-modal-card"
         style={{
           width: "100%",
           maxWidth: "820px",
@@ -66,6 +67,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div
+          className="rembg-header"
           style={{
             display: "flex",
             alignItems: "center",
@@ -75,7 +77,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
             borderBottom: "1px solid var(--border-subtle)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+          <div className="rembg-title-wrap" style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
             <div
               style={{
                 width: "34px",
@@ -102,7 +104,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
           <button
             type="button"
             onClick={onClose}
-            className="btn btn-outline btn-sm"
+            className="btn btn-outline btn-sm rembg-close-btn"
             style={{ padding: "6px" }}
             aria-label="Close"
           >
@@ -111,6 +113,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
         </div>
 
         <div
+          className="rembg-preview-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
@@ -120,6 +123,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
         >
           <div>
             <div
+              className="rembg-preview-label"
               style={{
                 fontSize: "0.78rem",
                 fontWeight: 700,
@@ -132,6 +136,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
               Original Image
             </div>
             <div
+              className="rembg-preview-box"
               style={{
                 height: "320px",
                 borderRadius: "12px",
@@ -154,6 +159,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
 
           <div>
             <div
+              className="rembg-preview-label"
               style={{
                 fontSize: "0.78rem",
                 fontWeight: 700,
@@ -166,6 +172,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
               Background Removed
             </div>
             <div
+              className="rembg-preview-box"
               style={{
                 height: "320px",
                 borderRadius: "12px",
@@ -202,7 +209,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+        <div className="rembg-footer" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
           <button
             type="button"
             className="btn btn-outline btn-sm"
@@ -213,7 +220,7 @@ export default function RemoveBgModal({ isOpen, onClose, imageSrc, onApply }) {
             <span>Retry</span>
           </button>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+          <div className="rembg-footer-actions" style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
             <button type="button" className="btn btn-secondary" onClick={onClose}>
               Cancel
             </button>

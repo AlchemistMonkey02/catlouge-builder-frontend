@@ -256,6 +256,7 @@ export default function ProductImagePreviewModal({
 
   return (
     <div
+      className="pip-overlay"
       style={{
         position: "fixed",
         inset: 0,
@@ -276,6 +277,7 @@ export default function ProductImagePreviewModal({
       {/* MODAL WRAPPER */}
       <div
         ref={modalWrapperRef}
+        className="pip-modal-card"
         style={{
           width: isFullscreen ? "100vw" : "96vw",
           maxWidth: isFullscreen ? "100vw" : "1200px",
@@ -294,7 +296,9 @@ export default function ProductImagePreviewModal({
       >
         {/* HEADER */}
         <div
+          className="pip-header"
           style={{
+            position: "relative",
             padding: "0.9rem 1.4rem",
             borderBottom: "1px solid var(--border-subtle, #e2e8f0)",
             display: "flex",
@@ -306,7 +310,7 @@ export default function ProductImagePreviewModal({
           }}
         >
           {/* Title & Metadata */}
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: "260px" }}>
+          <div className="pip-title-wrap" style={{ display: "flex", alignItems: "center", gap: "10px", flex: 1, minWidth: "260px" }}>
             <div
               style={{
                 width: "36px",
@@ -422,7 +426,7 @@ export default function ProductImagePreviewModal({
           </div>
 
           {/* Quick Zoom Bar, Presets, Fullscreen & Close Button */}
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div className="pip-controls" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <div
               style={{
                 display: "inline-flex",
@@ -478,7 +482,7 @@ export default function ProductImagePreviewModal({
             </div>
 
             {/* Quick Zoom Presets */}
-            <div style={{ display: "flex", gap: "4px", alignItems: "center" }} className="zoom-presets">
+            <div style={{ display: "flex", gap: "4px", alignItems: "center" }} className="zoom-presets hide-on-mobile">
               {[1, 1.5, 2, 3].map((lvl) => (
                 <button
                   key={lvl}
@@ -525,6 +529,7 @@ export default function ProductImagePreviewModal({
             {/* Close Button */}
             <button
               type="button"
+              className="pip-close-btn"
               onClick={onClose}
               style={{
                 background: "transparent",
@@ -663,6 +668,7 @@ export default function ProductImagePreviewModal({
 
         {/* FOOTER ACTIONS */}
         <div
+          className="pip-footer"
           style={{
             padding: "0.85rem 1.5rem",
             borderTop: "1px solid var(--border-subtle, #e2e8f0)",
@@ -675,7 +681,7 @@ export default function ProductImagePreviewModal({
           }}
         >
           {/* Left stats info */}
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "0.78rem", color: "var(--text-secondary, #475569)" }}>
+          <div className="pip-footer-meta" style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "0.78rem", color: "var(--text-secondary, #475569)" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
               <ImageIcon size={14} color="#6366f1" />
               <span>Format: <strong>High-Definition {displayImage?.startsWith?.("data:image/png") ? "PNG" : "JPEG/WebP"}</strong></span>
@@ -686,11 +692,11 @@ export default function ProductImagePreviewModal({
           </div>
 
           {/* Right Action Buttons */}
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div className="pip-footer-actions" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             {onOpenUpscale && (
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm pip-upscale-btn"
                 onClick={() => {
                   onClose();
                   onOpenUpscale(displayImage);
@@ -715,7 +721,7 @@ export default function ProductImagePreviewModal({
             {onOpenAiStudio && (
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm hide-on-mobile"
                 onClick={() => {
                   onClose();
                   onOpenAiStudio(displayImage);

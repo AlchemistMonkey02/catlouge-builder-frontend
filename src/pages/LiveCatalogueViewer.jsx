@@ -409,9 +409,40 @@ export default function LiveCatalogueViewer() {
         userSelect: "none"
       }}
     >
+      <style>{`
+        @media (max-width: 768px) {
+          .live-viewer-header {
+            height: auto !important;
+            flex-wrap: wrap !important;
+            padding: 8px 10px !important;
+            gap: 8px !important;
+          }
+          .live-viewer-brand {
+            flex: 1 1 100% !important;
+            max-width: 100% !important;
+          }
+          .live-viewer-stepper {
+            padding: 3px 6px !important;
+          }
+          .live-viewer-page-label {
+            min-width: 76px !important;
+            font-size: 0.74rem !important;
+          }
+          .live-viewer-actions {
+            flex: 1 1 auto !important;
+            justify-content: flex-end !important;
+            flex-wrap: wrap !important;
+          }
+        }
+        @media (max-width: 480px) {
+          .live-mode-label {
+            display: none !important;
+          }
+        }
+      `}</style>
       {/* 1. TOP FLOATING CONTROL BAR */}
       <header
-        className="no-print"
+        className="no-print live-viewer-header"
         style={{
           height: "58px",
           background: activeTheme.headerBg,
@@ -427,7 +458,7 @@ export default function LiveCatalogueViewer() {
         }}
       >
         {/* Left: Brand Identity & Exit Shortcut */}
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: "0 1 auto" }}>
+        <div className="live-viewer-brand" style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: "0 1 auto" }}>
           {/* Back to Studio Link */}
           <Link
             to="/companies"
@@ -448,7 +479,7 @@ export default function LiveCatalogueViewer() {
             }}
           >
             <ArrowLeft size={14} />
-            <span className="hidden sm:inline">Studio</span>
+            <span className="live-mode-label">Studio</span>
           </Link>
 
           {/* Company Brand Badge */}
@@ -509,6 +540,7 @@ export default function LiveCatalogueViewer() {
         {/* Center: Ergonomic Page Stepper */}
         {viewMode !== "scroll" && totalPages > 1 && (
           <div
+            className="live-viewer-stepper"
             style={{
               display: "flex",
               alignItems: "center",
@@ -540,6 +572,7 @@ export default function LiveCatalogueViewer() {
             </button>
 
             <span
+              className="live-viewer-page-label"
               style={{
                 fontSize: "0.8rem",
                 fontWeight: 700,
@@ -574,7 +607,7 @@ export default function LiveCatalogueViewer() {
         )}
 
         {/* Right: Controls & Conversion Actions */}
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
+        <div className="live-viewer-actions" style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
           {/* View Mode Switcher */}
           <div
             style={{
@@ -604,7 +637,7 @@ export default function LiveCatalogueViewer() {
               title="Single Page Slide View"
             >
               <FileText size={12} />
-              <span className="hidden md:inline">Single</span>
+              <span className="live-mode-label">Single</span>
             </button>
 
             {totalPages > 2 && (
@@ -627,7 +660,7 @@ export default function LiveCatalogueViewer() {
                 title="2-Page Book Spread (Magazine Style)"
               >
                 <BookOpen size={12} />
-                <span className="hidden md:inline">Spread</span>
+                <span className="live-mode-label">Spread</span>
               </button>
             )}
 
