@@ -2611,9 +2611,9 @@ export default function DynamicCatalogueStudio({
                 type="button"
                 onClick={() => setSidebarTab("templates")}
                 style={{
-                  background: "#f5f3ff",
-                  border: "1px solid #ddd6fe",
-                  color: "#6d28d9",
+                  background: "var(--bg-surface-elevated)",
+                  border: "1px solid var(--border-medium)",
+                  color: "var(--primary)",
                   padding: "1px 8px",
                   borderRadius: "6px",
                   fontSize: "0.72rem",
@@ -2635,9 +2635,9 @@ export default function DynamicCatalogueStudio({
                   setSidebarTab("products");
                 }}
                 style={{
-                  background: sidebarTab === "products" ? "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)" : "rgba(2, 132, 199, 0.15)",
-                  border: "1px solid #0284c7",
-                  color: sidebarTab === "products" ? "#ffffff" : "#38bdf8",
+                  background: sidebarTab === "products" ? "var(--primary)" : "var(--bg-surface-elevated)",
+                  border: "1px solid var(--border-medium)",
+                  color: sidebarTab === "products" ? "#ffffff" : "var(--primary)",
                   padding: "1px 8px",
                   borderRadius: "6px",
                   fontSize: "0.72rem",
@@ -2652,7 +2652,7 @@ export default function DynamicCatalogueStudio({
                 <Boxes size={11} />  Products ({activeProducts.length})
               </button>
               <span>•</span>
-              <span style={{ color: "#38bdf8", fontWeight: 700 }}>Single-Click ANY Text or Photo to Edit</span>
+              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>Single-Click ANY Text or Photo to Edit</span>
             </div>
           </div>
         </div>
@@ -2885,10 +2885,10 @@ export default function DynamicCatalogueStudio({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "4px",
-                background: sidebarTab === "templates" ? "linear-gradient(135deg, #8b5cf6, #6d28d9)" : "rgba(139, 92, 246, 0.08)",
-                color: sidebarTab === "templates" ? "#ffffff" : "#a78bfa",
-                borderColor: sidebarTab === "templates" ? "#8b5cf6" : "rgba(139, 92, 246, 0.3)",
-                boxShadow: sidebarTab === "templates" ? "0 2px 8px rgba(139, 92, 246, 0.4)" : "none"
+                background: sidebarTab === "templates" ? "var(--primary)" : "var(--bg-surface-elevated)",
+                color: sidebarTab === "templates" ? "#ffffff" : "var(--text-primary)",
+                borderColor: sidebarTab === "templates" ? "var(--primary)" : "var(--border-medium)",
+                boxShadow: "none"
               }}
               title="Select Catalogue Layout Templates & Color Palettes"
             >
@@ -2908,10 +2908,10 @@ export default function DynamicCatalogueStudio({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "4px",
-                background: sidebarTab === "products" ? "linear-gradient(135deg, #0284c7, #0369a1)" : "rgba(2, 132, 199, 0.08)",
-                color: sidebarTab === "products" ? "#ffffff" : "#38bdf8",
-                borderColor: sidebarTab === "products" ? "#0284c7" : "rgba(2, 132, 199, 0.3)",
-                boxShadow: sidebarTab === "products" ? "0 2px 8px rgba(2, 132, 199, 0.4)" : "none"
+                background: sidebarTab === "products" ? "var(--primary)" : "var(--bg-surface-elevated)",
+                color: sidebarTab === "products" ? "#ffffff" : "var(--text-primary)",
+                borderColor: sidebarTab === "products" ? "var(--primary)" : "var(--border-medium)",
+                boxShadow: "none"
               }}
               title="Select which products to include or exclude from this catalogue"
             >
@@ -2975,10 +2975,10 @@ export default function DynamicCatalogueStudio({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "4px",
-                background: sidebarTab === "databank" ? "linear-gradient(135deg, #4f46e5, #4338ca)" : "rgba(79, 70, 229, 0.08)",
-                color: sidebarTab === "databank" ? "#ffffff" : "#818cf8",
-                borderColor: sidebarTab === "databank" ? "#4f46e5" : "rgba(79, 70, 229, 0.3)",
-                boxShadow: sidebarTab === "databank" ? "0 2px 8px rgba(79, 70, 229, 0.4)" : "none"
+                background: sidebarTab === "databank" ? "var(--primary)" : "var(--bg-surface-elevated)",
+                color: sidebarTab === "databank" ? "#ffffff" : "var(--text-primary)",
+                borderColor: sidebarTab === "databank" ? "var(--primary)" : "var(--border-medium)",
+                boxShadow: "none"
               }}
               title="Company Data Bank: Headings, Taglines, Stories & Sizing Specs"
             >

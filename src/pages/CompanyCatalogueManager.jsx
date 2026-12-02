@@ -1072,6 +1072,54 @@ export default function CompanyCatalogueManager() {
 
   const [removeBgModal, setRemoveBgModal] = useState({ isOpen: false, productId: null, imageSrc: null });
   const [isImageSourceSheetOpen, setIsImageSourceSheetOpen] = useState(false);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const cameraVideoRef = React.useRef(null);
+  const cameraStreamRef = React.useRef(null);
+
+  const closeLiveCamera = () => {
+    if (cameraStreamRef.current) {
+      cameraStreamRef.current.getTracks().forEach((t) => t.stop());
+      cameraStreamRef.current = null;
+    }
+    setIsCameraOpen(false);
+  };
+
+  const openLiveCamera = async () => {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("Camera not supported on this device. Please use Upload.");
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+      cameraStreamRef.current = stream;
+      setIsCameraOpen(true);
+      setTimeout(() => {
+        if (cameraVideoRef.current) {
+          cameraVideoRef.current.srcObject = stream;
+          cameraVideoRef.current.play().catch(() => {});
+        }
+      }, 60);
+    } catch (err) {
+      alert("Camera permission denied or unavailable: " + (err?.message || "Please allow camera access."));
+    }
+  };
+
+  const captureLivePhoto = () => {
+    const video = cameraVideoRef.current;
+    if (!video || !video.videoWidth) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    closeLiveCamera();
+    setPendingUploadImage(dataUrl);
+    setIsUpscaleModalOpen(true);
+  };
   const [productAddedBanner, setProductAddedBanner] = useState(false);
 
   const handleApplyRemoveBgImage = async (cutoutImage) => {
@@ -1694,28 +1742,38 @@ export default function CompanyCatalogueManager() {
                             <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", maxWidth: "420px" }}>
                               Add products individually using your pre-filled category Data Bank, or upload an entire spreadsheet at once.
                             </div>
-                            <div style={{ display: "flex", gap: "8px", marginTop: "6px" }}>
+                            <div style={{ display: "flex", flexDirection: "row", flexWrap: "nowrap", justifyContent: "center", alignItems: "center", gap: "8px", marginTop: "8px", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
                               <button
                                 className="btn btn-primary btn-sm"
+                                style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", fontSize: "0.78rem", padding: "0.5rem 0.6rem", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "5px" }}
                                 onClick={() => {
                                   resetForm();
                                   setEditingProductId(null);
                                   setIsProductModalOpen(true);
                                 }}
                               >
-                                <Plus size={14} /> Add Product Manually
+                                <Plus size={14} style={{ flexShrink: 0 }} /> Add Manually
                               </button>
                               <button
                                 className="btn btn-outline btn-sm"
                                 style={{
-                                  color: "#059669",
-                                  borderColor: "rgba(16, 185, 129, 0.45)",
-                                  background: "rgba(16, 185, 129, 0.08)",
+                                  flex: 1,
+                                  minWidth: 0,
+                                  whiteSpace: "nowrap",
+                                  fontSize: "0.78rem",
+                                  padding: "0.5rem 0.6rem",
+                                  color: "var(--primary)",
+                                  borderColor: "var(--border-medium)",
+                                  background: "var(--bg-surface-elevated)",
                                   fontWeight: 700,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  gap: "5px",
                                 }}
                                 onClick={() => setIsProductSheetModalOpen(true)}
                               >
-                                <FileSpreadsheet size={14} /> Upload Products Sheet (Excel/CSV)
+                                <FileSpreadsheet size={14} style={{ flexShrink: 0 }} /> Upload Sheet
                               </button>
                             </div>
                           </div>
@@ -2022,7 +2080,7 @@ export default function CompanyCatalogueManager() {
                        categoryFamily === "sandstone" || categoryFamily === "kotastone" ? "Edit Stone Product" :
                        categoryFamily === "kotadoria" ? "Edit Kota Doria Handloom" : "Edit Product")
                     : (categoryFamily === "garlic" ? " Add Garlic Produce to Catalogue" :
-                       categoryFamily === "sandstone" || categoryFamily === "kotastone" ? " Add Stone Product to Catalogue" :
+                       categoryFamily === "sandstone" || categoryFamily === "kotastone" ? "Add Product" :
                        categoryFamily === "kotadoria" ? " Add Kota Doria Handloom to Catalogue" : "Add Product to Catalogue")}
                 </h3>
               </div>
@@ -2055,12 +2113,13 @@ export default function CompanyCatalogueManager() {
             <form onSubmit={handleSaveProduct} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
               {/* REGISTERED COMPANY ODOP CORRIDOR (Inherited from Company Profile - Never prompts repeatedly) */}
               <div
-                className="ccm-odop-card"
+                className="ccm-odop-card hide-on-mobile"
                 style={{
-                  background: "linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.05) 100%)",
-                  padding: "0.85rem 1.1rem",
-                  borderRadius: "10px",
-                  border: "1.5px solid rgba(99, 102, 241, 0.25)",
+                  background: "transparent",
+                  padding: "0.35rem 0 0.75rem",
+                  borderRadius: "0",
+                  border: "none",
+                  borderBottom: "1px solid var(--border-subtle)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -2079,7 +2138,7 @@ export default function CompanyCatalogueManager() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      boxShadow: "0 2px 8px rgba(99, 102, 241, 0.35)",
+                      boxShadow: "0 2px 8px rgba(15, 23, 42, 0.14)",
                       flexShrink: 0
                     }}
                   >
@@ -2107,9 +2166,9 @@ export default function CompanyCatalogueManager() {
                     style={{
                       fontSize: "0.76rem",
                       fontWeight: 700,
-                      color: "#15803d",
-                      background: "rgba(16, 185, 129, 0.12)",
-                      border: "1px solid rgba(16, 185, 129, 0.3)",
+                      color: "var(--primary)",
+                      background: "var(--bg-surface-elevated)",
+                      border: "1px solid var(--border-medium)",
                       padding: "4px 10px",
                       borderRadius: "999px"
                     }}
@@ -2137,17 +2196,17 @@ export default function CompanyCatalogueManager() {
               <div
                 className="ccm-databank-bar"
                 style={{
-                  background: "var(--bg-surface-elevated)",
-                  padding: "9px 12px",
-                  borderRadius: "10px",
-                  border: "1px solid var(--border-medium)",
+                  background: "transparent",
+                  padding: "0.35rem 0 0.75rem",
+                  borderRadius: "0",
+                  border: "none",
+                  borderBottom: "1px solid var(--border-subtle)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                   flexWrap: "wrap",
                   gap: "8px",
-                  marginBottom: "0.85rem",
-                  boxShadow: "0 1px 3px rgba(0,0,0,0.03)"
+                  marginBottom: "0.5rem",
                 }}
               >
                 <div className="ccm-databank-bar-identity" style={{ display: "flex", alignItems: "center", gap: "9px" }}>
@@ -2156,7 +2215,7 @@ export default function CompanyCatalogueManager() {
                       width: "28px",
                       height: "28px",
                       borderRadius: "7px",
-                      background: "linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)",
+                      background: "var(--primary)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -2170,7 +2229,7 @@ export default function CompanyCatalogueManager() {
                     <div style={{ fontSize: "0.82rem", fontWeight: 750, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
                       <span>{company?.name || "Company"} Data Bank</span>
                     </div>
-                    <div style={{ fontSize: "0.71rem", color: "var(--text-secondary)", marginTop: "1px" }}>
+                    <div className="hide-on-mobile" style={{ fontSize: "0.71rem", color: "var(--text-secondary)", marginTop: "1px" }}>
                       Pre-filled specifications, thickness rates &amp; catalogue copy active
                     </div>
                   </div>
@@ -2185,8 +2244,8 @@ export default function CompanyCatalogueManager() {
                         padding: "4px 8px",
                         fontSize: "0.73rem",
                         fontWeight: 650,
-                        background: "rgba(99, 102, 241, 0.08)",
-                        border: "1px solid rgba(99, 102, 241, 0.28)",
+                        background: "var(--bg-surface-elevated)",
+                        border: "1px solid var(--border-medium)",
                         color: "var(--primary)",
                         borderRadius: "6px",
                         cursor: "pointer",
@@ -2289,7 +2348,7 @@ export default function CompanyCatalogueManager() {
               </div>
 
               {/* SKU & Category */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+              <div className="ccm-compact-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                 <div>
                   <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: "4px" }}>
                     {categoryFamily === "garlic"
@@ -2329,7 +2388,7 @@ export default function CompanyCatalogueManager() {
               </div>
 
               {/* Pricing & Stock */}
-              <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1.3fr 1fr 1fr", gap: "0.75rem" }}>
+              <div className="ccm-compact-2col" style={{ display: "grid", gridTemplateColumns: "1.2fr 1.3fr 1fr 1fr", gap: "0.75rem" }}>
                 <div>
                   <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: "4px" }}>
                     {categoryFamily === "garlic"
@@ -2492,7 +2551,7 @@ export default function CompanyCatalogueManager() {
 
               {/* Product Image: Upload from Computer or URL */}
               {/* Product Image Section with AI Upscale Dialog & AI Studio Integration */}
-              <div className="card ccm-image-card" style={{ background: "var(--bg-input)", padding: "1rem" }}>
+              <div className="card ccm-image-card" style={{ background: "var(--bg-input)", padding: "1rem", order: -1 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "6px" }}>
                   <label style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                     Product Image <span className="hide-on-mobile">(Auto-Upscaler 2x/4x)</span>
@@ -2534,14 +2593,28 @@ export default function CompanyCatalogueManager() {
                 </div>
 
                 <div className="ccm-image-upload-row" style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    style={{ cursor: "pointer", display: "inline-flex", gap: "6px", fontWeight: 700 }}
-                    onClick={() => setIsImageSourceSheetOpen(true)}
-                  >
-                    <Upload size={14} /> Upload &amp; Upscale
-                  </button>
+                  <div style={{ display: "flex", gap: "8px", width: "100%" }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={openLiveCamera}
+                      style={{ flex: 1, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", fontWeight: 700, whiteSpace: "nowrap" }}
+                    >
+                      <Camera size={14} style={{ flexShrink: 0 }} /> Capture
+                    </button>
+                    <label
+                      className="btn btn-secondary btn-sm"
+                      style={{ flex: 1, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", fontWeight: 700, whiteSpace: "nowrap" }}
+                    >
+                      <Upload size={14} style={{ flexShrink: 0 }} /> Upload
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: "none" }}
+                        onChange={handleImageFileUpload}
+                      />
+                    </label>
+                  </div>
                   <input
                     type="text"
                     className="input-field"
@@ -2634,64 +2707,7 @@ export default function CompanyCatalogueManager() {
                   )}
                 </div>
 
-                {upscaleStats && (
-                  <>
-                    <div
-                      style={{
-                        position: "fixed",
-                        top: "16px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        zIndex: 9999,
-                        background: "#0f172a",
-                        color: "#ffffff",
-                        border: "1px solid #34d399",
-                        borderRadius: "12px",
-                        padding: "0.65rem 1rem",
-                        fontSize: "0.82rem",
-                        fontWeight: 700,
-                        boxShadow: "0 12px 30px rgba(0, 0, 0, 0.35)",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        maxWidth: "calc(100vw - 2rem)",
-                      }}
-                    >
-                      <span style={{ color: "#34d399" }}>
-                        {upscaleStats.scale || "2x"} Super-Resolution Applied:
-                      </span>
-                      <span>
-                        {upscaleStats.from} → {upscaleStats.to}
-                      </span>
-                    </div>
-                    <div style={{ marginTop: "6px", fontSize: "0.74rem", color: "#166534", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
-                    <span> Image optimized: {upscaleStats.from}  {upscaleStats.to} ({upscaleStats.scale} Super-Resolution applied)</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openImagePreview(productForm.image, productForm.name || "Product Image", {
-                          sku: productForm.sku,
-                          category: productForm.category,
-                          price: productForm.price,
-                          unit: productForm.unit,
-                        }, upscaleStats)
-                      }
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "#2563eb",
-                        cursor: "pointer",
-                        fontWeight: 700,
-                        textDecoration: "underline",
-                        padding: 0,
-                        fontSize: "0.74rem",
-                      }}
-                    >
-                      View HD Preview 
-                    </button>
-                  </div>
-                  </>
-                )}
+                {/* Upscale status is shown via toast */}
               </div>
 
               
@@ -3409,6 +3425,57 @@ export default function CompanyCatalogueManager() {
         onApply={handleApplyRemoveBgImage}
       />
 
+      {isCameraOpen && (
+        <div
+          className="drawer-backdrop"
+          style={{ zIndex: 10050 }}
+          onClick={closeLiveCamera}
+        >
+          <div
+            className="card modal-card"
+            style={{
+              width: "min(94vw, 440px)",
+              margin: "auto",
+              padding: "1rem",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.75rem",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontWeight: 800, fontSize: "1rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
+                <Camera size={18} color="var(--primary)" /> Capture Product Photo
+              </div>
+              <button type="button" className="btn btn-outline btn-sm" onClick={closeLiveCamera}>
+                <X size={16} />
+              </button>
+            </div>
+            <video
+              ref={cameraVideoRef}
+              autoPlay
+              playsInline
+              muted
+              style={{
+                width: "100%",
+                maxHeight: "55vh",
+                borderRadius: "10px",
+                background: "#0f172a",
+                objectFit: "cover",
+              }}
+            />
+            <div style={{ display: "flex", gap: "8px" }}>
+              <button type="button" className="btn btn-outline" style={{ flex: 1 }} onClick={closeLiveCamera}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn-primary" style={{ flex: 1 }} onClick={captureLivePhoto}>
+                <Camera size={16} /> Take Photo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <MobileBottomSheet
         isOpen={isImageSourceSheetOpen}
         onClose={() => setIsImageSourceSheetOpen(false)}
@@ -3427,8 +3494,8 @@ export default function CompanyCatalogueManager() {
               capture="environment"
               style={{ display: "none" }}
               onChange={(e) => {
-                setIsImageSourceSheetOpen(false);
                 handleImageFileUpload(e);
+                setIsImageSourceSheetOpen(false);
               }}
             />
           </label>
@@ -3443,8 +3510,8 @@ export default function CompanyCatalogueManager() {
               accept="image/*"
               style={{ display: "none" }}
               onChange={(e) => {
-                setIsImageSourceSheetOpen(false);
                 handleImageFileUpload(e);
+                setIsImageSourceSheetOpen(false);
               }}
             />
           </label>

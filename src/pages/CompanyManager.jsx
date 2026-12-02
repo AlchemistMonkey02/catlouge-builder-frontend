@@ -737,24 +737,28 @@ export default function CompanyManager() {
                                   <span
                                     className="industry-pill"
                                     style={{
-                                      color: primaryColor,
-                                      fontWeight: 750,
-                                      background: `${primaryColor}15`,
-                                      padding: "1px 6px",
+                                      color: "var(--primary)",
+                                      fontWeight: 700,
+                                      background: "var(--bg-surface-elevated)",
+                                      border: "1px solid var(--border-medium)",
+                                      padding: "1px 7px",
                                       borderRadius: "var(--radius-sm)",
                                       fontSize: "0.75rem",
+                                      whiteSpace: "nowrap",
                                     }}
                                   >
                                     {displayOdop}
                                   </span>
                                   <span
                                     style={{
-                                      color: "#047857",
-                                      fontWeight: 750,
-                                      background: "rgba(16, 185, 129, 0.12)",
-                                      padding: "1px 6px",
+                                      color: "var(--text-secondary)",
+                                      fontWeight: 700,
+                                      background: "var(--bg-surface-elevated)",
+                                      border: "1px solid var(--border-medium)",
+                                      padding: "1px 7px",
                                       borderRadius: "var(--radius-sm)",
                                       fontSize: "0.75rem",
+                                      whiteSpace: "nowrap",
                                     }}
                                   >
                                      {displayDistrict}
@@ -763,15 +767,15 @@ export default function CompanyManager() {
                               );
                             })()}
                             <span style={{ color: "var(--text-muted)" }}>•</span>
-                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "160px" }}>
-                              {comp.tagline}
+                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "200px", fontWeight: 700, fontSize: "0.95rem", textTransform: "uppercase", color: "var(--text-primary)" }}>
+                              {comp.tagline ? `"${comp.tagline}"` : ""}
                             </span>
                           </div>
                         </div>
                       </div>
 
                       {/* Top Action Buttons (Edit + Delete) */}
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginLeft: "0.5rem" }}>
+                      <div style={{ display: "flex", flexDirection: "row", flexWrap: "nowrap", alignItems: "center", gap: "0.4rem", marginLeft: "0.5rem", flexShrink: 0 }}>
                         <button
                           className="btn btn-outline btn-sm"
                           style={{
@@ -781,6 +785,8 @@ export default function CompanyManager() {
                             padding: "0.35rem 0.65rem",
                             fontSize: "0.80rem",
                             fontWeight: 650,
+                            width: "auto",
+                            whiteSpace: "nowrap",
                           }}
                           title="Edit Company Profile"
                           onClick={() => openEditModal(comp)}

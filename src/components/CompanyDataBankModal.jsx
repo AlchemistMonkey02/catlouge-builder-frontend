@@ -883,9 +883,9 @@ export default function CompanyDataBankModal({
                     fontWeight: 700,
                     padding: "3px 10px",
                     borderRadius: "6px",
-                    background: "rgba(16, 185, 129, 0.12)",
-                    color: "#059669",
-                    border: "1px solid rgba(16, 185, 129, 0.3)",
+                    background: "var(--bg-surface-elevated)",
+                    color: "var(--primary)",
+                    border: "1px solid var(--border-medium)",
                   }}
                 >
                   {cfg.corridorBadge}
@@ -916,9 +916,9 @@ export default function CompanyDataBankModal({
                 alignItems: "center",
                 gap: "5px",
                 fontSize: "0.78rem",
-                color: "#059669",
-                borderColor: "rgba(16, 185, 129, 0.4)",
-                background: "rgba(16, 185, 129, 0.08)",
+                color: "var(--primary)",
+                borderColor: "var(--border-medium)",
+                background: "var(--bg-surface-elevated)",
                 fontWeight: 700,
               }}
             >
@@ -2647,32 +2647,34 @@ export default function CompanyDataBankModal({
                         )}
 
                         {/* 5 Distinct Specialized Sample Sheets for Selected Category */}
-                        <div
+                        <details
                           style={{
                             marginTop: "10px",
-                            background: "rgba(16, 185, 129, 0.04)",
-                            border: "1px solid rgba(16, 185, 129, 0.25)",
+                            background: "var(--bg-surface-elevated)",
+                            border: "1px solid var(--border-medium)",
                             borderRadius: "8px",
                             padding: "8px 10px",
                           }}
                         >
-                          <div
+                          <summary
                             style={{
-                              fontSize: "0.72rem",
+                              fontSize: "0.76rem",
                               fontWeight: 750,
-                              color: "#059669",
-                              marginBottom: "6px",
+                              color: "var(--primary)",
+                              cursor: "pointer",
                               display: "flex",
                               alignItems: "center",
+                              justifyContent: "space-between",
                               gap: "6px",
+                              listStyle: "none",
                             }}
                           >
-                            <span>5 Ready-to-Use Sheets for {activeFamily.toUpperCase()}:</span>
-                            <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 500 }}>
-                              (Click any sheet to download .csv)
+                            <span>5 Ready-to-Use Sheets for {activeFamily.toUpperCase()}</span>
+                            <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600 }}>
+                              Tap to expand
                             </span>
-                          </div>
-                          <div className="databank-sample-sheets-list" style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                          </summary>
+                          <div className="databank-sample-sheets-list" style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "8px" }}>
                             {getCategorySampleSheets(activeFamily).map((sheet) => (
                               <a
                                 key={sheet.filename}
@@ -2680,90 +2682,108 @@ export default function CompanyDataBankModal({
                                 download={sheet.filename}
                                 style={{
                                   fontSize: "0.72rem",
-                                  padding: "4px 9px",
+                                  padding: "5px 9px",
                                   borderRadius: "6px",
-                                  border: "1px solid rgba(16, 185, 129, 0.35)",
+                                  border: "1px solid var(--border-medium)",
                                   background: "#ffffff",
-                                  color: "#047857",
+                                  color: "var(--primary)",
                                   fontWeight: 650,
                                   textDecoration: "none",
                                   display: "inline-flex",
                                   alignItems: "center",
                                   gap: "5px",
                                   boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-                                  transition: "all 0.15s ease",
                                 }}
                                 title={`${sheet.description} — File: ${sheet.filename}`}
                               >
-                                <FileSpreadsheet size={12} color="#059669" />
+                                <FileSpreadsheet size={12} color="var(--primary)" />
                                 <span>Sheet {sheet.sheetNumber}: {sheet.title}</span>
                               </a>
                             ))}
                           </div>
-                        </div>
+                        </details>
                       </>
                     );
                   })()}
                 </div>
 
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%" }}>
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => handleDownloadCategoryTemplate(selectedDataBankFamily || cfg.family)}
                     style={{
+                      width: "100%",
                       display: "inline-flex",
                       alignItems: "center",
+                      justifyContent: "center",
                       gap: "6px",
                       fontWeight: 750,
-                      background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+                      fontSize: "0.84rem",
+                      padding: "0.55rem 0.9rem",
+                      background: "linear-gradient(135deg, var(--primary) 0%, #14532d 100%)",
                       color: "#ffffff",
+                      borderRadius: "8px",
                     }}
                     title="Download pre-configured template with authentic ODOP category columns"
                   >
-                    <Download size={15} /> Download {(selectedDataBankFamily || cfg.family).toUpperCase()} Template (.csv)
+                    <Download size={15} style={{ flexShrink: 0 }} /> Download {(selectedDataBankFamily || cfg.family).toUpperCase()} Template (.csv)
                   </button>
 
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() => {
-                      const loc = resolveCompanyLocation(company);
-                      const csvText = generateCategoryDataBankTemplate(cfg.family, loc.currencySymbol);
-                      navigator.clipboard.writeText(csvText);
-                      showToast(" Copied organized sheet to clipboard! You can paste directly into Excel or below.");
-                    }}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      fontWeight: 700,
-                      color: "#059669",
-                      borderColor: "#10b981",
-                      background: "rgba(16, 185, 129, 0.08)",
-                    }}
-                    title="Copy formatted sheet to clipboard to paste straight into Excel"
-                  >
-                    <Copy size={15} /> Copy Formatted Sheet
-                  </button>
+                  <div style={{ display: "flex", flexDirection: "row", flexWrap: "nowrap", gap: "8px", width: "100%" }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => {
+                        const loc = resolveCompanyLocation(company);
+                        const csvText = generateCategoryDataBankTemplate(cfg.family, loc.currencySymbol);
+                        navigator.clipboard.writeText(csvText);
+                        showToast(" Copied organized sheet to clipboard! You can paste directly into Excel or below.");
+                      }}
+                      style={{
+                        flex: 1,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "5px",
+                        fontWeight: 700,
+                        fontSize: "0.78rem",
+                        padding: "0.45rem 0.6rem",
+                        whiteSpace: "nowrap",
+                        color: "var(--primary)",
+                        borderColor: "var(--border-medium)",
+                        background: "var(--bg-surface-elevated)",
+                        borderRadius: "8px",
+                      }}
+                      title="Copy formatted sheet to clipboard to paste straight into Excel"
+                    >
+                      <Copy size={14} style={{ flexShrink: 0 }} /> Copy Sheet
+                    </button>
 
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={handleExportCurrentDataBank}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      fontWeight: 700,
-                      color: "var(--primary)",
-                      borderColor: "var(--primary)",
-                      background: "rgba(99, 102, 241, 0.08)",
-                    }}
-                    title="Export your current presets to Excel/CSV to edit them"
-                  >
-                    <FileSpreadsheet size={15} /> Export Current Data Bank
-                  </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={handleExportCurrentDataBank}
+                      style={{
+                        flex: 1,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "5px",
+                        fontWeight: 700,
+                        fontSize: "0.78rem",
+                        padding: "0.45rem 0.6rem",
+                        whiteSpace: "nowrap",
+                        color: "var(--primary)",
+                        borderColor: "var(--border-medium)",
+                        background: "var(--bg-surface-elevated)",
+                        borderRadius: "8px",
+                      }}
+                      title="Export your current presets to Excel/CSV to edit them"
+                    >
+                      <FileSpreadsheet size={14} style={{ flexShrink: 0 }} /> Export Data Bank
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -3144,7 +3164,7 @@ export default function CompanyDataBankModal({
                   <div style={{ fontSize: "0.95rem", fontWeight: 750, color: "var(--text-primary)" }}>
                      Want to Batch Upload Products Directly into Catalogue?
                   </div>
-                  <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "2px" }}>
+                  <div className="hide-on-mobile" style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "2px" }}>
                     If you have a spreadsheet with complete products (SKU, title, price, size, finish, image), use the Product Sheet Uploader to import them all in seconds.
                   </div>
                 </div>
@@ -3164,9 +3184,9 @@ export default function CompanyDataBankModal({
                     gap: "6px",
                     fontWeight: 750,
                     fontSize: "0.82rem",
-                    color: "#2563eb",
-                    borderColor: "#3b82f6",
-                    background: "rgba(59, 130, 246, 0.08)",
+                    color: "var(--primary)",
+                    borderColor: "var(--border-medium)",
+                    background: "var(--bg-surface-elevated)",
                   }}
                 >
                   <Upload size={14} /> Open Product Sheet Uploader 

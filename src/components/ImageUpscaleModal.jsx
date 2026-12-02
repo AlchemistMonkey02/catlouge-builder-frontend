@@ -273,12 +273,12 @@ export default function ImageUpscaleModal({
                 width: "38px",
                 height: "38px",
                 borderRadius: "10px",
-                background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+                background: "var(--primary)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 color: "#ffffff",
-                boxShadow: "0 4px 12px rgba(99, 102, 241, 0.3)",
+                boxShadow: "0 4px 12px rgba(15, 23, 42, 0.16)",
               }}
             >
               <Sparkles size={20} />
@@ -298,6 +298,7 @@ export default function ImageUpscaleModal({
                 AI Smart Image Optimizer &amp; Upscaler
               </h3>
               <p
+                className="hide-on-mobile"
                 style={{
                   margin: "2px 0 0 0",
                   fontSize: "0.82rem",
@@ -420,8 +421,20 @@ export default function ImageUpscaleModal({
               }}
             >
               <img
-                src={viewMode === "upscaled" && upscaledResult?.image ? upscaledResult.image : imageSrc}
+                src={(() => {
+                  const raw = viewMode === "upscaled" && upscaledResult?.image ? upscaledResult.image : imageSrc;
+                  if (!raw) return "";
+                  if (raw.startsWith("data:") || raw.startsWith("blob:")) return raw;
+                  const withSlash = (raw.startsWith("assets/") || raw.startsWith("uploads/")) ? `/${raw}` : raw;
+                  return encodeURI(withSlash);
+                })()}
                 alt="Product preview"
+                onError={(e) => {
+                  if (!e.currentTarget.dataset.fallbackApplied) {
+                    e.currentTarget.dataset.fallbackApplied = "1";
+                    e.currentTarget.src = "/assets/kota-stone/blue-kota-stone-1.jpg";
+                  }
+                }}
                 style={{
                   width: "100%",
                   height: "100%",
@@ -887,23 +900,24 @@ export default function ImageUpscaleModal({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "8px",
-                background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-                borderColor: "#10b981",
-                boxShadow: "0 4px 14px rgba(16, 185, 129, 0.3)",
+                background: "linear-gradient(135deg, var(--primary) 0%, #14532d 100%)",
+                borderColor: "var(--primary)",
+                boxShadow: "0 4px 14px rgba(15, 23, 42, 0.18)",
+                whiteSpace: "nowrap",
               }}
             >
               {isProcessing ? (
                 <>
                   <RefreshCw size={16} className="spin" />
-                  <span>Applying {scaleFactor}x Clean HD...</span>
+                  <span>Applying {scaleFactor}x HD...</span>
                 </>
               ) : (
                 <>
                   <Check size={16} strokeWidth={2.8} />
                   <span>
                     {scaleFactor > 0
-                      ? ` Apply ${scaleFactor}x Clean HD to Catalogue`
-                      : " Apply Original to Catalogue"}
+                      ? `Apply ${scaleFactor}x HD`
+                      : "Apply Original"}
                   </span>
                 </>
               )}

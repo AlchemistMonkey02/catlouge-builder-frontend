@@ -62,8 +62,9 @@ export default function ProductImagePreviewModal({
   // Reset zoom & pan when image changes or modal opens
   useEffect(() => {
     if (isOpen) {
-      setZoom(1);
-      setPan({ x: 0, y: 0 });
+      const isSmall = typeof window !== "undefined" && window.innerWidth <= 768;
+      setZoom(isSmall ? 0.85 : 1);
+      setPan({ x: 0, y: isSmall ? -12 : 0 });
       setIsLoaded(false);
       setDownloadSuccess(false);
       setHasFallbackApplied(false);
@@ -347,8 +348,9 @@ export default function ProductImagePreviewModal({
                       fontFamily: "var(--font-mono, monospace)",
                       fontSize: "0.72rem",
                       fontWeight: 700,
-                      background: "rgba(99, 102, 241, 0.1)",
-                      color: "#4f46e5",
+                      background: "var(--bg-surface-elevated)",
+                      color: "var(--primary)",
+                      border: "1px solid var(--border-medium)",
                       padding: "2px 6px",
                       borderRadius: "4px",
                     }}
@@ -379,8 +381,9 @@ export default function ProductImagePreviewModal({
                     style={{
                       fontSize: "0.72rem",
                       fontWeight: 700,
-                      background: "rgba(59, 130, 246, 0.1)",
-                      color: "#2563eb",
+                      background: "var(--bg-surface-elevated)",
+                      color: "var(--primary)",
+                      border: "1px solid var(--border-medium)",
                       padding: "2px 8px",
                       borderRadius: "6px",
                       display: "inline-flex",
@@ -444,7 +447,7 @@ export default function ProductImagePreviewModal({
                 onClick={handleZoomOut}
                 disabled={zoom <= 0.5}
                 title="Zoom Out (-25%)"
-                style={{ padding: "4px 6px", minWidth: "28px" }}
+                style={{ padding: "0 6px", minWidth: "28px", height: "28px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
               >
                 <ZoomOut size={14} />
               </button>
@@ -453,7 +456,7 @@ export default function ProductImagePreviewModal({
                   fontSize: "0.75rem",
                   fontWeight: 700,
                   color: "var(--text-secondary, #475569)",
-                  minWidth: "48px",
+                  minWidth: "42px",
                   textAlign: "center",
                 }}
               >
@@ -465,7 +468,7 @@ export default function ProductImagePreviewModal({
                 onClick={handleZoomIn}
                 disabled={zoom >= 4}
                 title="Zoom In (+25%)"
-                style={{ padding: "4px 6px", minWidth: "28px" }}
+                style={{ padding: "0 6px", minWidth: "28px", height: "28px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
               >
                 <ZoomIn size={14} />
               </button>
@@ -475,9 +478,9 @@ export default function ProductImagePreviewModal({
                 className="btn btn-ghost btn-sm"
                 onClick={handleZoomReset}
                 title="Reset Zoom to 100%"
-                style={{ padding: "4px 6px", fontSize: "0.72rem", fontWeight: 650 }}
+                style={{ padding: "0 8px", height: "28px", fontSize: "0.72rem", fontWeight: 650, display: "inline-flex", alignItems: "center", gap: "4px", whiteSpace: "nowrap" }}
               >
-                <RotateCcw size={12} style={{ marginRight: "3px" }} /> Reset
+                <RotateCcw size={12} /> Reset
               </button>
             </div>
 
@@ -705,9 +708,9 @@ export default function ProductImagePreviewModal({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "5px",
-                  color: "#059669",
-                  borderColor: "#10b981",
-                  background: "rgba(16, 185, 129, 0.08)",
+                  color: "var(--primary)",
+                  borderColor: "var(--border-medium)",
+                  background: "var(--bg-surface-elevated)",
                   fontWeight: 700,
                   fontSize: "0.8rem",
                   padding: "5px 12px",

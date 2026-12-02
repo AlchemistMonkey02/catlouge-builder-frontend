@@ -160,6 +160,7 @@ export default function PdfCatalogueGenerator() {
   };
   const [showAllCompanies, setShowAllCompanies] = useState(false);
   const [activeQrEditItem, setActiveQrEditItem] = useState(null);
+  const [whatsappMessage, setWhatsappMessage] = useState("");
 
   // Template State - Defaults to Supreme Architectural (Exact Reference Format)
   const [templateId, setTemplateId] = useState("supreme_architectural");
@@ -507,7 +508,7 @@ export default function PdfCatalogueGenerator() {
               (chosenCompanyId && p.brand?.toLowerCase() === chosenComp?.name?.toLowerCase())) &&
             isProductCompatibleWithFamily(p, chosenFam)
         );
-        const initialSelected = compProds.length > 0 ? compProds : (SPECIALTY_DEMO_PRODUCTS[chosenFam] || []);
+        const initialSelected = compProds.length > 0 ? compProds : [];
         setSelectedProductIds(initialSelected.map((p) => p._id));
       }
     } catch (err) {
@@ -559,8 +560,8 @@ export default function PdfCatalogueGenerator() {
     const compatibleProds = allProducts.filter((p) => isProductCompatibleWithFamily(p, targetFam));
     if (compatibleProds.length > 0) return compatibleProds;
 
-    // 4. Default to authentic specialty demo products for that family
-    return SPECIALTY_DEMO_PRODUCTS[targetFam] || SPECIALTY_DEMO_PRODUCTS.garlic;
+    // 4. Do not show demo products when company has no real products
+    return [];
   }, [allProducts, selectedCompanyId, currentCompany]);
 
   // Initialize and synchronize selectedProductIds when companyProducts changes
@@ -1328,7 +1329,7 @@ export default function PdfCatalogueGenerator() {
               title="Auto-fill links from phone, website & address"
             >
               <RefreshCw size={14} style={{ flexShrink: 0 }} />
-              <span>Auto-Generate from Profile</span>
+              <span>Auto-Generate</span>
             </button>
 
             {/* Save to Company Profile Button */}
@@ -2934,6 +2935,22 @@ export default function PdfCatalogueGenerator() {
               />
             </div>
 
+            {activeQrEditItem.key === "whatsapp" && (
+              <div>
+                <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
+                  Pre-filled WhatsApp Message (Optional)
+                </label>
+                <textarea
+                  className="input-field"
+                  rows={2}
+                  placeholder="Hi, I scanned your QR code and want to order..."
+                  value={whatsappMessage}
+                  onChange={(e) => setWhatsappMessage(e.target.value)}
+                  style={{ width: "100%", padding: "0.6rem 0.75rem", fontSize: "0.86rem", resize: "vertical" }}
+                />
+              </div>
+            )}
+
             <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", gap: "0.5rem" }}>
                 <button
@@ -2957,9 +2974,20 @@ export default function PdfCatalogueGenerator() {
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => setActiveQrEditItem(null)}
+                onClick={() => {
+                  if (activeQrEditItem.key === "whatsapp") {
+                    const rawUrl = (qrLinks.whatsapp || "").trim();
+                    if (rawUrl) {
+                      const baseUrl = rawUrl.split("?")[0];
+                      const msg = whatsappMessage.trim();
+                      const finalUrl = msg ? `${baseUrl}?text=${encodeURIComponent(msg)}` : baseUrl;
+                      setQrLinks((prev) => ({ ...prev, whatsapp: finalUrl }));
+                    }
+                  }
+                  setActiveQrEditItem(null);
+                }}
               >
-                Generate & Done
+                Generate
               </button>
             </div>
           </div>

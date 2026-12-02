@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   X,
   FileSpreadsheet,
@@ -47,6 +47,15 @@ export default function ProductSheetUploadModal({
   const [selectedFamily, setSelectedFamily] = useState(categoryFamily);
   const [showTemplates, setShowTemplates] = useState(false);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    const rawSignupCat = (localStorage.getItem("user_product_category") || company?.odopProduct || categoryFamily || "").trim().toLowerCase();
+    if (rawSignupCat.includes("garlic")) setSelectedFamily("garlic");
+    else if (rawSignupCat.includes("kota stone") || rawSignupCat.includes("kotastone")) setSelectedFamily("kotastone");
+    else if (rawSignupCat.includes("sandstone") || rawSignupCat.includes("sand stone")) setSelectedFamily("sandstone");
+    else if (rawSignupCat.includes("kota doria") || rawSignupCat.includes("kotadoria") || rawSignupCat.includes("doria")) setSelectedFamily("kotadoria");
+    else if (categoryFamily) setSelectedFamily(categoryFamily);
+  }, [isOpen, categoryFamily, company?.odopProduct]);
 
   if (!isOpen) return null;
 

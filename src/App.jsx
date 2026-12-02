@@ -2,6 +2,12 @@ import React, { Suspense, lazy } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ToastHost from "./components/ToastHost";
+import GlobalToast, { showAppToast } from "./components/GlobalToast";
+import SkeletonLoader from "./components/SkeletonLoader";
+
+if (typeof window !== "undefined") {
+  window.alert = (msg) => showAppToast(msg);
+}
 import AdminLogin from "./pages/AdminLogin";
 import LandingPage from "./pages/LandingPage";
 import SelectCategory from "./pages/SelectCategory";
@@ -21,31 +27,7 @@ const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 const LiveCatalogueViewer = lazy(() => import("./pages/LiveCatalogueViewer"));
 
 function RouteFallback() {
-  return (
-    <div
-      style={{
-        minHeight: "60vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "0.75rem",
-        color: "var(--text-secondary)",
-      }}
-    >
-      <div
-        style={{
-          width: 34,
-          height: 34,
-          borderRadius: "50%",
-          border: "3px solid var(--border-subtle)",
-          borderTopColor: "var(--primary)",
-          animation: "spin 0.8s linear infinite",
-        }}
-      />
-      <span style={{ fontSize: "0.85rem", fontWeight: 600 }}>Loading workspace...</span>
-    </div>
-  );
+  return <SkeletonLoader cards={3} />;
 }
 
 function RequireAuth({ children }) {
@@ -128,6 +110,7 @@ export default function App() {
           Catalogue Builder Studio • Multi-Company PDF Catalogue Generator
         </footer>
       )}
+      <GlobalToast />
     </div>
   );
 }
