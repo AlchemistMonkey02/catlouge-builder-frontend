@@ -4,11 +4,14 @@ import { Sparkles, ArrowRight, Lock, Mail, User, Phone } from "lucide-react";
 import api from "../services/api";
 
 export default function AdminLogin({ onLoginSuccess }) {
-  const [mode, setMode] = useState("login"); // "login" | "register"
+  const [mode, setMode] = useState("login"); // "login" | "register" | "forgot"
   const [username, setUsername] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -77,18 +80,132 @@ export default function AdminLogin({ onLoginSuccess }) {
         alignItems: "center",
         justifyContent: "center",
         padding: "1.25rem",
+        position: "relative",
+        overflow: "hidden",
+        background: "radial-gradient(circle at top center, rgba(22, 101, 52, 0.12) 0%, transparent 62%)",
       }}
     >
+      <style>{`
+        @keyframes authFloatSlow {
+          0%, 100% { transform: translateY(0px) translateX(0px) scale(1); }
+          50% { transform: translateY(-14px) translateX(8px) scale(1.04); }
+        }
+        @keyframes authFloatReverse {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(12px) rotate(4deg); }
+        }
+        @keyframes authDashFlow {
+          to { stroke-dashoffset: -56; }
+        }
+        .auth-svg-float-1 { animation: authFloatSlow 6s ease-in-out infinite; transform-origin: center; }
+        .auth-svg-float-2 { animation: authFloatReverse 7.5s ease-in-out infinite; transform-origin: center; }
+        .auth-svg-dash { animation: authDashFlow 4s linear infinite; }
+      `}</style>
+
+      {/* Animated Background Orbs & Vector Graphics */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          zIndex: 0,
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: "-80px",
+            left: "-80px",
+            width: "320px",
+            height: "320px",
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(22, 101, 52, 0.16) 0%, transparent 70%)",
+            animation: "authFloatSlow 7s ease-in-out infinite",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            bottom: "-90px",
+            right: "-70px",
+            width: "340px",
+            height: "340px",
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(34, 139, 59, 0.14) 0%, transparent 70%)",
+            animation: "authFloatReverse 8.5s ease-in-out infinite",
+          }}
+        />
+        <svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 1200 800"
+          preserveAspectRatio="xMidYMid slice"
+          style={{ position: "absolute", inset: 0, opacity: 0.28 }}
+        >
+          <path
+            className="auth-svg-dash"
+            d="M-40 160 Q 260 40 540 160 T 1240 120"
+            fill="none"
+            stroke="#166534"
+            strokeWidth="1.5"
+            strokeDasharray="6 8"
+          />
+          <path
+            className="auth-svg-dash"
+            d="M-40 680 Q 320 560 660 690 T 1240 620"
+            fill="none"
+            stroke="#228b3b"
+            strokeWidth="1.5"
+            strokeDasharray="5 7"
+          />
+          {/* Left: Open Catalogue Brochure Spread */}
+          <g transform="translate(80, 210) rotate(-8)">
+            <g className="auth-svg-float-1">
+              <rect x="0" y="0" width="130" height="165" rx="10" fill="rgba(255,255,255,0.45)" stroke="#166534" strokeWidth="1.5" />
+              <rect x="14" y="16" width="102" height="58" rx="6" fill="rgba(22,101,52,0.12)" stroke="#166534" strokeWidth="1.2" />
+              <line x1="14" y1="90" x2="96" y2="90" stroke="#166534" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="14" y1="104" x2="78" y2="104" stroke="#166534" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+              <rect x="14" y="122" width="44" height="16" rx="8" fill="#166534" opacity="0.75" />
+            </g>
+          </g>
+          {/* Right Top: Color Swatch Palette & Layout Card */}
+          <g transform="translate(960, 145) rotate(10)">
+            <g className="auth-svg-float-2">
+              <rect x="0" y="0" width="140" height="95" rx="12" fill="rgba(255,255,255,0.45)" stroke="#166534" strokeWidth="1.5" />
+              <circle cx="32" cy="34" r="14" fill="#166534" opacity="0.75" />
+              <circle cx="68" cy="34" r="14" fill="#228b3b" opacity="0.75" />
+              <circle cx="104" cy="34" r="14" fill="#8c5a2b" opacity="0.75" />
+              <line x1="20" y1="68" x2="118" y2="68" stroke="#166534" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+            </g>
+          </g>
+          {/* Right Bottom: QR & PDF Export Card */}
+          <g transform="translate(950, 500) rotate(-7)">
+            <g className="auth-svg-float-1">
+              <rect x="0" y="0" width="120" height="135" rx="12" fill="rgba(255,255,255,0.45)" stroke="#228b3b" strokeWidth="1.5" />
+              <rect x="26" y="20" width="68" height="68" rx="6" fill="none" stroke="#166534" strokeWidth="1.5" />
+              <rect x="34" y="28" width="18" height="18" fill="#166534" opacity="0.75" />
+              <rect x="68" y="28" width="18" height="18" fill="#166534" opacity="0.75" />
+              <rect x="34" y="62" width="18" height="18" fill="#166534" opacity="0.75" />
+              <line x1="26" y1="108" x2="94" y2="108" stroke="#166534" strokeWidth="2.5" strokeLinecap="round" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
       <div
         className="card"
         style={{
+          position: "relative",
+          zIndex: 2,
           width: "100%",
           maxWidth: "440px",
-          padding: "2rem 1.75rem",
+          padding: "2.15rem 1.85rem",
           background: "var(--bg-card)",
-          border: "1px solid var(--border-subtle)",
-          boxShadow: "var(--shadow-lg)",
-          borderRadius: "var(--radius-xl)",
+          border: "1px solid rgba(22, 101, 52, 0.16)",
+          boxShadow: "0 20px 50px rgba(15, 23, 42, 0.08)",
+          borderRadius: "18px",
         }}
       >
         <div style={{ textAlign: "center", marginBottom: "1.35rem" }}>
@@ -188,6 +305,106 @@ export default function AdminLogin({ onLoginSuccess }) {
           </div>
         )}
 
+        {mode === "forgot" ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+            <div>
+              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text-secondary)" }}>
+                Registered Email Address
+              </label>
+              <div style={{ position: "relative" }}>
+                <Mail size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+                <input
+                  type="email"
+                  required
+                  className="input-field"
+                  placeholder="you@company.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  style={{ width: "100%", paddingLeft: "2.35rem" }}
+                />
+              </div>
+            </div>
+
+            {otpSent && (
+              <>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text-secondary)" }}>
+                    6-Digit OTP
+                  </label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    placeholder="Enter 6-digit OTP"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    style={{ width: "100%" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text-secondary)" }}>
+                    New Password
+                  </label>
+                  <input
+                    type="password"
+                    className="input-field"
+                    placeholder="Minimum 6 characters"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    style={{ width: "100%" }}
+                  />
+                </div>
+              </>
+            )}
+
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={loading}
+              onClick={async () => {
+                setError("");
+                setLoading(true);
+                try {
+                  if (!otpSent) {
+                    const res = await api.post("/auth/forgot-password", { email: email.trim() });
+                    setOtpSent(true);
+                    alert(res.data?.otp ? `OTP sent! (Code: ${res.data.otp})` : "OTP sent to your email");
+                  } else {
+                    await api.post("/auth/reset-password", {
+                      email: email.trim(),
+                      otp: otp.trim(),
+                      newPassword,
+                    });
+                    alert("Password updated successfully! Please login.");
+                    setMode("login");
+                    setOtpSent(false);
+                    setOtp("");
+                    setNewPassword("");
+                  }
+                } catch (err) {
+                  setError(err.response?.data?.message || "Failed to process request");
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              style={{ width: "100%", justifyContent: "center" }}
+            >
+              {loading ? "Please wait..." : otpSent ? "Verify OTP & Update Password" : "Send OTP"}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                setError("");
+                setOtpSent(false);
+                setMode("login");
+              }}
+              style={{ width: "100%", justifyContent: "center" }}
+            >
+              Back to Login
+            </button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
           {mode === "register" && (
             <>
@@ -264,6 +481,29 @@ export default function AdminLogin({ onLoginSuccess }) {
                 style={{ width: "100%", paddingLeft: "2.35rem" }}
               />
             </div>
+            {mode === "login" && (
+              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "6px" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    setOtpSent(false);
+                    setMode("forgot");
+                  }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: "var(--primary)",
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
+                  Forgot Password?
+                </button>
+              </div>
+            )}
           </div>
 
           <button
@@ -286,6 +526,7 @@ export default function AdminLogin({ onLoginSuccess }) {
             <ArrowRight size={17} />
           </button>
         </form>
+        )}
       </div>
     </div>
   );

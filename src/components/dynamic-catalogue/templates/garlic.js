@@ -803,10 +803,11 @@ const CSS = `
   font-size: 13.5px;
   margin: 0 0 2px;
   color: var(--ink, #1f2937);
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 .g-odop-desc-row {
   display: flex;
@@ -819,30 +820,33 @@ const CSS = `
   font-size: 9.5px;
   color: var(--muted, #4b5563);
   margin: 0;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
   flex: 1;
 }
 .g-odop-spec-matrix {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
   background: rgba(22, 101, 52, 0.04);
   border: 1px solid rgba(22, 101, 52, 0.12);
   border-radius: 6px;
-  padding: 5px 8px;
+  padding: 6px 8px;
   margin: 4px 0 6px 0;
   font-size: 9.5px;
+  height: auto;
 }
 .g-odop-spec-item {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: block;
+  line-height: 1.35;
+  min-width: 0;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 .g-odop-spec-lbl {
   font-weight: 700;
@@ -853,8 +857,10 @@ const CSS = `
   color: #1f2937;
   font-weight: 600;
   font-size: 9.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .g-odop-foot {
   display: flex;

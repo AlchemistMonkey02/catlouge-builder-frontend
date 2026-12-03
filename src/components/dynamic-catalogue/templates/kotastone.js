@@ -729,9 +729,9 @@ const CSS = `
   box-shadow: 0 4px 14px rgba(0,0,0,0.04);
   display: flex;
   flex-direction: column;
-  height: 370px;
-  max-height: 370px;
-  min-height: 0;
+  min-height: 370px;
+  height: auto;
+  max-height: none;
   box-sizing: border-box;
 }
 .ks-odop-img {
@@ -806,10 +806,11 @@ const CSS = `
   font-size: 13.5px;
   margin: 0 0 2px;
   color: var(--ink, #0f172a);
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 .ks-odop-desc-row {
   display: flex;
@@ -822,30 +823,33 @@ const CSS = `
   font-size: 9.5px;
   color: var(--muted, #475569);
   margin: 0;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
   flex: 1;
 }
 .ks-odop-spec-matrix {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
   background: rgba(2, 132, 199, 0.04);
   border: 1px solid rgba(2, 132, 199, 0.12);
   border-radius: 6px;
-  padding: 5px 8px;
+  padding: 6px 8px;
   margin: 4px 0 6px 0;
   font-size: 9.5px;
+  height: auto;
 }
 .ks-odop-spec-item {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: block;
+  line-height: 1.35;
+  min-width: 0;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 .ks-odop-spec-lbl {
   font-weight: 700;
@@ -856,8 +860,10 @@ const CSS = `
   color: #0f172a;
   font-weight: 600;
   font-size: 9.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .ks-odop-foot {
   display: flex;

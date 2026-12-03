@@ -25,6 +25,7 @@ const AiProductStudio = lazy(() => import("./pages/AiProductStudio"));
 const Products = lazy(() => import("./pages/Products"));
 const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 const LiveCatalogueViewer = lazy(() => import("./pages/LiveCatalogueViewer"));
+const Profile = lazy(() => import("./pages/Profile"));
 
 function RouteFallback() {
   return <SkeletonLoader cards={3} />;
@@ -87,6 +88,7 @@ export default function App() {
         <Route path="/bulk-import" element={<RequireAuth><BulkImportHub /></RequireAuth>} />
         <Route path="/export-center" element={<RequireAuth><ExportPublishingCenter /></RequireAuth>} />
         <Route path="/brand-kit" element={<RequireAuth><BrandKitSettings /></RequireAuth>} />
+        <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
 
         {/* Storefront views */}
         <Route path="/storefront" element={<Products />} />

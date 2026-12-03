@@ -25,8 +25,40 @@ const api = axios.create({
   timeout: API_TIMEOUT,
 });
 
-// Attach stored auth token if available
+// Fast in-memory GET cache (15s TTL) + in-flight deduplication
+const GET_CACHE_TTL = 15000;
+const getCache = new Map();
+const inFlightGets = new Map();
+
+const rawGet = api.get.bind(api);
+api.get = (url, config = {}) => {
+  if (config?.skipCache) return rawGet(url, config);
+  const key = `${url}|${JSON.stringify(config?.params || {})}|${localStorage.getItem("token") || ""}`;
+  const cached = getCache.get(key);
+  if (cached && Date.now() - cached.ts < GET_CACHE_TTL) {
+    return Promise.resolve(cached.res);
+  }
+  if (inFlightGets.has(key)) {
+    return inFlightGets.get(key);
+  }
+  const req = rawGet(url, config)
+    .then((res) => {
+      getCache.set(key, { ts: Date.now(), res });
+      return res;
+    })
+    .finally(() => {
+      inFlightGets.delete(key);
+    });
+  inFlightGets.set(key, req);
+  return req;
+};
+
+// Clear GET cache on any write/mutation so fresh data is always fetched
 api.interceptors.request.use((config) => {
+  const method = (config.method || "get").toLowerCase();
+  if (method !== "get") {
+    getCache.clear();
+  }
   const token = localStorage.getItem("token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

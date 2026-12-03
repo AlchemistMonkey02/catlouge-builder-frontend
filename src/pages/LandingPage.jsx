@@ -33,6 +33,21 @@ export default function LandingPage() {
       }}
     >
       <style>{`
+        .landing-root button {
+          transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        .landing-root button:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 8px 20px rgba(22, 101, 52, 0.16);
+        }
+        .landing-root .card {
+          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .landing-root .card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+          border-color: rgba(22, 101, 52, 0.35);
+        }
         @media (max-width: 640px) {
           .landing-nav-inner { padding: 0.7rem 0.95rem !important; gap: 0.5rem !important; }
           .landing-header-sub { display: none !important; }

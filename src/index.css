@@ -3281,3 +3281,16 @@ input[type="range"]::-moz-range-thumb {
   animation: skeletonShimmer 1.4s ease-in-out infinite;
   border-radius: 8px;
 }
+
+@media (max-width: 768px) {
+  :root,
+  [data-theme="light"] {
+    --primary: #166534;
+    --bg-app: #f4faf5;
+    --bg-surface-elevated: #eef7ef;
+    --border-subtle: #d6e8d7;
+    --border-medium: #b8d8ba;
+    --text-primary: #102e1c;
+    --text-secondary: #2d4f38;
+  }
+}

@@ -11,6 +11,7 @@ import {
   Camera,
   Layers,
   LogOut,
+  User,
 } from "lucide-react";
 
 const THEMES = [
@@ -56,6 +57,7 @@ export default function Navbar() {
     // AI Photo Studio commented out
     // { to: "/ai-studio", label: "AI Photo Studio", icon: Camera, aiBadge: true },
     { to: "/pdf-generator", label: "PDF Catalogue Studio", icon: FileText },
+    { to: "/profile", label: "Profile", icon: User },
   ];
 
   return (
@@ -267,6 +269,13 @@ export default function Navbar() {
       >
         <FileText size={18} />
         <span>PDF Studio</span>
+      </Link>
+      <Link
+        to="/profile"
+        className={`mobile-nav-item ${location.pathname.startsWith("/profile") ? "active" : ""}`}
+      >
+        <User size={18} />
+        <span>Profile</span>
       </Link>
       <button
         type="button"

@@ -714,7 +714,7 @@ export default function DynamicCatalogueRenderer({
                         )}
                       </div>
 
-                      <div style={{ padding: "1.1rem", display: "flex", flexDirection: "column", flex: 1 }}>
+                      <div style={{ padding: "1.1rem", display: "flex", flexDirection: "column", flex: 1, minWidth: 0, height: "auto" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
                           {showCategory && (
                             <span style={{ fontSize: "0.70rem", color: accentColor, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase" }}>
@@ -733,25 +733,25 @@ export default function DynamicCatalogueRenderer({
                         </h3>
 
                         {showDescription && (
-                          <div style={{ marginBottom: "6px" }}>
-                            <p style={{ fontSize: "0.80rem", color: textColor, opacity: 0.8, lineHeight: 1.4, margin: "0 0 4px 0", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                          <div style={{ marginBottom: "6px", minWidth: 0 }}>
+                            <p style={{ fontSize: "0.80rem", color: textColor, opacity: 0.8, lineHeight: 1.5, margin: "0 0 4px 0", whiteSpace: "normal", overflow: "visible", textOverflow: "clip", overflowWrap: "anywhere", wordBreak: "normal", height: "auto", maxHeight: "none" }}>
                               {p.shortDescription || p.description}
                             </p>
                           </div>
                         )}
 
                         {/* Four Mandatory ODOP Spec Points Matrix */}
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 8px", background: `${pageBg}`, border: `1px solid ${cardBorderColor}`, borderRadius: "6px", padding: "6px 8px", margin: "6px 0 8px", fontSize: "0.74rem" }}>
-                          <div style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={p.size || "Standard Format"}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px 8px", background: `${pageBg}`, border: `1px solid ${cardBorderColor}`, borderRadius: "6px", padding: "6px 8px", margin: "6px 0 8px", fontSize: "0.74rem", height: "auto" }}>
+                          <div style={{ minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere", overflow: "visible", textOverflow: "clip" }} title={p.size || "Standard Format"}>
                             <strong style={{ opacity: 0.7 }}> Size:</strong> {p.size || "Standard Format"}
                           </div>
-                          <div style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={p.material || p.materialComposition || "Premium Natural"}>
+                          <div style={{ minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere", overflow: "visible", textOverflow: "clip" }} title={p.material || p.materialComposition || "Premium Natural"}>
                             <strong style={{ opacity: 0.7 }}> Material:</strong> {p.material || p.materialComposition || "Premium Natural"}
                           </div>
-                          <div style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={p.finish || "Export Quality Standard"}>
+                          <div style={{ minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere", overflow: "visible", textOverflow: "clip" }} title={p.finish || "Export Quality Standard"}>
                             <strong style={{ opacity: 0.7 }}> Finish:</strong> {p.finish || "Export Quality Standard"}
                           </div>
-                          <div style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={p.application || p.useApplication || "Wholesale & Retail"}>
+                          <div style={{ minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere", overflow: "visible", textOverflow: "clip" }} title={p.application || p.useApplication || "Wholesale & Retail"}>
                             <strong style={{ opacity: 0.7 }}> Use:</strong> {p.application || p.useApplication || "Wholesale & Retail"}
                           </div>
                         </div>

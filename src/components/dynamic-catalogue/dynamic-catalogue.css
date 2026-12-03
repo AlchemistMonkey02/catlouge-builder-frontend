@@ -199,6 +199,12 @@
   background-color: rgba(37, 99, 235, 0.08) !important;
   border-radius: 4px !important;
   min-width: 1ch;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  display: inline-block;
+  max-width: 100%;
 }
 
 .pvpage .pg {
