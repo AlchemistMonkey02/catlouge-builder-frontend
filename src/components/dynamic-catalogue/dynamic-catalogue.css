@@ -1054,6 +1054,51 @@ body.dynamic-catalogue-modal-active .editpanel {
   opacity: 0 !important;
 }
 
+/* Global Company Name & Slogan Highlighting Across All Catalogue Templates */
+.pg .c-h1,
+.pg .cover-title,
+.pg .ks-cover-title,
+.pg .g-cover-title,
+.pg .ss-cover-title,
+.pg .ed-cover-title,
+.pg .cover h1,
+.pg [class*="-cover"] h1,
+.pg [class*="-cover"] h2,
+.pg [class*="-cover"] .brand,
+.pg [class*="-cover"] .title {
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.pg .c-sub,
+.pg .cover-sub,
+.pg .ks-cover-sub,
+.pg .g-cover-sub,
+.pg .ss-cover-sub,
+.pg .cover .subtitle,
+.pg [class*="-cover"] p,
+.pg [class*="-cover"] .sub,
+.pg [class*="-cover"] .tagline,
+.pg [class*="-cover"] .slogan {
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* Inner / Other Pages: Smaller, Bold, Uppercase */
+.pg .hd .co,
+.pg .ft .co,
+.pg .ks-odop-craft,
+.pg .g-odop-craft,
+.pg .ss-odop-craft,
+.pg .company-name,
+.pg .company-slogan {
+  text-transform: uppercase !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+}
+
 
 
 

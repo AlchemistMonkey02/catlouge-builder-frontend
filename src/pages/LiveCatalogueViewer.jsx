@@ -439,6 +439,18 @@ export default function LiveCatalogueViewer() {
             display: none !important;
           }
         }
+        .live-viewer-header {
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+        }
+        .live-viewer-stage {
+          background-image:
+            radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.09) 0%, rgba(16, 185, 129, 0.05) 38%, transparent 72%);
+        }
+        .live-viewer-page-frame {
+          box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+          border-radius: 10px;
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
       `}</style>
       {/* 1. TOP FLOATING CONTROL BAR */}
       <header
