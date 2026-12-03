@@ -703,9 +703,12 @@ export default function CompanyManager() {
                         <div style={{ overflow: "hidden" }}>
                           <h3
                             style={{
-                              fontSize: "1.2rem",
-                              fontWeight: 750,
-                              color: "var(--text-primary)",
+                              fontSize: "1.28rem",
+                              fontWeight: 800,
+                              fontFamily: "'Cinzel', 'Georgia', serif",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.02em",
+                              color: "var(--primary)",
                               lineHeight: 1.25,
                               textOverflow: "ellipsis",
                               overflow: "hidden",
@@ -1140,7 +1143,7 @@ export default function CompanyManager() {
                         className="input-field cm-logo-url-input"
                         style={{ paddingLeft: "0.85rem", flex: 1 }}
                         placeholder="Or paste Logo URL"
-                        value={formData.logoUrl}
+                        value={formData.logoUrl && !formData.logoUrl.startsWith("data:") ? formData.logoUrl : ""}
                         onChange={(e) => {
                           setFormData({ ...formData, logoUrl: e.target.value });
                           setLogoPreview(e.target.value);

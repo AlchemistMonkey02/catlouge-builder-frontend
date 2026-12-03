@@ -2620,7 +2620,7 @@ export default function CompanyCatalogueManager() {
                     className="input-field"
                     style={{ paddingLeft: "0.85rem", flex: 1 }}
                     placeholder="Or paste Image URL"
-                    value={productForm.image}
+                    value={productForm.image && !productForm.image.startsWith("data:") ? productForm.image : ""}
                     onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
                   />
                   {productForm.image && (

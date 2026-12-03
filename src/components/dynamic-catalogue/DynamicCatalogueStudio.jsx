@@ -1993,9 +1993,10 @@ export default function DynamicCatalogueStudio({
   }, [isAnyModalOpen]);
 
   // Compile on template, color, products, company, or QR toggle change
+  const themeKey = themeOverride ? `${themeOverride.bg || ""}|${themeOverride.acc || ""}|${themeOverride.dark || ""}` : "";
   useEffect(() => {
     compileCatalogue();
-  }, [selectedUid, colorOverride, themeOverride, activeProducts, activeCompany, includeQr]);
+  }, [selectedUid, colorOverride, themeKey, activeProducts?.length, activeCompany?._id, activeCompany?.name, includeQr]);
 
   // Instantly re-scale DOM page cards on zoom changes
   useEffect(() => {
