@@ -62,6 +62,7 @@ import DynamicCatalogueStudio, {
   SPECIALTY_DEMO_PRODUCTS
 } from "../components/dynamic-catalogue/DynamicCatalogueStudio";
 import { resolveCompanyLocationAndProduct } from "./CompanyManager";
+import SkeletonLoader from "../components/SkeletonLoader";
 
 const CANVA_TEMPLATES = [
   {
@@ -1854,7 +1855,11 @@ export default function PdfCatalogueGenerator() {
 
       {/* STEP 4: DYNAMIC CATALOGUE STUDIO / LIVE PREVIEW */}
       <div className={`mobile-step-panel ${mobileStep === "studio" ? "is-active" : ""}`}>
-      {studioEngine === "dynamic" ? (
+      {loading ? (
+        <div style={{ padding: "1.5rem 0" }}>
+          <SkeletonLoader cards={4} />
+        </div>
+      ) : studioEngine === "dynamic" ? (
         <div style={{ marginBottom: "2rem" }}>
           <DynamicCatalogueStudio
             company={currentCompany}

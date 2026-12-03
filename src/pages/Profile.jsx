@@ -56,7 +56,12 @@ export default function Profile() {
 
   if (loading) return <SkeletonLoader cards={1} />;
 
-  const initial = (profile?.email || "U").trim().charAt(0).toUpperCase();
+  const displayName =
+    profile?.username ||
+    localStorage.getItem("admin_username") ||
+    (profile?.email && profile.email.includes("@") ? profile.email.split("@")[0] : "") ||
+    "User";
+  const initial = displayName.trim().charAt(0).toUpperCase();
 
   const items = [
     { icon: Mail, label: "Email Address", value: profile?.email || "—" },
@@ -65,10 +70,11 @@ export default function Profile() {
   ];
 
   return (
-    <div style={{ maxWidth: "560px", margin: "1.5rem auto 5rem", padding: "0 1rem" }}>
+    <div style={{ width: "100%", maxWidth: "900px", margin: "1.5rem auto 5.5rem", padding: "0 1rem", boxSizing: "border-box" }}>
       <div
         className="card"
         style={{
+          width: "100%",
           padding: 0,
           borderRadius: "20px",
           overflow: "hidden",
@@ -144,18 +150,34 @@ export default function Profile() {
                 {initial || <User size={28} />}
               </div>
             </div>
-            <div style={{ paddingBottom: "4px", minWidth: 0 }}>
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: "1.25rem",
-                  fontWeight: 800,
-                  color: "var(--text-primary)",
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                User Profile
-              </h2>
+            <div style={{ paddingTop: "38px", minWidth: 0, flex: 1 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <h2
+                  style={{
+                    margin: 0,
+                    fontSize: "1.25rem",
+                    fontWeight: 800,
+                    color: "var(--text-primary)",
+                    letterSpacing: "-0.01em",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {displayName}
+                </h2>
+                <span
+                  style={{
+                    fontSize: "0.68rem",
+                    fontWeight: 700,
+                    padding: "2px 8px",
+                    borderRadius: "999px",
+                    background: "rgba(16, 185, 129, 0.12)",
+                    color: "var(--success, #059669)",
+                    border: "1px solid rgba(16, 185, 129, 0.3)",
+                  }}
+                >
+                  Active
+                </span>
+              </div>
               <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontWeight: 500, marginTop: "2px" }}>
                 Account &amp; Catalogue Details
               </div>
@@ -163,7 +185,7 @@ export default function Profile() {
           </div>
 
           {/* Profile Fields */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0.9rem" }}>
             {items.map((item) => {
               const Icon = item.icon;
               return (
