@@ -48,8 +48,17 @@ export default function Navbar() {
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", currentTheme);
+    const applyTheme = () => {
+      if (window.innerWidth <= 768) {
+        document.documentElement.setAttribute("data-theme", "forest");
+      } else {
+        document.documentElement.setAttribute("data-theme", currentTheme);
+      }
+    };
+    applyTheme();
     localStorage.setItem("app_theme", currentTheme);
+    window.addEventListener("resize", applyTheme);
+    return () => window.removeEventListener("resize", applyTheme);
   }, [currentTheme]);
 
   const navLinks = [
