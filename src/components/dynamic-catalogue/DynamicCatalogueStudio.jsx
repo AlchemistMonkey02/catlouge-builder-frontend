@@ -848,6 +848,18 @@ export default function DynamicCatalogueStudio({
   // Sidebar Tool Tabs: "edit-text", "edit-photos", "templates", "copywriting"
   const [sidebarTab, setSidebarTab] = useState("templates");
 
+  // Mobile-only 3-stage flow: "templates" -> "preview" -> "editor"
+  const [isMobileScreen, setIsMobileScreen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 768 : false
+  );
+  const [mobileStudioStage, setMobileStudioStage] = useState("templates");
+
+  useEffect(() => {
+    const onResize = () => setIsMobileScreen(window.innerWidth <= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
   // Catalogue Text Overrides
   const [textOverrides, setTextOverrides] = useState({
     tagline: "",
@@ -2532,7 +2544,114 @@ export default function DynamicCatalogueStudio({
   const currentCategoryObj = categoryGroups.find(g => g.items.some(t => t.uid === selectedUid));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+    <div
+      data-mobile-stage={isMobileScreen ? mobileStudioStage : "desktop"}
+      style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
+    >
+      <style>{`
+        [data-mobile-stage="templates"] .dyn-studio-sidebar-tabs,
+        [data-mobile-stage="templates"] .dyn-workspace-grid > :last-child {
+          display: none !important;
+        }
+        [data-mobile-stage="preview"] .dyn-studio-sidebar-col,
+        [data-mobile-stage="preview"] .dyn-preview-actions {
+          display: none !important;
+        }
+      `}</style>
+      {/* Mobile-Only 3-Stage Flow Header: Templates -> Preview -> Editor */}
+      {isMobileScreen && (
+        <div
+          className="card"
+          style={{
+            padding: "0.85rem 1rem",
+            display: "flex",
+            flexDirection: "column",
+            gap: "0.65rem",
+            background: "var(--bg-card)",
+            border: "1px solid var(--border-subtle)",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+            <span style={{ fontSize: "0.95rem", fontWeight: 800, color: "var(--text-primary)" }}>
+              {mobileStudioStage === "templates"
+                ? "Select a Template"
+                : mobileStudioStage === "preview"
+                ? `Preview (${pagesHtml.length} Pages)`
+                : "Editor Mode"}
+            </span>
+            {mobileStudioStage === "editor" && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setMobileStudioStage("preview")}
+                style={{ fontWeight: 700, fontSize: "0.78rem" }}
+              >
+                ← Back to Preview
+              </button>
+            )}
+          </div>
+
+          {mobileStudioStage === "templates" && (
+            <div style={{ display: "none" }} />
+          )}
+        </div>
+      )}
+
+      {/* Mobile-Only Bottom Action Bar */}
+      {isMobileScreen && (mobileStudioStage === "templates" || mobileStudioStage === "preview") && (
+        <div
+          className="card"
+          style={{
+            order: 99,
+            padding: "0.85rem 1rem",
+            background: "var(--bg-card)",
+            border: "1px solid var(--border-subtle)",
+          }}
+        >
+          {mobileStudioStage === "templates" && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setMobileStudioStage("preview");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              style={{ width: "100%", fontWeight: 700 }}
+            >
+              Generate Catalogue PDF →
+            </button>
+          )}
+
+          {mobileStudioStage === "preview" && (
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setSidebarTab("templates");
+                  setShowTools(true);
+                  setMobileStudioStage("templates");
+                }}
+                style={{ flex: 1, fontWeight: 700 }}
+              >
+                ← Change Template
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  setMobileStudioStage("editor");
+                  setIsEditMode(true);
+                }}
+                style={{ flex: 1, fontWeight: 700 }}
+              >
+                View in Editor Mode
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Top Studio Control Bar */}
       <div
         className="card"
@@ -2541,7 +2660,7 @@ export default function DynamicCatalogueStudio({
           border: "1px solid var(--border-subtle)",
           boxShadow: "var(--shadow-sm)",
           padding: "1rem 1.25rem",
-          display: "flex",
+          display: isMobileScreen && mobileStudioStage !== "editor" ? "none" : "flex",
           justifyContent: "space-between",
           alignItems: "center",
           flexWrap: "wrap",
@@ -2869,10 +2988,10 @@ export default function DynamicCatalogueStudio({
 
         {/* Left Sidebar: Comprehensive Multi-Tab Tools */}
         {!isSidebarCollapsed && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem", minWidth: 0, maxWidth: "100%" }}>
+          <div className="dyn-studio-sidebar-col" style={{ display: "flex", flexDirection: "column", gap: "1rem", minWidth: 0, maxWidth: "100%" }}>
 
           {/* Navigation Pill Tabs - 7 Spacious Grid Tabs */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", background: "var(--bg-surface-elevated)", padding: "6px", borderRadius: "12px", border: "1px solid var(--border-medium)", gap: "5px" }}>
+          <div className="dyn-studio-sidebar-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", background: "var(--bg-surface-elevated)", padding: "6px", borderRadius: "12px", border: "1px solid var(--border-medium)", gap: "5px" }}>
             {/* TAB 1: LAYOUTS / TEMPLATES (PROMINENT FIRST) */}
             <button
               type="button"

@@ -1718,7 +1718,7 @@ export default function PdfCatalogueGenerator() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.85rem", flexWrap: "wrap", gap: "0.5rem" }}>
           <div style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Boxes size={20} color="var(--primary)" />
-            Step 4: Products to Include ({visibleProducts.length}/{companyProducts.length})
+            Step 3: Products to Include ({visibleProducts.length}/{companyProducts.length})
           </div>
 
           <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -1848,13 +1848,17 @@ export default function PdfCatalogueGenerator() {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
-            Next: Templates →
+            Next: Step 4 (Templates) →
           </button>
         </div>
       </div>
 
       {/* STEP 4: DYNAMIC CATALOGUE STUDIO / LIVE PREVIEW */}
       <div className={`mobile-step-panel ${mobileStep === "studio" ? "is-active" : ""}`}>
+      <div className="section-title" style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "0.75rem", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
+        <Sparkles size={18} color="var(--primary)" />
+        <span>Step 4: Templates &amp; Catalogue Studio</span>
+      </div>
       {loading ? (
         <div style={{ padding: "1.5rem 0" }}>
           <SkeletonLoader cards={4} />
