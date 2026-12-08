@@ -148,6 +148,7 @@ export default function PdfCatalogueGenerator() {
   const [allProducts, setAllProducts] = useState([]);
   const [selectedProductIds, setSelectedProductIds] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [companiesLoading, setCompaniesLoading] = useState(true);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   // Dynamic Studio Engine: "dynamic" (ODOP 41-Layout Designer with live photo & text editing) or "classic"
@@ -430,10 +431,11 @@ export default function PdfCatalogueGenerator() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [compRes, prodRes] = await Promise.all([
-        fetchCompanies(),
-        fetchCatalogueProducts({ limit: 100 }),
-      ]);
+      setCompaniesLoading(true);
+      const compPromise = fetchCompanies();
+      const prodPromise = fetchCatalogueProducts({ limit: 100 });
+
+      const compRes = await compPromise;
 
       let chosenCompanyId = "";
       let companyList = (compRes && compRes.data) ? [...compRes.data] : [];
@@ -495,7 +497,9 @@ export default function PdfCatalogueGenerator() {
           setSelectedCompanyId(chosenCompanyId);
         }
       }
+      setCompaniesLoading(false);
 
+      const prodRes = await prodPromise;
       if (prodRes.data?.products) {
         let prods = [...prodRes.data.products];
         setAllProducts(prods);
@@ -515,6 +519,7 @@ export default function PdfCatalogueGenerator() {
     } catch (err) {
       console.error("Error loading catalogue data:", err);
     } finally {
+      setCompaniesLoading(false);
       setLoading(false);
     }
   };
@@ -973,13 +978,19 @@ export default function PdfCatalogueGenerator() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1rem" }}>
           <div style={{ fontWeight: 800, fontSize: "1rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Building2 size={20} color="var(--primary)" />
-            <span>Step 1: Target Company Profile ({companies.length} Available)</span>
+            <span>
+              Step 1: Target Company Profile{" "}
+              {companiesLoading ? "(Loading...)" : `(${companies.length} Available)`}
+            </span>
           </div>
           <button className="btn btn-outline btn-sm" style={{ fontWeight: 700, borderRadius: "8px" }} onClick={() => setIsCompanyModalOpen(true)}>
             <Plus size={14} /> New Company Profile
           </button>
         </div>
 
+        {companiesLoading ? (
+          <SkeletonLoader cards={3} />
+        ) : (
         <div className="company-picker-grid" style={{ display: "grid", gridTemplateColumns: companies.length <= 1 ? "1fr" : "repeat(auto-fit, minmax(260px, 1fr))", gap: "0.85rem" }}>
           {(showAllCompanies ? companies : companies.slice(0, 6)).map((comp) => {
             const isSelected = comp._id === selectedCompanyId;
@@ -1046,6 +1057,7 @@ export default function PdfCatalogueGenerator() {
             );
           })}
         </div>
+        )}
         {companies.length > 6 && (
           <div style={{ display: "flex", justifyContent: "center", marginTop: "0.85rem" }}>
             <button

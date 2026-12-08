@@ -25,8 +25,8 @@ const api = axios.create({
   timeout: API_TIMEOUT,
 });
 
-// Fast in-memory GET cache (15s TTL) + in-flight deduplication
-const GET_CACHE_TTL = 15000;
+// Fast in-memory GET cache (60s TTL) + in-flight deduplication
+const GET_CACHE_TTL = 60000;
 const getCache = new Map();
 const inFlightGets = new Map();
 

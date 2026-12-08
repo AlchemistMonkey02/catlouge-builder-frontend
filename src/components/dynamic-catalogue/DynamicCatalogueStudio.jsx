@@ -2591,8 +2591,32 @@ export default function DynamicCatalogueStudio({
             )}
           </div>
 
-          {mobileStudioStage === "templates" && (
-            <div style={{ display: "none" }} />
+          {mobileStudioStage === "preview" && (
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setSidebarTab("templates");
+                  setShowTools(true);
+                  setMobileStudioStage("templates");
+                }}
+                style={{ flex: 1, fontWeight: 700 }}
+              >
+                ← Change Template
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  setMobileStudioStage("editor");
+                  setIsEditMode(true);
+                }}
+                style={{ flex: 1, fontWeight: 700 }}
+              >
+                View in Editor Mode
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -2623,29 +2647,47 @@ export default function DynamicCatalogueStudio({
           )}
 
           {mobileStudioStage === "preview" && (
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => {
-                  setSidebarTab("templates");
-                  setShowTools(true);
-                  setMobileStudioStage("templates");
+                className="btn btn-sm"
+                onClick={handleMakeLive}
+                disabled={isPublishingLive}
+                style={{
+                  width: "100%",
+                  background: "linear-gradient(135deg, #166534 0%, #15803d 100%)",
+                  color: "#ffffff",
+                  fontWeight: 800,
+                  fontSize: "0.88rem",
+                  padding: "10px 16px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                  border: "none",
+                  borderRadius: "8px",
                 }}
-                style={{ flex: 1, fontWeight: 700 }}
               >
-                ← Change Template
+                <Globe size={15} /> {isPublishingLive ? "Publishing Live..." : (currentLiveUrl ? "Live Link & Share" : "Make Live on URL")}
               </button>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => {
-                  setMobileStudioStage("editor");
-                  setIsEditMode(true);
+                onClick={handleExportPdf}
+                disabled={isExporting}
+                style={{
+                  width: "100%",
+                  background: "linear-gradient(135deg, var(--primary) 0%, #14532d 100%)",
+                  fontWeight: 800,
+                  fontSize: "0.88rem",
+                  padding: "10px 16px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
                 }}
-                style={{ flex: 1, fontWeight: 700 }}
               >
-                View in Editor Mode
+                <Download size={15} /> {isExporting ? `Compiling PDF (${exportProgress.current}/${exportProgress.total})...` : "Download Multi-Page PDF"}
               </button>
             </div>
           )}
