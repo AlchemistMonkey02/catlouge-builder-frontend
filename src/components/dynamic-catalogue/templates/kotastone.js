@@ -901,7 +901,7 @@ const CSS = `
   white-space: nowrap;
   max-width: 140px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip; white-space: normal; word-break: break-word;
 }
 .ks-odop-wa {
   font-size: 8px;

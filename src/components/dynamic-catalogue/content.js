@@ -13,12 +13,12 @@ const hash = s => {
   x ^= x >>> 16;
   return x >>> 0;
 };
-const pick = (arr, seed, off) => arr[(seed + (off || 0)) % arr.length];
+const pick = (arr) => (Array.isArray(arr) && arr.length > 0 ? arr[0] : arr);
 
 const PACKS = {
   'Kota Doria': {
     key: 'textile', badge: 'Handwoven',
-    tagline: ['Handcrafted elegance, light as air.', 'Fine fabric and craftsmanship, created the honest way.', 'Authentic design with a signature feel.'],
+    tagline: ['Authentic Handwoven Kota Doria Sarees, Suits & Fabrics from Rajasthan.', 'Fine fabric and craftsmanship, created the honest way.', 'Authentic design with a signature feel.'],
     story: [['Handcrafted with,', 'timeless care.'], ['Light as a', 'breath of air.'], ['Threads of', 'heritage & passion.']],
     hero: [['Created slowly,', 'with pride.'], ['Finest materials,', 'refined texture.'], ['Soft as', 'a memory.']],
     dense: [['Printed', 'by hand.'], ['Drawn', 'thread by thread.'], ['Made for', 'every celebration.']],
@@ -26,17 +26,17 @@ const PACKS = {
     values: [[['By hand', 'Crafted and finished by skilled artisans of {district}.'], ['Honestly told', 'Clear fabric, dimensions and price. No surprises.'], ['With care', 'Carefully checked, folded and dispatched.']],
              [['Authentic', 'Every piece made with genuine dedication.'], ['True to colour', 'We show every product as it truly is.'], ['Made to last', 'Durable, beautiful and easy to care for.']]],
     why: ['Authentic craftsmanship', 'Direct from the source', 'Clear dimensions and pricing', 'Fine finish and borders', 'Small or bulk volume orders', 'Protective packaging'],
-    what: ['Apparel and textiles', 'Fabric sets & material', 'Stoles & decorative wraps', 'Custom orders welcome', 'Export quantities'],
+    what: ['Kota Doria Sarees (Cotton & Silk)', 'Unstitched 3-Piece Suit Sets', 'Handloom Dupattas & Dress Materials', 'Gota Patti, Zari & Handblock Prints', 'Bulk & Boutique Export Orders'],
     legacy: 'Built on years of dedicated craft, {ent} stands for honest production, fair prices and quality you can feel.',
-    isText: 'Our textiles are created with dedicated weaving and printing traditions. Open breathable textures provide natural comfort, vibrant look and enduring drape.',
+    isText: 'Woven on traditional pit looms in Kaithun & Kota, Rajasthan, authentic Kota Doria is recognized by its signature square-checked "Khat" weave—combining pure cotton for breathability with fine mulberry silk for strength and gossamer drape.',
     understand: 'UNDERSTANDING OUR FABRIC',
-    benefits: [['leaf', 'Light & breathable', 'Open weave keeps fabric airy and comfortable in all conditions.'], ['shield', 'Durable strength', 'Selected yarns hold their shape over prolonged use.'], ['drop', 'Easy care', 'Gentle wash preserves texture and soft luster.']],
-    fin: { title: ['Weaves &', 'Finishes'], intro: 'Explore our finishes and textures. Ask our specialists which one matches your needs.', items: [['Plain Classic', 'Classic weave in a refined solid tone.'], ['Hand Block Print', 'Artisan hand-printed motifs on natural base.'], ['Zari Accents', 'Fine metallic thread detailing.'], ['Custom Dyed', 'Even, rich saturated colour across the piece.']] },
-    appsTitle: 'WAYS TO WEAR IT', apps: ['Festive wear', 'Daily elegance', 'Designer apparel', 'Home furnishings', 'Bespoke tailoring'],
+    benefits: [['leaf', 'Signature Khat Weave', 'Distinctive square-checked cotton & silk grid keeps fabric airy and comfortable in warm weather.'], ['shield', 'Pure Cotton & Silk Strength', 'Traditional pit-loom yarns hold their crisp structure and tensile strength over years of wear.'], ['drop', 'Artisan Craft & Easy Care', 'Handblock prints, zari borders, and gota patti detailing with gentle cold-wash care.']],
+    fin: { title: ['Weaves &', 'Finishes'], intro: 'Explore our authentic Kota Doria weaves, prints, and artisan embellishments.', items: [['Pure Cotton & Silk Khat', 'Signature lightweight square-checked weave from Kaithun pit looms.'], ['Handblock & Floral Prints', 'Artisan hand-printed motifs on breathable natural Kota Doria base.'], ['Gota Patti & Zari Borders', 'Traditional Rajasthani gota patti and fine metallic zari detailing.'], ['Chikankari & Hand-Brush Paint', 'Intricate thread embroidery and hand-painted pastel & ethnic hues.']] },
+    appsTitle: 'WAYS TO WEAR IT', apps: ['Festive & Bridal Wear', 'Summer Daily Elegance', 'Unstitched Suit Sets', 'Designer Dupattas', 'Boutique & Export Tailoring'],
     steps: ['Yarn selected', 'Woven on loom', 'Finished & packed'], process: [['Yarn', 'Pure cotton & silk'], ['Weave', 'Precision loom'], ['Check', 'Piece by piece'], ['Pack', 'Folded with care']],
     seal: ['HAND', 'CRAFTED'], coverLine: 'Handcrafted quality, supplied across India with careful protective packing.',
     promise: { title: ['Carefully checked,', 'delivered with care.'], text: 'Every piece is verified before dispatch from {district}. We pack it to arrive pristine, and we tell you plainly what you are buying.' },
-    care: [['Care instructions', 'Wash gently in cold water and dry in shade. Iron on low setting.'], ['Exchange', 'If a piece is not as described, tell us within 7 days and we will make it right.'], ['Honest pictures', 'Colours can vary slightly depending on display screens. Natural variations are authentic.']],
+    care: [['Wash & Care', 'Dry clean recommended for first wash. Subsequent gentle hand wash in cold water with mild liquid detergent; dry flat in shade and iron on low from reverse.'], ['Sizing & Lengths', 'Sarees: 6.30m (with blouse piece). Unstitched Suit Sets: 2.50m Top + 2.25m Bottom + 2.50m Dupatta.'], ['Authentic Handloom', 'Handwoven square-checked Khat weave from Kaithun & Kota clusters; subtle natural variations are authentic.']],
     note: 'Handcrafted items may show subtle natural variations in shade and weave. Photos are indicative.', formats: null
   },
   'Kota Stone': {
@@ -236,12 +236,22 @@ const PACKS = {
 const FALLBACK = 'Generic';
 
 export function packFor(info) {
+  let profileCat = '';
+  if (typeof window !== 'undefined') {
+    try {
+      profileCat = (localStorage.getItem('user_product_category') || '').trim().toLowerCase();
+      if (!profileCat) {
+        const prof = JSON.parse(localStorage.getItem('user_profile') || '{}');
+        profileCat = (prof.productCategory || '').trim().toLowerCase();
+      }
+    } catch (_) {}
+  }
   const p = ((info && info.product) || '').toLowerCase();
   const ent = ((info && info.ent) || '').toLowerCase();
   const ind = ((info && info.industry) || '').toLowerCase();
   const odop = ((info && info.odopProduct) || '').toLowerCase();
   const dist = ((info && info.district) || '').toLowerCase();
-  const haystack = `${p} ${ent} ${ind} ${odop} ${dist}`;
+  const haystack = `${profileCat} ${p} ${ent} ${ind} ${odop} ${dist}`;
 
   if (haystack.includes('garlic') || haystack.includes('lahsun') || haystack.includes('agro') || haystack.includes('baran') || haystack.includes('mandi') || haystack.includes('clove') || haystack.includes('crop') || haystack.includes('produce')) {
     return ['Garlic', PACKS['Garlic']];

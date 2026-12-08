@@ -669,9 +669,7 @@
   padding: 4px 8px;
   font-size: 11px;
   max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible; text-overflow: clip; white-space: normal; word-break: break-word;
 }
 
 .dz-bar .bar-layers button.on {
@@ -1102,3 +1100,23 @@ body.dynamic-catalogue-modal-active .editpanel {
 
 
 
+
+
+/* Global safe page margins & anti-clipping scoped strictly to catalogue preview container */
+.dyn-preview-container [class*="sheet"],
+.dyn-preview-container [class*="-page"],
+.dyn-preview-container .sheet,
+.dyn-preview-container .page,
+.dyn-preview-container > div > div {
+  min-height: 297mm;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 10mm 14mm 18mm 14mm !important;
+  box-sizing: border-box !important;
+}
+
+.dyn-preview-container [class*="-body"] {
+  padding-left: 4mm !important;
+  padding-right: 4mm !important;
+  box-sizing: border-box !important;
+}

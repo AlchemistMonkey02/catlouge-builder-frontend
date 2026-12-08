@@ -439,7 +439,8 @@ export async function prepareItems(products, fam = '', templateUid = '') {
 
     const priceNum = v.price != null && !isNaN(Number(v.price)) ? Number(v.price) : 0;
     const mrpNum = v.mrp != null && !isNaN(Number(v.mrp)) ? Number(v.mrp) : (priceNum ? Math.round(priceNum * 1.35) : 0);
-    const priceFormatted = formatProductPrice(priceNum || v.price, resolvedUnit, v);
+    const displayPriceNum = (v.mrp != null && !isNaN(Number(v.mrp)) && Number(v.mrp) > 0) ? Number(v.mrp) : priceNum;
+    const priceFormatted = formatProductPrice(displayPriceNum || v.mrp || v.price, resolvedUnit, v);
     const priceRange = formatProductPriceRange(v.priceRange, priceNum, mrpNum, resolvedUnit, v);
 
     // MOQ removed per catalogue requirements
@@ -798,16 +799,16 @@ export async function buildCatalogue({
   const state = company?.state || (district && district.includes('Rajasthan') ? 'Rajasthan' : 'Rajasthan');
 
   // Contact details & WhatsApp / mobile number from registered company
-  const person = (company?.contact && (company.contact.contactPerson || company.contact.person)) || company?.contactPerson || catDefaults.person;
-  const rawMobile = company?.whatsappNumber || (company?.contact && (company.contact.phone || company.contact.mobile)) || company?.phone || catDefaults.mobile;
+  const person = (company?.contact && (company.contact.contactPerson || company.contact.person)) || company?.contactPerson || '';
+  const rawMobile = company?.whatsappNumber || (company?.contact && (company.contact.phone || company.contact.mobile)) || company?.phone || '';
   const mobile = rawMobile;
   const whatsapp = mobile;
-  const email = (company?.contact && company.contact.email) || company?.email || catDefaults.email;
-  const addr = (company?.contact && company.contact.address) || company?.address || catDefaults.addr;
-  const website = (company?.contact && company.contact.website) || company?.website || catDefaults.website;
-  const gst = (company?.tax && (company.tax.gstNumber || company.tax.gstin)) || (company?.legal && (company.legal.gstNumber || company.legal.taxId)) || company?.gstNumber || catDefaults.gst;
-  const udyam = company?.udyamNumber || (company?.legal && company.legal.udyamNumber) || catDefaults.udyam;
-  const giTag = company?.giTagNumber || (company?.legal && company.legal.giTagNumber) || catDefaults.giTag;
+  const email = (company?.contact && company.contact.email) || company?.email || '';
+  const addr = (company?.contact && company.contact.address) || company?.address || '';
+  const website = (company?.contact && company.contact.website) || company?.website || '';
+  const gst = (company?.tax && (company.tax.gstNumber || company.tax.gstin)) || (company?.legal && (company.legal.gstNumber || company.legal.taxId)) || company?.gstNumber || '';
+  const udyam = company?.udyamNumber || (company?.legal && company.legal.udyamNumber) || '';
+  const giTag = company?.giTagNumber || (company?.legal && company.legal.giTagNumber) || '';
   const enterpriseType = company?.enterpriseType || catDefaults.enterpriseType || 'ODOP Certified Enterprise';
   const logo = (company?.branding && company.branding.logoUrl) || company?.logoUrl || '';
   let desc = company?.description || company?.tagline || (products && products[0] && products[0].description) || catDefaults.desc;

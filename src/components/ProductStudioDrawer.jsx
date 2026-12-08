@@ -950,7 +950,7 @@ export default function ProductStudioDrawer({ product, onClose, onSave }) {
                   fontWeight: 700,
                   fontSize: "0.82rem"
                 }}>
-                  ₹{(formData.price || 0).toLocaleString()}{formData.unit ? ` / ${formData.unit}` : ""}
+                  ₹{(Number(formData.mrp) > 0 ? Number(formData.mrp) : (Number(formData.price) || 0)).toLocaleString()}{formData.unit ? ` / ${formData.unit}` : ""}
                 </span>
                 <span style={{ color: "var(--text-muted)", fontStyle: "italic", fontSize: "0.74rem" }}>
                   {formData.unit ? `(Priced per ${formData.unit})` : "(No unit suffix — perfect for clothes, sarees, electronics & standalone products)"}

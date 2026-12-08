@@ -630,7 +630,14 @@ export default function PdfCatalogueGenerator() {
     const waDefault = phoneClean
       ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(`Hello! I'm interested in products from ${comp.name}.`)}`
       : "https://wa.me/919066804666";
-    const webDefault = comp.contact?.website || "https://www.supremestones.in";
+    const fam = detectCompanyFamily(comp);
+    const famWebsiteMap = {
+      kotadoria: "https://www.kaithunkotadoria.org",
+      garlic: "https://www.barangarlic.org",
+      sandstone: "https://www.bundisandstone.org",
+      kotastone: "https://www.supremestones.in",
+    };
+    const webDefault = comp.contact?.website || famWebsiteMap[fam] || "https://www.odopindia.gov.in";
     const locDefault = `https://maps.google.com/?q=${encodeURIComponent(comp.contact?.address || comp.name || "Bangalore")}`;
     const instaDefault = comp.qrLinks?.instagram || `https://instagram.com/${(comp.name || "company").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
     const profileDefault = comp.qrLinks?.businessProfile || `${window.location.origin}/pdf-generator?companyId=${comp._id}`;

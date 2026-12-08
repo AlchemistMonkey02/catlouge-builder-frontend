@@ -214,7 +214,7 @@ function paramparaCover(c) {
           </div>
 
           <div class="parampara-quote-card">
-            <p>“Direct manufacturer access to high-count silk-cotton powerloom sarees. Consistent quality, master craftsmanship, and volume profit margins for business partners.”</p>
+            <p>“${E(c.C?.coverLine || c.C?.tagline || '')}”</p>
           </div>
 
           <div class="parampara-advantage-grid">
@@ -260,14 +260,14 @@ function paramparaStory(c, no) {
       </div>
 
       <div class="parampara-story-banner">
-        <h2>“Spun in Tradition, Engineered for Commerce.”</h2>
-        <p>Built for high-volume retail partners, boutiques, and nationwide wholesalers</p>
+        <h2>“${E(c.C?.tagline || '')}”</h2>
+        <p>${E(c.C?.legacy || '')}</p>
       </div>
 
       <div class="parampara-story-layout">
         <div class="parampara-story-text">
           <p class="parampara-lead-p">
-            ${E(brand)} bridges the timeless artistry of Indian heritage weaving with the efficiency of modern precision powerlooms. Every saree in this collection is produced entirely at our own manufacturing units in Rajasthan.
+            ${E(c.C?.isText || '')}
           </p>
 
           <div class="parampara-feature-cards">
@@ -328,11 +328,15 @@ function paramparaProductPage(c, it, idx, total, pageNum) {
   const brand = c.info.ent || 'PARAMPARA THREADS';
   const modelImg = it.angle1 || it.img || (it.images && it.images[0] && it.images[0].url) || '';
   const macroImg = it.angle2 || (it.images && it.images[1] && it.images[1].url) || modelImg;
-  const basePrice = it.price || 1400;
+  const rawPrice = it.mrp || it.price || 1400;
+  const numericPrice = typeof rawPrice === 'number'
+    ? rawPrice
+    : (parseFloat(String(rawPrice).replace(/[^0-9.]/g, '')) || 1400);
+  const basePrice = numericPrice.toLocaleString('en-IN');
 
   // Wholesale Volume Discount Tiers
-  const setPrice = Math.round(basePrice * 0.95);
-  const cartonPrice = Math.round(basePrice * 0.88);
+  const setPrice = Math.round(numericPrice * 0.95).toLocaleString('en-IN');
+  const cartonPrice = Math.round(numericPrice * 0.88).toLocaleString('en-IN');
 
   const fabric = it.specifications?.['Fabric'] || it.materialComposition || 'Soft art-silk satin with high-count cotton weft';
   const work = it.specifications?.['Work'] || it.description || 'Full-body goti zari floral jaal with delicate stone embellishment';
@@ -435,11 +439,11 @@ function paramparaProductPage(c, it, idx, total, pageNum) {
 }
 
 function paramparaWholesaleEnquiry(c, pageNum) {
-  const brand = c.info.ent || 'PARAMPARA THREADS';
-  const mobile = c.info.mobile || '+91 99115 03020';
-  const email = c.info.email || 'paramparathreads.wholesale@gmail.com';
-  const gst = c.info.gst || '07TXRPS8791D1Z4';
-  const udyam = c.info.udyam || 'UDYAM-DL-09-0050772';
+  const brand = c.info.ent || '';
+  const mobile = c.info.mobile || '';
+  const email = c.info.email || '';
+  const gst = c.info.gst || '';
+  const udyam = c.info.udyam || '';
   const qrs = c.qrs || [];
 
   return `
@@ -683,7 +687,7 @@ function silkenServices(c, pageNum) {
   const brand = c.info.ent || 'Silken Saga';
   const circleImg = (c.items[1] && c.items[1].img) || (c.items[0] && c.items[0].img) || '';
   const mobile = c.info.mobile || '+91 76193 72385';
-  const website = c.info.website || 'www.silkensaga.com';
+  const website = c.info.website || '';
 
   return `
     <div class="silken-page-body silken-services-page">
@@ -884,8 +888,8 @@ function silkenPackaging(c, pageNum) {
         <div class="silken-pkg-card">
           <div class="pkg-lotus"></div>
           <div class="pkg-brand">${E(brand)}</div>
-          <p class="pkg-quote">“May this saree wrap you in beauty, softness, and every little joy you deserve.”</p>
-          <div class="pkg-love">With everlasting love &bull; The Atelier</div>
+          <p class="pkg-quote">${E(c.C?.promise?.text || c.C?.coverLine || '')}</p>
+          <div class="pkg-love">${E(brand)}</div>
         </div>
       </div>
     </div>
@@ -896,7 +900,7 @@ function silkenClosing(c, pageNum) {
   const brand = c.info.ent || 'Silken Saga';
   const heroImg = c.hero || (c.items[0] && c.items[0].img) || '';
   const mobile = c.info.mobile || '+91 76193 72385';
-  const website = c.info.website || 'www.silkensaga.com';
+  const website = c.info.website || '';
 
   return `
     <div class="silken-page-body silken-closing-page" style="${bg(heroImg)}">
@@ -911,7 +915,7 @@ function silkenClosing(c, pageNum) {
         </p>
 
         <div class="silken-closing-btn">
-          <span>Schedule a Personal Consultation</span>
+          <span>Order Direct &bull; Wholesale &amp; Retail</span>
         </div>
       </div>
 
@@ -1009,7 +1013,7 @@ function kd1_cover(c, t) {
         <div class="kd1-arch-medallion">
           <div class="kd1-arch-window" style="${bg(hero)}">
             <div class="kd1-gold-mesh"></div>
-            <div class="kd1-seal-floating">TESTED ZARI PALLU</div>
+            <div class="kd1-seal-floating">${esc(C.badge || (C.seal ? C.seal.join(' ') : 'HANDWOVEN'))}</div>
           </div>
         </div>
         <div class="kd1-cov-details">
@@ -1303,7 +1307,7 @@ function kd1_closing(c, no) {
             </div>
             <div class="kd1-contact-entry">
               <span class="kd1-entry-lbl">Institutional Trade Email &amp; Web</span>
-              <b>${E(i.email || 'orders@paramparathreads.com')} &bull; ${E(i.website || 'www.paramparathreads.com')}</b>
+              <b>${E([i.email, i.website].filter(Boolean).join(' • '))}</b>
             </div>
             <div class="kd1-contact-entry">
               <span class="kd1-entry-lbl">Statutory &amp; Craft Registrations</span>
@@ -2288,10 +2292,10 @@ function kd8_closing(c, no) {
         <h2>Weaver Cooperative Apex Society &bull; Trade Desk</h2>
         <p>Authorized commercial export liaison for government-certified handloom cooperatives.</p>
         <div class="kd8-trade-grid">
-          <div><span>Apex Office:</span> <b>${E(i.addr || 'Kaithun Weaver Cooperative Federation, Kota, Rajasthan')}</b></div>
-          <div><span>Trade Liaison Officer:</span> <b>${E(i.contact || i.ent || 'Secretary, Handloom Board')}</b></div>
-          <div><span>Direct Telephone:</span> <b>${E(i.mobile || '+91 98290 XXXXX')}</b></div>
-          <div><span>Export Clearing Email:</span> <b>${E(i.email || 'export@kaithun-handloom.gov.in')}</b></div>
+          ${i.addr ? `<div><span>Apex Office:</span> <b>${E(i.addr)}</b></div>` : ''}
+          ${(i.contact || i.ent) ? `<div><span>Trade Liaison Officer:</span> <b>${E(i.contact || i.ent)}</b></div>` : ''}
+          ${i.mobile ? `<div><span>Direct Telephone:</span> <b>${E(i.mobile)}</b></div>` : ''}
+          ${i.email ? `<div><span>Export Clearing Email:</span> <b>${E(i.email)}</b></div>` : ''}
         </div>
       </div>
     </div>
@@ -2573,9 +2577,7 @@ const CSS = `
 .kd1-spec-item {
   font-size: 7.5px;
   line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word;
   display: flex;
   gap: 2px;
 }
@@ -2589,7 +2591,7 @@ const CSS = `
   color: var(--ink);
   font-weight: 600;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip; white-space: normal; word-break: break-word;
   font-size: 7.5px;
 }
 .kd1-foot {
