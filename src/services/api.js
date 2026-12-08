@@ -80,11 +80,12 @@ api.interceptors.response.use(
     const isTransient =
       !error.response ||
       error.code === "ECONNABORTED" ||
-      [502, 503, 504].includes(error.response.status);
+      [429, 500, 502, 503, 504].includes(error.response.status);
 
-    if (isIdempotentGet && isTransient && !config._retried) {
-      config._retried = true;
-      await new Promise((r) => setTimeout(r, 800));
+    const retryCount = config?._retryCount || 0;
+    if (isIdempotentGet && isTransient && retryCount < 2) {
+      config._retryCount = retryCount + 1;
+      await new Promise((r) => setTimeout(r, 500 * config._retryCount));
       return api(config);
     }
 
