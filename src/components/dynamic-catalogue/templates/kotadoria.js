@@ -2,6 +2,37 @@
 
 const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const getProdImg = p => {
+  if (!p) return '';
+  return p.img || p._src || p.url || p.imageUrl || p.image || (Array.isArray(p.images) && (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.url)) || p.angle1 || '';
+};
+
+const getCoverImg = (items, ctx) => {
+  if (Array.isArray(items)) {
+    for (const p of items) {
+      const u = getProdImg(p);
+      if (u) return u;
+    }
+  }
+  const photos = ctx?.photos || ctx?.photoBank || [];
+  if (Array.isArray(photos) && photos.length > 0) {
+    const ph = photos[0];
+    return typeof ph === 'string' ? ph : (ph?.url || ph?.src || '');
+  }
+  return '';
+};
+
+const coverImgTag = (src) => src
+  ? `<img src="${E(src)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;background:#fff;" onerror="this.style.display='none'" />`
+  : '';
+
+const coverFallbackHtml = (brand, district, fg = '#d4a457') =>
+  `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8mm;z-index:1;">
+    <div style="width:26mm;height:26mm;border-radius:50%;border:2px solid ${fg};display:flex;align-items:center;justify-content:center;font-size:28pt;font-weight:800;color:${fg};margin-bottom:4mm;">${E((brand || 'K')[0].toUpperCase())}</div>
+    <div style="font-size:13pt;font-weight:700;letter-spacing:.12em;color:${fg};text-transform:uppercase;">${E(brand)}</div>
+    <div style="font-size:8pt;letter-spacing:.2em;color:${fg};opacity:.85;margin-top:2mm;text-transform:uppercase;">${E(district)} · KOTA DORIA</div>
+  </div>`;
+
 const TEMPLATES = [
   {
     id: 'kd-editorial-mosaic',
@@ -787,13 +818,11 @@ function renderPalluStripe(ctx, info, items, copy, C) {
   const introP2 = copy.storyP2 || 'Saree dukaan wale, reseller aur bulk kharidaar seedha hamse wholesale rate par maal lete hain.';
   const closeNote = copy.closingNote || 'Koi zabardasti nahi. Dekhiye, pasand aaye tabhi lijiye.';
   const psVars = `--mar:${E(C.acc || '#4A0E22')};--mar2:${E(C.acc || '#7a2541')};--gold:#d4a457;--cream:${E(C.bg || '#fbf4ea')};--ink:${E(C.ink || '#2a1219')};`;
-  const firstProd = items[0] || {};
-  const coverImg = firstProd.img || firstProd.angle1 || '';
-  const archStyle = coverImg ? `background-image:url('${E(coverImg)}');` : '';
+  const coverImg = getCoverImg(items, ctx);
 
   const coverPage = `<div class="catt-ps cover" style="${psVars}">
     <div class="stripes"></div>
-    <div class="arch" style="${archStyle}"></div>
+    <div class="arch">${coverFallbackHtml(brand, district, '#d4a457')}${coverImgTag(coverImg)}</div>
     <h1>${E(coverTitle)}</h1>
     <p>${E(brand)} · ${E(district)} · Saree Wholesale Catalogue</p>
   </div>`;
@@ -983,13 +1012,11 @@ function renderPostageStamp(ctx, info, items, copy, C) {
   const introP2 = copy.storyP2 || 'Kapde ki bunai se packing tak sab hamare haath mein hai, isliye har design apna hai aur rate seedha manufacturer se milta hai.';
   const closeNote = copy.closingNote || 'Koi zabardasti nahi. Dekhiye, pasand aaye tabhi lijiye.';
   const stVars = `--teal:${E(C.acc || '#0f5c5a')};--cream:${E(C.bg || '#f7f1e3')};--red:#c8442d;--ink:${E(C.ink || '#1d2b2a')};`;
-  const firstProd = items[0] || {};
-  const coverImg = firstProd.img || firstProd.angle1 || '';
-  const stampImg = coverImg ? `background-image:url('${E(coverImg)}');` : '';
+  const coverImg = getCoverImg(items, ctx);
 
   const coverPage = `<div class="catt-st cover" style="${stVars}">
     <div class="stamp">
-      <div class="img" style="${stampImg}"></div>
+      <div class="img" style="position:relative;overflow:hidden;">${coverFallbackHtml(brand, district, '#0f5c5a')}${coverImgTag(coverImg)}</div>
       <h1>${E(coverTitle)}</h1>
       <p>${E(brand)} · ${E(district)}</p>
     </div>
@@ -1072,12 +1099,10 @@ function renderSunrise(ctx, info, items, copy, C) {
   const introP2 = copy.storyP2 || 'Kapde ki bunai se packing tak sab hamare haath mein hai, isliye har design apna hai aur rate seedha manufacturer se milta hai.';
   const closeNote = copy.closingNote || 'Koi zabardasti nahi. Dekhiye, pasand aaye tabhi lijiye.';
   const srVars = `--acc:${E(C.acc || '#f0517a')};--dark:${E(C.dark || '#7a2a5a')};--bg:${E(C.bg || '#fff5ef')};--ink:${E(C.ink || '#2d1b24')};`;
-  const firstProd = items[0] || {};
-  const coverImg = firstProd.img || firstProd.angle1 || '';
-  const sunBg = coverImg ? `background-image:url('${E(coverImg)}');` : '';
+  const coverImg = getCoverImg(items, ctx);
 
   const coverPage = `<div class="catt-sr cover" style="${srVars}">
-    <div class="sun" style="${sunBg}"></div>
+    <div class="sun" style="position:relative;overflow:hidden;">${coverFallbackHtml(brand, district, '#7a2a5a')}${coverImgTag(coverImg)}</div>
     <div>
       <h1>${E(coverTitle)}</h1>
       <p>${E(brand)} · ${E(district)}</p>
@@ -1159,13 +1184,11 @@ function renderParampara(ctx, info, items, copy, C) {
   const introP2 = copy.storyP2 || 'Kapde ki bunai se packing tak sab hamare haath mein hai, isliye har design apna hai aur rate seedha manufacturer se milta hai.';
   const closeNote = copy.closingNote || 'Koi zabardasti nahi. Dekhiye, pasand aaye tabhi lijiye.';
   const pmVars = `--acc:${E(C.acc || '#541625')};--gold:#c99a4b;--bg:${E(C.bg || '#fbf6ee')};--ink:${E(C.ink || '#241815')};`;
-  const firstProd = items[0] || {};
-  const coverImg = firstProd.img || firstProd.angle1 || '';
-  const ringBg = coverImg ? `background-image:url('${E(coverImg)}');` : '';
+  const coverImg = getCoverImg(items, ctx);
 
   const coverPage = `<div class="catt-pm cover" style="${pmVars}">
     <div class="top">${E(brand)} · ${E(district)}</div>
-    <div class="ring" style="${ringBg}"></div>
+    <div class="ring" style="position:relative;overflow:hidden;">${coverFallbackHtml(brand, district, '#541625')}${coverImgTag(coverImg)}</div>
     <div>
       <h1>${E(coverTitle)}</h1>
       <div class="rule"></div>
@@ -1334,13 +1357,11 @@ function renderHindiEnglish(ctx, info, items, copy, C) {
   const introP2 = copy.storyP2 || 'Kapde ki bunai se packing tak sab hamare haath mein hai, isliye har design apna hai aur rate seedha manufacturer se milta hai.';
   const closeNote = copy.closingNote || 'Koi zabardasti nahi. Dekhiye, pasand aaye tabhi lijiye.';
   const heVars = `--acc:${E(C.acc || '#1e3a5f')};--gold:#c99a4b;--bg:${E(C.bg || '#fbf6ec')};--ink:${E(C.ink || '#1e2a38')};`;
-  const firstProd = items[0] || {};
-  const coverImg = firstProd.img || firstProd.angle1 || '';
-  const frameBg = coverImg ? `background-image:url('${E(coverImg)}');` : '';
+  const coverImg = getCoverImg(items, ctx);
 
   const coverPage = `<div class="catt-he cover" style="${heVars}">
     <div class="top">${E(brand)} · ${E(district)}</div>
-    <div class="frame" style="${frameBg}"></div>
+    <div class="frame" style="position:relative;overflow:hidden;">${coverFallbackHtml(brand, district, '#1e3a5f')}${coverImgTag(coverImg)}</div>
     <div>
       <h1>${E(coverTitle)}</h1>
       <p>Kota Doria Saree Collection · Retail & Wholesale</p>
@@ -1421,13 +1442,11 @@ function renderKalamkari(ctx, info, items, copy, C) {
   const introP2 = copy.storyP2 || 'Kapde ki bunai se packing tak sab hamare haath mein hai, isliye har design apna hai aur rate seedha manufacturer se milta hai.';
   const closeNote = copy.closingNote || 'Koi zabardasti nahi. Dekhiye, pasand aaye tabhi lijiye.';
   const kkVars = `--acc:${E(C.acc || '#1b365d')};--gold:#c98a2c;--bg:${E(C.bg || '#f9f3e5')};--ink:${E(C.ink || '#1b2430')};`;
-  const firstProd = items[0] || {};
-  const coverImg = firstProd.img || firstProd.angle1 || '';
-  const frameBg = coverImg ? `background-image:url('${E(coverImg)}');` : '';
+  const coverImg = getCoverImg(items, ctx);
 
   const coverPage = `<div class="catt-kk cover" style="${kkVars}">
     <div class="top">${E(brand)} · ${E(district)}</div>
-    <div class="frame" style="${frameBg}"></div>
+    <div class="frame" style="position:relative;overflow:hidden;">${coverFallbackHtml(brand, district, '#1b365d')}${coverImgTag(coverImg)}</div>
     <div>
       <h1>${E(coverTitle)}</h1>
       <p>Kota Doria Saree Collection · Retail & Wholesale</p>
@@ -1508,13 +1527,11 @@ function renderMehfilNight(ctx, info, items, copy, C) {
   const introP2 = copy.storyP2 || 'Kapde ki bunai se packing tak sab hamare haath mein hai, isliye har design apna hai aur rate seedha manufacturer se milta hai.';
   const closeNote = copy.closingNote || 'Koi zabardasti nahi. Dekhiye, pasand aaye tabhi lijiye.';
   const mnVars = `--acc:${E(C.acc || '#e5c16c')};--bg:${E(C.bg || '#140d18')};--ink:${E(C.ink || '#f7efe2')};--card:${E(C.card || '#1d1323')};`;
-  const firstProd = items[0] || {};
-  const coverImg = firstProd.img || firstProd.angle1 || '';
-  const frameBg = coverImg ? `background-image:url('${E(coverImg)}');` : '';
+  const coverImg = getCoverImg(items, ctx);
 
   const coverPage = `<div class="catt-mn cover" style="${mnVars}">
     <div class="top">${E(brand)} · ${E(district)}</div>
-    <div class="frame" style="${frameBg}"></div>
+    <div class="frame" style="position:relative;overflow:hidden;">${coverFallbackHtml(brand, district, '#140d18')}${coverImgTag(coverImg)}</div>
     <div>
       <h1>${E(coverTitle)}</h1>
       <p>Kota Doria Saree Collection · Retail & Wholesale</p>
@@ -1627,17 +1644,12 @@ function render(t, ctx) {
   const introP1 = copy.storyP1 || `${brand} ${district} ka saree manufacturer aur wholesaler hai. Hamari pehchaan traditional Kota Doria khat weave aur saaf finishing hai.`;
   const introP2 = copy.storyP2 || 'Kapde ki bunai se packing tak sab hamare haath mein hai, isliye har design apna hai aur rate seedha manufacturer se milta hai.';
   const closeNote = copy.closingNote || 'Koi zabardasti nahi. Dekhiye, pasand aaye tabhi lijiye.';
-  const firstProd = items[0] || {};
-  const coverImg = firstProd.img || firstProd.angle1 || '';
-
-  const coverStyle = coverImg
-    ? `background-image:url('${E(coverImg)}');background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#f5eee2;`
-    : '';
+  const coverImg = getCoverImg(items, ctx);
 
   const coverPage = `<div class="catt-em cover" style="${themeVars}">
     <div class="masthead"><b>${E(brand)}</b><span>SAREE WHOLESALE · ${E(district)}</span></div>
     <div class="main">
-      <div class="big" style="${coverStyle}"><span>${E(brand)} · ${E(district)}</span></div>
+      <div class="big" style="background:#f5eee2;">${coverFallbackHtml(brand, district, C.ink || '#161616')}${coverImgTag(coverImg)}<span>${E(brand)} · ${E(district)}</span></div>
       <div class="side">
         <h1>${E(coverTitle)}</h1>
         <p>${E(coverSub)}</p>

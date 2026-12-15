@@ -135,6 +135,15 @@ export default function ProductStudioDrawer({ product, onClose, onSave }) {
   }, [formData?.odopProduct, formData?.category, formData?.district, formData?.name]);
 
   const handleSave = () => {
+    const rawList = [formData.image, ...(Array.isArray(formData.images) ? formData.images : [])]
+      .map((x) => (typeof x === "string" ? x.trim() : (x?.url || "").trim()))
+      .filter(Boolean);
+    const uniquePhotos = Array.from(new Set(rawList)).slice(0, 6);
+    if (uniquePhotos.length < 3) {
+      alert("Kam se kam 3 alag angle/color ki photos upload karna zaroori hai! (Min 3, Max 6 photos required)");
+      return;
+    }
+
     const specs = Array.isArray(formData.technicalSpecifications) ? [...formData.technicalSpecifications] : [];
     if (formData.thickness && !specs.some((s) => s.key?.toLowerCase().includes("thickness"))) {
       specs.unshift({ key: "Thickness", value: formData.thickness, verified: true });
@@ -142,7 +151,15 @@ export default function ProductStudioDrawer({ product, onClose, onSave }) {
     if (formData.fabricWeight && !specs.some((s) => s.key?.toLowerCase().includes("weight"))) {
       specs.unshift({ key: "Fabric Weight", value: formData.fabricWeight, verified: true });
     }
-    onSave({ ...formData, technicalSpecifications: specs });
+    const angleFields = {};
+    uniquePhotos.forEach((u, i) => { angleFields[`angle${i + 1}`] = u; });
+    onSave({
+      ...formData,
+      image: uniquePhotos[0],
+      images: uniquePhotos,
+      ...angleFields,
+      technicalSpecifications: specs,
+    });
   };
 
   // Handle direct input change
@@ -1288,6 +1305,114 @@ export default function ProductStudioDrawer({ product, onClose, onSave }) {
                     </div>
                   )}
                 </div>
+
+                {/* Multi-Angle / Color Photos (Min 3, Max 6 required) */}
+                {(() => {
+                  const gallery = Array.from(
+                    new Set(
+                      [formData.image, ...(Array.isArray(formData.images) ? formData.images : [])]
+                        .map((x) => (typeof x === "string" ? x.trim() : (x?.url || "").trim()))
+                        .filter(Boolean)
+                    )
+                  ).slice(0, 6);
+                  const addFiles = (fileList) => {
+                    const files = Array.from(fileList || []).slice(0, Math.max(0, 6 - gallery.length));
+                    files.forEach((file) => {
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const dataUrl = String(reader.result || "");
+                        if (!dataUrl) return;
+                        setFormData((prev) => {
+                          const cur = Array.from(
+                            new Set(
+                              [prev.image, ...(Array.isArray(prev.images) ? prev.images : [])]
+                                .map((x) => (typeof x === "string" ? x.trim() : (x?.url || "").trim()))
+                                .filter(Boolean)
+                            )
+                          );
+                          if (cur.length >= 6 || cur.includes(dataUrl)) return prev;
+                          const next = [...cur, dataUrl].slice(0, 6);
+                          return { ...prev, image: next[0] || "", images: next };
+                        });
+                      };
+                      reader.readAsDataURL(file);
+                    });
+                  };
+                  const removePhoto = (idx) => {
+                    const next = gallery.filter((_, i) => i !== idx);
+                    setFormData((prev) => ({
+                      ...prev,
+                      image: next[0] || "",
+                      images: next,
+                    }));
+                  };
+                  const nextNum = gallery.length + 1;
+                  const stepMsg = gallery.length < 3
+                    ? `Step ${nextNum} of 3 (Min Zaroori): Photo #${nextNum} upload ya capture karein`
+                    : (gallery.length < 6
+                      ? `Min 3 photos poori! Photo #${nextNum} (Optional, Max 6) add karein`
+                      : `Sabhi 6 photos upload ho gayi!`);
+                  return (
+                    <div style={{ marginTop: "10px", padding: "10px", borderRadius: "8px", border: gallery.length < 3 ? "1.5px solid #dc2626" : "1px solid #16a34a", background: "#f8fafc" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", gap: "8px", flexWrap: "wrap" }}>
+                        <div>
+                          <div style={{ fontSize: "0.78rem", fontWeight: 700, color: gallery.length < 3 ? "#b91c1c" : "#15803d" }}>
+                            Angle / Color Photos ({gallery.length}/6)
+                          </div>
+                          <div style={{ fontSize: "0.72rem", color: "#475569", marginTop: "2px" }}>{stepMsg}</div>
+                        </div>
+                        {gallery.length < 6 && (
+                          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                            <label className="btn btn-secondary" style={{ cursor: "pointer", padding: "4px 10px", fontSize: "0.75rem" }}>
+                              Upload Photo #{nextNum}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                style={{ display: "none" }}
+                                onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }}
+                              />
+                            </label>
+                            <label className="btn btn-primary" style={{ cursor: "pointer", padding: "4px 10px", fontSize: "0.75rem" }}>
+                              Capture Photo #{nextNum}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                capture="environment"
+                                style={{ display: "none" }}
+                                onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }}
+                              />
+                            </label>
+                          </div>
+                        )}
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "6px" }}>
+                        {[0, 1, 2, 3, 4, 5].map((slotIdx) => {
+                          const src = gallery[slotIdx];
+                          return (
+                            <div key={slotIdx} style={{ position: "relative", aspectRatio: "1", borderRadius: "6px", border: src ? "1px solid #94a3b8" : "1px dashed #cbd5e1", background: "#fff", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                              {src ? (
+                                <>
+                                  <img src={src} alt={`Angle ${slotIdx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                  <button
+                                    type="button"
+                                    onClick={() => removePhoto(slotIdx)}
+                                    title="Remove photo"
+                                    style={{ position: "absolute", top: "2px", right: "2px", width: "16px", height: "16px", borderRadius: "50%", border: "none", background: "rgba(220,38,38,0.9)", color: "#fff", fontSize: "10px", lineHeight: "16px", cursor: "pointer", padding: 0 }}
+                                  >
+                                    ×
+                                  </button>
+                                </>
+                              ) : (
+                                <span style={{ fontSize: "0.65rem", color: "#94a3b8", fontWeight: 600 }}>#{slotIdx + 1}</span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {upscaleStats && (
                   <div style={{ marginTop: "6px", fontSize: "0.74rem", color: "#166534", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
