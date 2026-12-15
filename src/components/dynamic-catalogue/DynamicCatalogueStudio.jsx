@@ -982,6 +982,31 @@ export default function DynamicCatalogueStudio({
   // Dynamic Resolution of Active Category Products based on selected template / category
   const activeProducts = useMemo(() => {
     const fam = currentFam;
+    const normalizeAngles = (list) =>
+      (list || []).map((p) => {
+        if (!p || typeof p !== "object") return p;
+        const fromImages = Array.isArray(p.images)
+          ? p.images.map((x) => (typeof x === "string" ? x : x?.url || x?.src || "")).filter(Boolean)
+          : [];
+        const unique = Array.from(
+          new Set(
+            [p.image, p.img, p._src, p.url, p.imageUrl, ...fromImages, p.angle1, p.angle2, p.angle3, p.angle4, p.angle5, p.angle6]
+              .map((u) => (typeof u === "string" ? u.trim() : ""))
+              .filter(Boolean)
+          )
+        ).slice(0, 6);
+        if (unique.length === 0) return p;
+        const angles = {};
+        for (let i = 0; i < 6; i++) {
+          angles[`angle${i + 1}`] = unique[i % unique.length];
+        }
+        return {
+          ...p,
+          image: unique[0],
+          img: p.img || unique[0],
+          ...angles,
+        };
+      });
 
     // If parent manages product selection (selectedProductIds or companyProducts is provided),
     // strictly respect the selected products (show 0 products when 0 are selected).
@@ -989,14 +1014,14 @@ export default function DynamicCatalogueStudio({
       if (!Array.isArray(products) || products.length === 0) {
         return [];
       }
-      return products;
+      return normalizeAngles(products);
     }
 
     // 1. If explicit products array is passed from parent, filter out cross-category items!
     if (Array.isArray(products) && products.length > 0) {
       const compatible = products.filter(p => isProductCompatibleWithFamily(p, fam));
       if (compatible.length > 0) {
-        return compatible;
+        return normalizeAngles(compatible);
       }
     }
 
@@ -1008,11 +1033,11 @@ export default function DynamicCatalogueStudio({
     // 2. Fallback to allProducts matching this family (only when no company is selected)
     const matchingAll = (allProducts || []).filter(p => isProductCompatibleWithFamily(p, fam));
     if (matchingAll.length > 0) {
-      return matchingAll;
+      return normalizeAngles(matchingAll);
     }
 
     // 3. Fallback to authentic specialty demo products for this family
-    return SPECIALTY_DEMO_PRODUCTS[fam] || SPECIALTY_DEMO_PRODUCTS.garlic;
+    return normalizeAngles(SPECIALTY_DEMO_PRODUCTS[fam] || SPECIALTY_DEMO_PRODUCTS.garlic);
   }, [currentFam, products, allProducts, company?._id, selectedProductIds, companyProducts]);
 
   // Dynamic Resolution of Active Company:
@@ -2624,10 +2649,12 @@ export default function DynamicCatalogueStudio({
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   setSidebarTab("templates");
-                  setShowTools(true);
+                  setIsEditMode(false);
                   setMobileStudioStage("templates");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 style={{ flex: 1, fontWeight: 700 }}
               >

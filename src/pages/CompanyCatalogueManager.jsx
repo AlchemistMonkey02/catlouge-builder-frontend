@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import AnglePhotoCarousel from "../components/AnglePhotoCarousel";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import {
   Boxes,
@@ -197,7 +198,8 @@ export function getDefaultProductForm(fam, company) {
       pricingUnit: "kg",
       mrp: 240,
       stock: 5000,
-      image: "/assets/garlic/garlic-01.jpeg",
+      image: "",
+      images: [],
       description: "Organically cultivated premium garlic from Baran with high natural allicin potency, intact white skin, and superior storage life for mandi trade and food processing.",
       shortDescription: "Grade A+ Sun-Cured Baran Garlic",
       keyFeatures: [
@@ -242,7 +244,8 @@ export function getDefaultProductForm(fam, company) {
       pricingUnit: "sq.ft",
       mrp: 190,
       stock: 12000,
-      image: "/assets/sand-stone/Dholpur-Beige-Sandstone-Honed.jpg",
+      image: "",
+      images: [],
       description: "Fine-textured natural Rajasthan sandstone quarried for high mechanical strength, weather resistance, and natural thermal insulation.",
       shortDescription: "Calibrated Architectural Sandstone",
       keyFeatures: [
@@ -287,7 +290,8 @@ export function getDefaultProductForm(fam, company) {
       pricingUnit: "sq.ft",
       mrp: 95,
       stock: 25000,
-      image: "/assets/kota-stone/blue kota stone 1.jpg",
+      image: "",
+      images: [],
       description: "Fine-grained natural indurated limestone quarried in Ramganj Mandi. Gauged to uniform thickness with machine-cut edges for seamless, wear-resistant commercial flooring.",
       shortDescription: "Premium Polished Kota Stone Limestone",
       keyFeatures: [
@@ -332,7 +336,8 @@ export function getDefaultProductForm(fam, company) {
       pricingUnit: "",
       mrp: 4800,
       stock: 25,
-      image: "/assets/kota-doria/kota-doria-01.jpg",
+      image: "",
+      images: [],
       description: "Authentic GI-tagged handloom saree woven by master weavers in Kaithun. Features the iconic lightweight square khat check weave combining mulberry silk sheen with breathable cotton comfort.",
       shortDescription: "GI-Tagged Pure Silk Zari Kota Doria Saree",
       keyFeatures: [
@@ -377,7 +382,8 @@ export function getDefaultProductForm(fam, company) {
     pricingUnit: "piece",
     mrp: 2000,
     stock: 50,
-    image: defOdop.image || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
+    image: "",
+    images: [],
     description: "High quality certified product crafted to statutory quality standards.",
     shortDescription: "Certified Commercial Product",
     keyFeatures: [
@@ -1259,6 +1265,15 @@ export default function CompanyCatalogueManager() {
   const handleSaveProduct = async (e) => {
     e.preventDefault();
     if (!productForm.name.trim()) return alert("Product name is required");
+    const rawList = [productForm.image, ...(Array.isArray(productForm.images) ? productForm.images : [])]
+      .map((x) => (typeof x === "string" ? x.trim() : (x?.url || "").trim()))
+      .filter(Boolean);
+    const uniquePhotos = Array.from(new Set(rawList)).slice(0, 6);
+    if (uniquePhotos.length < 3) {
+      return alert("Kam se kam 3 alag angle/color ki photos upload karna zaroori hai! (Min 3, Max 6 photos required)");
+    }
+    const angleFields = {};
+    uniquePhotos.forEach((u, i) => { angleFields[`angle${i + 1}`] = u; });
 
     // Seamlessly inject thickness and weight into technicalSpecifications if present
     const specs = Array.isArray(productForm.technicalSpecifications) ? [...productForm.technicalSpecifications] : [];
@@ -1283,6 +1298,9 @@ export default function CompanyCatalogueManager() {
 
     const payload = {
       ...productForm,
+      image: uniquePhotos[0],
+      images: uniquePhotos.map((url, idx) => ({ url, isPrimary: idx === 0, order: idx })),
+      ...angleFields,
       color: resolvedColor,
       finish: productForm.finish || resolvedColor,
       material: resolvedMaterial,
@@ -2510,7 +2528,7 @@ export default function CompanyCatalogueManager() {
                   fontWeight: 700,
                   fontSize: "0.82rem"
                 }}>
-                  ₹{(productForm.price || 0).toLocaleString()}{productForm.unit ? ` / ${productForm.unit}` : ""}
+                  ₹{(Number(productForm.mrp) > 0 ? Number(productForm.mrp) : (Number(productForm.price) || 0)).toLocaleString()}{productForm.unit ? ` / ${productForm.unit}` : ""}
                 </span>
                 <span style={{ color: "var(--text-muted)", fontStyle: "italic", fontSize: "0.74rem" }}>
                   {productForm.unit ? `(Priced per ${productForm.unit})` : "(No unit suffix — perfect for clothes, sarees, electronics & standalone products)"}
@@ -2706,6 +2724,38 @@ export default function CompanyCatalogueManager() {
                     </div>
                   )}
                 </div>
+
+                {/* Multi-Angle / Color Photos (Min 3, Max 6 required) */}
+                <AnglePhotoCarousel
+                  image={productForm.image}
+                  images={productForm.images}
+                  fallbackSrc={
+                    categoryFamily === "garlic"
+                      ? "/assets/garlic/garlic-01.jpeg"
+                      : categoryFamily === "kotastone"
+                      ? "/assets/kota-stone/Blue-Kota-Stone-Tiles-1.jpg"
+                      : categoryFamily === "sandstone"
+                      ? "/assets/sand-stone/Dholpur-Beige-Sandstone.jpg"
+                      : "/assets/kota-doria/0X2A0389_db4c4b42-1d9b-405b-9ea0-664b5017af38.jpg"
+                  }
+                  onChangeGallery={(updater) => {
+                    setProductForm((prev) => {
+                      const cur = Array.from(
+                        new Set(
+                          [prev.image, ...(Array.isArray(prev.images) ? prev.images : [])]
+                            .map((x) => (typeof x === "string" ? x.trim() : (x?.url || "").trim()))
+                            .filter(Boolean)
+                        )
+                      ).slice(0, 6);
+                      const next = updater(cur).slice(0, 6);
+                      return {
+                        ...prev,
+                        image: next[0] || "",
+                        images: next.map((url, idx) => ({ url, isPrimary: idx === 0, order: idx })),
+                      };
+                    });
+                  }}
+                />
 
                 {/* Upscale status is shown via toast */}
               </div>

@@ -7,6 +7,22 @@ const getProdImg = p => {
   return p.img || p._src || p.url || p.imageUrl || p.image || (Array.isArray(p.images) && (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.url)) || p.angle1 || '';
 };
 
+const getProdImgs = (p, max = 6) => {
+  if (!p) return [];
+  const fromImages = Array.isArray(p.images)
+    ? p.images.map(x => (typeof x === 'string' ? x : x?.url || x?.src || '')).filter(Boolean)
+    : [];
+  const unique = Array.from(
+    new Set(
+      [p.img, p._src, p.url, p.imageUrl, p.image, ...fromImages, p.angle1, p.angle2, p.angle3, p.angle4, p.angle5, p.angle6]
+        .map(u => (typeof u === 'string' ? u.trim() : ''))
+        .filter(Boolean)
+    )
+  ).slice(0, max);
+  if (unique.length === 0) return [];
+  return Array.from({ length: max }, (_, idx) => unique[idx % unique.length]);
+};
+
 const getCoverImg = (items, ctx) => {
   if (Array.isArray(items)) {
     for (const p of items) {
@@ -854,7 +870,7 @@ function renderPalluStripe(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const imgs = [p.img || p.angle1, p.angle2, p.angle3, p.angle4, p.angle5, p.angle6].filter(Boolean);
+    const imgs = getProdImgs(p, 6);
     const mainImg = imgs[0] || '';
     const angleBg = mainImg ? `background-image:url('${E(mainImg)}');` : '';
     const archBg = img => img ? `background-image:url('${E(img)}');` : '';
@@ -969,7 +985,7 @@ function renderRoyalClassic(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const imgs = [p.img || p.angle1, p.angle2, p.angle3, p.angle4, p.angle5, p.angle6].filter(Boolean);
+    const imgs = getProdImgs(p, 6);
     const mainImg = imgs[0] || '';
     const hdBg = mainImg ? `background-image:url('${E(mainImg)}');` : '';
     const phBg = img => img ? `background-image:url('${E(img)}');` : '';
@@ -1048,7 +1064,7 @@ function renderPostageStamp(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const imgs = [p.img || p.angle1, p.angle2, p.angle3, p.angle4, p.angle5].filter(Boolean);
+    const imgs = getProdImgs(p, 5);
     const mainImg = imgs[0] || '';
     const picBg = img => img ? `background-image:url('${E(img)}');` : '';
 
@@ -1136,7 +1152,7 @@ function renderSunrise(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const imgs = [p.img || p.angle1, p.angle2].filter(Boolean);
+    const imgs = getProdImgs(p, 2);
     const mainImg = imgs[0] || '';
     const cardBg = img => img ? `background-image:url('${E(img)}');` : '';
 
@@ -1309,7 +1325,7 @@ function renderCreativeStyles(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const imgs = [p.img || p.angle1, p.angle2].filter(Boolean);
+    const imgs = getProdImgs(p, 2);
     const mainImg = imgs[0] || '';
     const picBg = img => img ? `background-image:url('${E(img)}');` : '';
 
@@ -1693,7 +1709,7 @@ function render(t, ctx) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const imgs = [p.img || p.angle1, p.angle2, p.angle3, p.angle4, p.angle5].filter(Boolean);
+    const imgs = getProdImgs(p, 5);
     const mainImg = imgs[0] || '';
     const cellStyle = img => img
       ? `background-image:url('${E(img)}');`
