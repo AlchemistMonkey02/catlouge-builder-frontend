@@ -991,7 +991,7 @@ function ensureBar() {
     if (ev.target.id !== 'bTextInput' && ev.target.tagName !== 'INPUT' && ev.target.tagName !== 'SELECT') {
       ev.preventDefault();
     }
-    if (ev.target.id === 'bSize') snapshot();
+    if (ev.target.id === 'bSize' || ev.target.id === 'bHeight') snapshot();
   });
   
   bar.addEventListener('pointerdown', ev => {
@@ -1159,11 +1159,17 @@ function drawBar() {
         '<button type="button" data-spacing="3.5px" class="' + (curSpacing === '3.5px' ? 'on' : '') + '" title="Wide luxury letter spacing (+3.5px)">Wide</button>' +
       '</div>' +
 
-      // 7. Width slider
+      // 7. Shape, Width & Height
+      '<div class="bar-row bar-row-shapes"><span>Shape</span><div class="shp-grid">' + SHP.map(([k, t]) => '<button type="button" class="shp shp-' + k + ' ' + ((ed.shape || 'original') === k ? 'on' : '') + '" data-shape="' + k + '" title="' + t + '"><i></i></button>').join('') + '</div></div>' +
       '<div class="bar-row">' +
         '<span>Width</span>' +
-        '<input type="range" id="bSize" min="40" max="200" value="' + curScale + '" title="Make text box narrower or wider">' +
+        '<input type="range" id="bSize" min="40" max="200" value="' + curScale + '" title="Make box narrower or wider">' +
         '<em id="bSizeV">' + curScale + '%</em>' +
+      '</div>' +
+      '<div class="bar-row">' +
+        '<span>Height</span>' +
+        '<input type="range" id="bHeight" min="40" max="250" value="' + (ed.h && base && base.h ? Math.round((ed.h / base.h) * 100) : 100) + '" title="Make box shorter or taller">' +
+        '<em id="bHeightV">' + (ed.h && base && base.h ? Math.round((ed.h / base.h) * 100) : 100) + '%</em>' +
       '</div>';
   }
   h += '<div class="bar-row bar-end"><button type="button" data-act="cloneel" style="color:#2563eb;font-weight:700;background:#eff6ff;border-color:rgba(37,99,235,0.25);" title="Duplicate/Clone this element on the page">Duplicate</button><button type="button" data-act="deleteel" style="color:#ef4444;font-weight:700;background:#fef2f2;border-color:rgba(239,68,68,0.25);" title="Delete this element from the page">Delete</button><button type="button" data-act="hide">' + (ed.hide ? 'Show again' : 'Hide') + '</button><button type="button" data-act="resetone">Reset element</button><button type="button" data-act="close" title="Deselect">&times;</button></div>';
@@ -1176,11 +1182,18 @@ function positionBar() {
   if (!bar || bar.style.display === 'none' || !sel) return;
   const r = sel.el.getBoundingClientRect();
   const bw = bar.offsetWidth || 330, bh = bar.offsetHeight || 120, W = window.innerWidth, H = window.innerHeight;
-  let top = r.top - bh - 38;
-  if (top < 72) top = r.bottom + 15;
-  if (top + bh > H - 10) top = Math.max(72, Math.min(H - bh - 10, r.top + 10));
-  let left = r.left + r.width / 2 - bw / 2;
-  left = Math.max(10, Math.min(W - bw - 10, left));
+  let top = Math.max(72, Math.min(H - bh - 12, r.top));
+  let left;
+  if (r.right + 16 + bw <= W - 10) {
+    left = r.right + 16;
+  } else if (r.left - bw - 16 >= 10) {
+    left = r.left - bw - 16;
+  } else {
+    top = r.top - bh - 38;
+    if (top < 72) top = r.bottom + 15;
+    if (top + bh > H - 10) top = Math.max(72, H - bh - 10);
+    left = Math.max(10, Math.min(W - bw - 10, r.left + r.width / 2 - bw / 2));
+  }
   bar.style.top = top + 'px';
   bar.style.left = left + 'px';
   bar.style.visibility = 'visible';
@@ -1465,6 +1478,16 @@ function onBarInput(ev) {
     if (vEl) vEl.textContent = ev.target.value + '%';
     const w = Math.max(24, Math.round(base.w * v)), h = Math.max(24, Math.round(base.h * v));
     setEdit(photo ? { w, h, dx: Math.round(base.dx - (w - base.w) / 2), dy: Math.round(base.dy - (h - base.h) / 2) } : { w, dx: Math.round(base.dx - (w - base.w) / 2) }, true, true);
+    return;
+  }
+  if (ev.target.id === 'bHeight') {
+    if (!base) updateBase();
+    if (!base || !base.h) return;
+    const v = +ev.target.value / 100;
+    const vEl = $('bHeightV');
+    if (vEl) vEl.textContent = ev.target.value + '%';
+    const h = Math.max(24, Math.round(base.h * v));
+    setEdit({ h }, true, true);
     return;
   }
   if (ev.target.id === 'bColor') {

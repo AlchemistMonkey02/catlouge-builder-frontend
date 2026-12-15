@@ -1106,17 +1106,223 @@ body.dynamic-catalogue-modal-active .editpanel {
 .dyn-preview-container [class*="sheet"],
 .dyn-preview-container [class*="-page"],
 .dyn-preview-container .sheet,
-.dyn-preview-container .page,
-.dyn-preview-container > div > div {
+.dyn-preview-container .page {
   min-height: 297mm;
   height: auto !important;
   overflow: visible !important;
-  padding: 10mm 14mm 18mm 14mm !important;
+  padding: 14mm 16mm 22mm 16mm !important;
   box-sizing: border-box !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .dyn-preview-container [class*="-body"] {
   padding-left: 4mm !important;
   padding-right: 4mm !important;
   box-sizing: border-box !important;
+  flex: 1 1 auto;
+}
+
+.dyn-preview-container [class*="prod-grid"],
+.dyn-preview-container [class*="card-grid"] {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+}
+
+/* Creative visual polish & balanced section spacing on non-product pages */
+.dyn-preview-container [class*="-body"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 12px;
+}
+
+.dyn-preview-container > div,
+.dyn-preview-container .sheet,
+.dyn-preview-container .page {
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.09);
+  border-radius: 6px;
+}
+
+/* Expand 1 or 2 product cards to fill the product page; keep normal grid for 3+ */
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child):has([class*="price"], [class*="sku"]) {
+  grid-template-columns: 1fr !important;
+  flex: 1 1 auto;
+}
+
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child):has([class*="price"], [class*="sku"]) > * {
+  min-height: 185mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-left: 4mm !important;
+  margin-right: 4mm !important;
+}
+
+.dyn-preview-container .tiers-grid,
+.dyn-preview-container .tiers-grid > * {
+  min-height: auto !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :nth-child(2):last-child):has([class*="price"], [class*="sku"]) {
+  grid-template-columns: repeat(2, 1fr) !important;
+  align-items: stretch !important;
+  flex: 1 1 auto;
+}
+
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :nth-child(2):last-child):has([class*="price"], [class*="sku"]) > * {
+  min-height: 175mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Scale product image container taller when 1 or 2 products fill the page */
+.dyn-preview-container [class*="grid"]:has(> :only-child) > * [class*="img"]:not([style*="height"]),
+.dyn-preview-container [class*="grid"]:has(> :only-child) > * [class*="media"]:not([style*="height"]),
+.dyn-preview-container [class*="grid"]:has(> :only-child) > * [class*="photo"]:not([style*="height"]) {
+  min-height: 110mm;
+  height: 110mm;
+}
+
+.dyn-preview-container [class*="grid"]:has(> :nth-child(2):last-child) > * [class*="img"]:not([style*="height"]),
+.dyn-preview-container [class*="grid"]:has(> :nth-child(2):last-child) > * [class*="media"]:not([style*="height"]),
+.dyn-preview-container [class*="grid"]:has(> :nth-child(2):last-child) > * [class*="photo"]:not([style*="height"]) {
+  min-height: 85mm;
+  height: 85mm;
+}
+
+/* Vertically balance non-product spec/feature grids to fill page height */
+.dyn-preview-container [class*="-body"] > [class*="grid"] {
+  flex: 1 1 auto;
+  align-content: space-evenly;
+}
+
+/* Ensure product images fill their expanded containers cleanly & gallery grids spread evenly */
+.dyn-preview-container [class*="prod-grid"]:has(> :only-child) img,
+.dyn-preview-container [class*="prod-grid"]:has(> :nth-child(2):last-child) img,
+.dyn-preview-container [class*="card-grid"]:has(> :only-child) img,
+.dyn-preview-container [class*="card-grid"]:has(> :nth-child(2):last-child) img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.dyn-preview-container [class*="-body"] > [class*="grid"] {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
+  gap: 16px !important;
+}
+
+/* Triangle layout for 3-card polaroid gallery: 1 on top, 2 below (left & right) */
+.dyn-preview-container .silken-coll-right-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 28px !important;
+  width: 100% !important;
+}
+
+.dyn-preview-container .silken-coll-right-grid > *:not([style*="width"]) {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+.dyn-preview-container .silken-coll-right-grid > :first-child {
+  grid-column: 1 / -1 !important;
+  justify-self: center !important;
+  width: 65% !important;
+}
+
+/* Keep wholesale pricing tiers header on one clean line */
+.dyn-preview-container .tiers-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  gap: 12px !important;
+}
+
+/* Hide overlay tags/captions on all catalogue images */
+.dyn-preview-container .parampara-view-tag,
+.dyn-preview-container .macro-label,
+.dyn-preview-container .tile-caption,
+.dyn-preview-container .polaroid-cap,
+.dyn-preview-container [class*="img"] > [class*="tag"],
+.dyn-preview-container [class*="img"] > [class*="label"],
+.dyn-preview-container [class*="img"] > [class*="caption"] {
+  display: none !important;
+}
+
+/* Scale typography proportionally when 1 or 2 products fill the page */
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child) > * h2,
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child) > * h3,
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child) > * h4,
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child) > * [class*="name"],
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child) > * [class*="title"] {
+  font-size: 1.5rem !important;
+  line-height: 1.3 !important;
+}
+
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child) > * p,
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child) > * [class*="spec"],
+.dyn-preview-container [class*="grid"]:not(.tiers-grid):has(> :only-child) > * [class*="desc"] {
+  font-size: 1.02rem !important;
+  line-height: 1.55 !important;
+}
+
+/* Clean horizontal and vertical gap between product specification items */
+.dyn-preview-container [class*="specs"] {
+  gap: 8px 18px !important;
+  padding: 10px 14px !important;
+}
+
+/* Clean horizontal and vertical gap between product specification items */
+.dyn-preview-container [class*="specs"] {
+  gap: 8px 18px !important;
+  padding: 10px 14px !important;
+}
+
+/* Vertically center non-product feature/testimonial grids without stretching cards */
+.dyn-preview-container [class*="-body"] > [class*="grid"]:not(:has([class*="price"], [class*="sku"])) {
+  flex: 1 1 auto !important;
+  align-items: start !important;
+  align-content: center !important;
+  gap: 18px !important;
+}
+
+.dyn-preview-container [class*="-body"] > [class*="grid"]:not(:has([class*="price"], [class*="sku"])) > * {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding: 20px 22px !important;
+}
+
+/* Make 4-item tech footer a clean, balanced 2x2 grid */
+.dyn-preview-container .parampara-tech-footer {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 16px 24px !important;
+  padding: 16px 20px !important;
+  border-radius: 10px !important;
+}
+
+/* Clean horizontal inset and bottom spacing for section headings */
+.dyn-preview-container [class*="sec-head"],
+.dyn-preview-container [class*="section-head"] {
+  padding-left: 6mm !important;
+  padding-right: 6mm !important;
+  margin-bottom: 10px !important;
+}
+
+/* Prevent inspector/customizer panel from stretching to A4 page height */
+.dyn-inspector,
+.dcs-inspector,
+.editor-panel,
+[class*="inspector-empty"] {
+  min-height: auto !important;
+  height: auto !important;
 }

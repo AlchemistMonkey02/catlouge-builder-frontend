@@ -441,15 +441,15 @@ export async function prepareItems(products, fam = '', templateUid = '') {
     const mrpNum = v.mrp != null && !isNaN(Number(v.mrp)) ? Number(v.mrp) : (priceNum ? Math.round(priceNum * 1.35) : 0);
     const displayPriceNum = (v.mrp != null && !isNaN(Number(v.mrp)) && Number(v.mrp) > 0) ? Number(v.mrp) : priceNum;
     const priceFormatted = formatProductPrice(displayPriceNum || v.mrp || v.price, resolvedUnit, v);
-    const priceRange = formatProductPriceRange(v.priceRange, priceNum, mrpNum, resolvedUnit, v);
+    const priceRange = '';
 
     // MOQ removed per catalogue requirements
     const moq = '';
 
-    // e) Short product description, preferably AI-assisted and participant-verified
+    // e) Short product description from data bank when not explicitly set
     let shortDescription = v.shortDescription || v.description || '';
     if (!shortDescription) {
-      shortDescription = `Authentic handloom ${rawName} conforming to certified Geographical Indication (GI Tag) and ODOP benchmark excellence.`;
+      shortDescription = C.note || C.coverLine || `Authentic ${rawName} conforming to certified Geographical Indication (GI Tag) and ODOP benchmark excellence.`;
     }
 
     const colour = v.color || v.colour || '';
@@ -913,9 +913,9 @@ export async function buildCatalogue({
   };
 
   const pgs = sel.mod.render(themedSel, ctx);
-  if (includeQr && qrs.length > 0) {
+  if (includeQr) {
     const selWithTheme = Object.assign({}, sel, { theme: mergedTheme });
-    const qp = qrPageHtml(info, selWithTheme, qrs, themeOverride ? null : colorOverride);
+    const qp = qrPageHtml(info, selWithTheme, qrs, null);
     if (qp) pgs.push(qp);
   }
 

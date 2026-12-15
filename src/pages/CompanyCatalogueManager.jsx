@@ -1709,8 +1709,8 @@ export default function CompanyCatalogueManager() {
                 <th>SKU</th>
                 <th>Product Name</th>
                 <th>Category</th>
-                <th>Selling Price</th>
                 <th>MRP</th>
+                <th>Artisan Price</th>
                 <th>Inventory</th>
                 <th style={{ textAlign: "right" }}>Actions</th>
               </tr>
@@ -1892,12 +1892,12 @@ export default function CompanyCatalogueManager() {
                       </td>
                       <td>
                         <span style={{ fontWeight: 800, color: "var(--text-primary)", fontSize: "0.95rem" }}>
-                          ₹{p.price?.toLocaleString?.() || p.price}{p.unit ? ` / ${p.unit}` : ""}
+                          ₹{(Number(p.mrp) > 0 ? Number(p.mrp) : (Number(p.price) || 0)).toLocaleString()}{p.unit ? ` / ${p.unit}` : ""}
                         </span>
                       </td>
                       <td>
-                        <span style={{ color: "var(--text-muted)", textDecoration: "line-through", fontSize: "0.85rem" }}>
-                          {p.mrp ? `₹${p.mrp}` : "-"}
+                        <span style={{ color: "var(--text-secondary)", fontWeight: 600, fontSize: "0.85rem" }}>
+                          {p.price ? `₹${Number(p.price).toLocaleString()}` : "-"}
                         </span>
                       </td>
                       <td>

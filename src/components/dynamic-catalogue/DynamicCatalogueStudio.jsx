@@ -1893,12 +1893,25 @@ export default function DynamicCatalogueStudio({
         customQrList: activeQrList
       });
 
+      // Keep cover, visual/image pages, and QR/contact pages; omit text-only info pages
+      let orderedPages = Array.isArray(result.pages) ? result.pages : [];
+      if (orderedPages.length > 2 && result.sel?.fam !== 'kotadoria') {
+        const cover = orderedPages[0];
+        const rest = orderedPages.slice(1);
+        const hasVisualOrQr = (html) =>
+          /<img\b/i.test(html) ||
+          /background-image\s*:\s*url\(/i.test(html) ||
+          /Scan\s*&amp;\s*Connect|Scan\s*&\s*Connect/i.test(html);
+        const visualPages = rest.filter(hasVisualOrQr);
+        orderedPages = [cover, ...visualPages];
+      }
+
       setCurrentSel(result.sel);
-      setPagesHtml(result.pages);
+      setPagesHtml(orderedPages);
       setCatalogInfo(result.info);
 
       setTimeout(() => {
-        renderPagesToHost(result.pages, result.sel);
+        renderPagesToHost(orderedPages, result.sel);
       }, 50);
 
       window.renderDynamicCatalogue = () => compileCatalogue(true);
@@ -2007,8 +2020,23 @@ export default function DynamicCatalogueStudio({
   // Compile on template, color, products, company, or QR toggle change
   const themeKey = themeOverride ? `${themeOverride.bg || ""}|${themeOverride.acc || ""}|${themeOverride.dark || ""}` : "";
   useEffect(() => {
+    if (previewHostRef.current && themeOverride) {
+      const el = previewHostRef.current;
+      if (themeOverride.bg) {
+        el.style.setProperty("--bg", themeOverride.bg);
+        el.style.setProperty("--page-bg", themeOverride.bg);
+      }
+      if (themeOverride.acc) {
+        el.style.setProperty("--acc", themeOverride.acc);
+        el.style.setProperty("--accent", themeOverride.acc);
+      }
+      if (themeOverride.dark) {
+        el.style.setProperty("--dark", themeOverride.dark);
+        el.style.setProperty("--ink", themeOverride.dark);
+      }
+    }
     compileCatalogue();
-  }, [selectedUid, colorOverride, themeKey, activeProducts?.length, activeCompany?._id, activeCompany?.name, includeQr]);
+  }, [selectedUid, colorOverride, themeKey, activeProducts?.length, activeCompany?._id, activeCompany?.name, includeQr, activeQrList?.length]);
 
   // Instantly re-scale DOM page cards on zoom changes
   useEffect(() => {
