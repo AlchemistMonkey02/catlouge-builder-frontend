@@ -21,7 +21,7 @@ const TEMPLATES = [
   {
     id: 'garlic-1',
     cat: 'Garlic Specialty',
-    name: 'Farm Fresh Organic Harvest',
+    name: 'Khet Se Taaza Lahsun',
     desc: 'Emerald green & warm soil gold, fresh bulb hero, sizing scale 40-60mm, nutrient profile',
     theme: th('Organic Earth & Gold', '#fbfbf7', '#1a2e1f', '#4d6352', '#2d6a4f', '#1b4332', '#edf5ef', '#d3e2d6', '#f0fdf4'),
     hf: "'Playfair Display', serif",
@@ -31,7 +31,7 @@ const TEMPLATES = [
   {
     id: 'garlic-2',
     cat: 'Garlic Specialty',
-    name: 'Export-Grade Bulb Specification',
+    name: 'Export Grade Lahsun Details',
     desc: 'Sleek agro-export dossier, diameter grading A/B/C, mesh bag packaging, phytosanitary standards',
     theme: th('Agro Export Navy & Amber', '#f8fafc', '#0f172a', '#475569', '#d97706', '#1e293b', '#f1f5f9', '#e2e8f0', '#ffffff'),
     hf: "'Outfit', sans-serif",
@@ -41,7 +41,7 @@ const TEMPLATES = [
   {
     id: 'garlic-3',
     cat: 'Garlic Specialty',
-    name: 'Pure Cloves & Dehydrated Flakes',
+    name: 'Chhili Kaliyan aur Sukhe Flakes',
     desc: 'Terracotta kitchen warmth, peeled cloves, dehydrated flakes, minced paste food service',
     theme: th('Warm Terracotta & Ivory', '#fef8f4', '#291811', '#785647', '#b45309', '#632c12', '#fae8dc', '#ecd0be', '#fffbeb'),
     hf: "'Cormorant Garamond', serif",
@@ -51,7 +51,7 @@ const TEMPLATES = [
   {
     id: 'garlic-4',
     cat: 'Garlic Specialty',
-    name: 'B2B Commodity Wholesale Matrix',
+    name: 'B2B Wholesale Lahsun Rate',
     desc: 'High-density pricing grid, 20ft/40ft reefer container volume, moisture metrics & cold logistics',
     theme: th('Commercial Slate & Jade', '#f4f6f8', '#111827', '#4b5563', '#059669', '#1f2937', '#e5e7eb', '#d1d5db', '#ffffff'),
     hf: "'Outfit', sans-serif",
@@ -61,7 +61,7 @@ const TEMPLATES = [
   {
     id: 'garlic-5',
     cat: 'Garlic Specialty',
-    name: 'Heritage Farm Provenance',
+    name: 'Baran Kisanon Ki Pehchaan',
     desc: 'Story of soil health, pesticide-free verification, farmer collective, seasonal harvest calendar',
     theme: th('Rustic Sage & Raw Cotton', '#f5f7f2', '#222920', '#546150', '#52796f', '#2f3e35', '#e3ebd9', '#c9d9bd', '#f4fbf0'),
     hf: "'Playfair Display', serif",
@@ -71,7 +71,7 @@ const TEMPLATES = [
   {
     id: 'garlic-6',
     cat: 'Garlic Specialty',
-    name: 'Gourmet Black Garlic & Derivatives',
+    name: 'Black Garlic aur Powder',
     desc: 'Deep obsidian luxury spread, aged black garlic cloves, cold-pressed oil, health allicin potency',
     theme: th('Obsidian & Antique Brass', '#121417', '#f1f5f9', '#94a3b8', '#d4af37', '#090a0c', '#1e232a', '#2d3748', '#ffffff'),
     hf: "'Cinzel', serif",
@@ -81,7 +81,7 @@ const TEMPLATES = [
   {
     id: 'garlic-7',
     cat: 'Garlic Specialty',
-    name: 'Global Cold-Chain Export Catalogue',
+    name: 'Lahsun Export Catalogue',
     desc: 'Deep marine export catalogue, temperature control 0°C to -2°C, HS 07032000, sea logistics',
     theme: th('Marine Blue & Pure White', '#f0f4f8', '#0b192c', '#334155', '#0284c7', '#081729', '#e0e8f0', '#cbd5e1', '#ffffff'),
     hf: "'Outfit', sans-serif",
@@ -91,7 +91,7 @@ const TEMPLATES = [
   {
     id: 'garlic-8',
     cat: 'Garlic Specialty',
-    name: 'Artisanal Producers Showcase',
+    name: 'Kisan aur Mandi Showcase',
     desc: 'Modern grower collective, braided garlic bunches, direct farm pricing, sustainable agricultural cycle',
     theme: th('Warm Olive & Terracotta', '#f9f8f3', '#1e2417', '#5a634e', '#c2410c', '#39422b', '#eae8dc', '#dad6c3', '#fefcf8'),
     hf: "'Playfair Display', serif",

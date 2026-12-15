@@ -246,7 +246,7 @@ export function getDefaultProductForm(fam, company) {
       description: "Fine-textured natural Rajasthan sandstone quarried for high mechanical strength, weather resistance, and natural thermal insulation.",
       shortDescription: "Calibrated Architectural Sandstone",
       keyFeatures: [
-        "Non-porous, naturally cool underfoot, and non-slip surface in wet conditions",
+        "Garmiyon mein thanda aur geeli jagah par phisalne se bachane wala natural patthar",
         "High compressive strength (> 110 MPa) with exceptional weather durability",
         "100% natural quarried stone; zero artificial pigments, wax, or chemical resins",
         "Uniformly calibrated thickness for rapid, level onsite installation",
@@ -291,7 +291,7 @@ export function getDefaultProductForm(fam, company) {
       description: "Fine-grained natural indurated limestone quarried in Ramganj Mandi. Gauged to uniform thickness with machine-cut edges for seamless, wear-resistant commercial flooring.",
       shortDescription: "Premium Polished Kota Stone Limestone",
       keyFeatures: [
-        "Non-porous, naturally cool underfoot, and non-slip surface in wet conditions",
+        "Garmiyon mein thanda aur geeli jagah par phisalne se bachane wala natural patthar",
         "High compressive strength (> 110 MPa) with exceptional abrasion resistance",
         "100% natural quarried stone; zero artificial pigments, wax, or chemical resins",
         "Uniformly gauged thickness for rapid, level onsite installation",

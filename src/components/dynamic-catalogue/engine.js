@@ -630,7 +630,7 @@ export function qrPageHtml(info, sel, qrList, colorOverride) {
       <div style="font:600 12px/1 Montserrat,sans-serif;letter-spacing:5px;text-transform:uppercase;color:${acc}">Scan &amp; Connect</div>
       <div style="font:600 ${land ? 32 : 42}px/1.15 'Cormorant Garamond',serif;margin-top:${land ? 10 : 16}px">${esc(info.ent)}</div>
       <div style="width:56px;height:2px;background:${acc};margin:${land ? 10 : 16}px auto"></div>
-      <div style="font:400 ${land ? 13 : 14}px/1.6 Montserrat,sans-serif;color:${mut};max-width:560px;margin:0 auto">Point your smartphone camera at any QR code to open our direct digital profile, view catalogues and place orders.</div>
+      <div style="font:400 ${land ? 13 : 14}px/1.6 Montserrat,sans-serif;color:${mut};max-width:560px;margin:0 auto">Apne phone ke camera se kisi bhi QR code ko scan karke hamara digital profile dekhein, catalogue dekhein aur seedha order karein.</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:${gap}px;width:${per * cardW + (per - 1) * gap}px;margin:${land ? 20 : 36}px auto 0">${cards}</div>
     <div style="position:absolute;left:56px;right:56px;bottom:${land ? 20 : 36}px;text-align:center;font:400 12px/1.5 Montserrat,sans-serif;color:${mut}">${contact}</div></div>`;

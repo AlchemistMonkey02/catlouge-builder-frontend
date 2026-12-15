@@ -21,7 +21,7 @@ const TEMPLATES = [
   {
     id: 'ss-1',
     cat: 'Sand Stone Specialty',
-    name: 'Royal Jodhpur Desert Gold Heritage',
+    name: 'Jodhpur Desert Gold Heritage',
     desc: 'Warm golden ochre, palace facades, hand-carved arches, heritage temple architecture',
     theme: th('Desert Gold & Regal Sand', '#fcf8f0', '#2d2013', '#6e543c', '#c27803', '#4a2c0f', '#f4ebd8', '#e2cfaf', '#fffdf9'),
     hf: "'Playfair Display', serif",
@@ -31,7 +31,7 @@ const TEMPLATES = [
   {
     id: 'ss-2',
     cat: 'Sand Stone Specialty',
-    name: 'Rainbow & Teakwood Exotic Veined Slabs',
+    name: 'Rainbow aur Teakwood Slabs',
     desc: 'Vibrant natural swirl patterns, bookmatched luxury feature walls, high-honed & polished finishes',
     theme: th('Teakwood Brown & Crimson', '#fbf5f2', '#311910', '#76493b', '#b91c1c', '#4a1506', '#f6e7e1', '#e8cec3', '#ffffff'),
     hf: "'Cormorant Garamond', serif",
@@ -41,7 +41,7 @@ const TEMPLATES = [
   {
     id: 'ss-3',
     cat: 'Sand Stone Specialty',
-    name: 'Dholpur Beige & Crimson Facade Cladding',
+    name: 'Dholpur Beige aur Laal Cladding',
     desc: 'Classic imperial beige & red stone, ventilated wall cladding, freeze-thaw certified durability',
     theme: th('Imperial Dholpur Cream', '#fdfbf7', '#252119', '#63594b', '#9a3412', '#3c2415', '#f2ece0', '#ddd2be', '#ffffff'),
     hf: "'Outfit', sans-serif",
@@ -51,7 +51,7 @@ const TEMPLATES = [
   {
     id: 'ss-4',
     cat: 'Sand Stone Specialty',
-    name: 'Hand-Chiseled Rustic Rockface & Strips',
+    name: 'Haath se Kata Rockface Patthar',
     desc: 'Natural split textured rockface, dry-stacked boundary masonry, rustic luxury resort aesthetic',
     theme: th('Rustic Ochre & Slate', '#f7f6f2', '#21241f', '#585c54', '#78350f', '#363a32', '#e8e7de', '#cfcec2', '#ffffff'),
     hf: "'Playfair Display', serif",
@@ -61,7 +61,7 @@ const TEMPLATES = [
   {
     id: 'ss-5',
     cat: 'Sand Stone Specialty',
-    name: 'Calibrated Patio Flagstones & Pool Coping',
+    name: 'Patio Flagstones aur Poolside Stone',
     desc: 'Precision sawn patio paving, tumbled edges, bullnose pool copings, anti-slip water resistant',
     theme: th('Warm Sand & Mediterranean', '#f9f7f4', '#1f2421', '#545c57', '#0284c7', '#1b3b36', '#e7edea', '#cad6d0', '#ffffff'),
     hf: "'Inter', sans-serif",
@@ -71,7 +71,7 @@ const TEMPLATES = [
   {
     id: 'ss-6',
     cat: 'Sand Stone Specialty',
-    name: 'Monolithic Landscape Steps & Cobbles',
+    name: 'Garden Steps aur Cobbles',
     desc: 'Solid quarry-cut steps, garden walkways, heavy vehicular driveway cobbles, timeless landscape',
     theme: th('Earth Stone & Forest', '#f5f7f3', '#1c2419', '#4d5947', '#15803d', '#283824', '#e2ebd9', '#c4d7b7', '#ffffff'),
     hf: "'Outfit', sans-serif",
@@ -81,7 +81,7 @@ const TEMPLATES = [
   {
     id: 'ss-7',
     cat: 'Sand Stone Specialty',
-    name: 'Artisanal Jali Screens, Fountains & Brackets',
+    name: 'Stone Jali, Fountain aur Carving',
     desc: 'High-intricacy CNC & hand-carved stone screens, fountains, pillar capitals, balustrades',
     theme: th('Palatial Sand & Amber', '#fcf6ec', '#322214', '#79583b', '#d97706', '#52341b', '#fae9d0', '#e9cba3', '#ffffff'),
     hf: "'Cinzel', serif",
@@ -91,7 +91,7 @@ const TEMPLATES = [
   {
     id: 'ss-8',
     cat: 'Sand Stone Specialty',
-    name: 'International Stone Export & Technical Dossier',
+    name: 'Sandstone Export Catalogue',
     desc: 'Global architectural dossier, ASTM C616 standard, sea-worthy wooden crate packing, density metrics',
     theme: th('Global Marine Slate', '#f3f6f9', '#0f172a', '#475569', '#2563eb', '#1e293b', '#e2e8f0', '#cbd5e1', '#ffffff'),
     hf: "'Outfit', sans-serif",

@@ -34,7 +34,7 @@ const TEMPLATES = [
   {
     id: 'ks-b1',
     cat: 'Kota Stone Specialty',
-    name: 'Classic Architectural Brochure',
+    name: 'Classic Building Catalogue',
     desc: 'Geometric diagonal cuts, swatch matrices, surface finishes & application layouts',
     theme: th('Sage Olive', '#edeee6', '#22251e', '#656a5a', '#8a8a55', '#4e5230', '#e0e2d6', '#cfd2c1', '#f1f2e8'),
     hf: "'Playfair Display', serif",
@@ -44,7 +44,7 @@ const TEMPLATES = [
   {
     id: 'ks-b2',
     cat: 'Kota Stone Specialty',
-    name: 'Mirror Polish & Leather Finish Suite',
+    name: 'Mirror Polish aur Leather Finish',
     desc: 'Deep greenish-blue tones, high-reflectivity mirror polish vs tactile leather texture dossier',
     theme: th('Obsidian & Blue-Green Limestone', '#10171d', '#f1f5f9', '#94a3b8', '#0ea5e9', '#082f49', '#1e293b', '#334155', '#ffffff'),
     hf: "'Cinzel', serif",
@@ -54,7 +54,7 @@ const TEMPLATES = [
   {
     id: 'ks-b3',
     cat: 'Kota Stone Specialty',
-    name: 'Warm Terracotta Courtyard Brochure',
+    name: 'Terracotta Aangan aur Flooring',
     desc: 'Warm earthy sand tones, heritage courtyard paving, natural non-slip corridors',
     theme: th('Warm Sand & Terracotta', '#f3ece0', '#2c241d', '#7a6b5c', '#b0643d', '#6b3d28', '#e8dcc8', '#d8c9ae', '#f7efe2'),
     hf: "'Playfair Display', serif",
@@ -64,7 +64,7 @@ const TEMPLATES = [
   {
     id: 'ks-b4',
     cat: 'Kota Stone Specialty',
-    name: 'Heavy Commercial Traffic Paving Matrix',
+    name: 'Commercial Flooring aur Paving',
     desc: 'High compressive strength 140 MPa, metro station & public infrastructure durability spec',
     theme: th('Commercial Slate & Teal', '#f1f5f9', '#0f172a', '#475569', '#0d9488', '#134e4a', '#e2e8f0', '#cbd5e1', '#ffffff'),
     hf: "'Outfit', sans-serif",
@@ -74,7 +74,7 @@ const TEMPLATES = [
   {
     id: 'ks-b5',
     cat: 'Kota Stone Specialty',
-    name: 'Luxury Villa Landscaping & Pool Coping',
+    name: 'Villa Garden aur Poolside Stone',
     desc: 'Natural cleft, anti-skid wet grip, exterior landscaping stepped pathway monograph',
     theme: th('Forest Green & Natural Jade', '#f4f7f4', '#172317', '#4b5e4b', '#15803d', '#14532d', '#e1eae1', '#c7d7c7', '#ffffff'),
     hf: "'Playfair Display', serif",
@@ -84,7 +84,7 @@ const TEMPLATES = [
   {
     id: 'ks-b6',
     cat: 'Kota Stone Specialty',
-    name: 'Dimensional Slabs & Wall Cladding Dossier',
+    name: 'Slabs aur Deewar Cladding',
     desc: 'Precision calibrated 18-25mm thickness, ventilated facade brackets & interior accent walls',
     theme: th('Graphite & Pearl White', '#f8fafc', '#18181b', '#52525b', '#3b82f6', '#27272a', '#e4e4e7', '#d4d4d8', '#ffffff'),
     hf: "'Outfit', sans-serif",
@@ -94,7 +94,7 @@ const TEMPLATES = [
   {
     id: 'ks-b7',
     cat: 'Kota Stone Specialty',
-    name: 'Fortress Chequer & Hand-Cut Cobbles',
+    name: 'Chequer aur Hand-Cut Cobbles',
     desc: 'Heavy vehicle driveways, traditional chequered grip ramps, river-washed rustic cobblestones',
     theme: th('Rustic Basalt & Earth Ochre', '#f6f4ee', '#26221c', '#60584c', '#b45309', '#451a03', '#ebe5d8', '#d5cbba', '#ffffff'),
     hf: "'Cinzel', serif",
@@ -104,7 +104,7 @@ const TEMPLATES = [
   {
     id: 'ks-b8',
     cat: 'Kota Stone Specialty',
-    name: 'Global Limestone Export Dossier',
+    name: 'Kota Stone Export Catalogue',
     desc: 'International ocean container loading matrix, seaworthy fumigated wooden bundles, export pallet payload',
     theme: th('Maritime Export Slate', '#f0f4f8', '#0b192c', '#334155', '#0284c7', '#081729', '#e0e8f0', '#cbd5e1', '#ffffff'),
     hf: "'Outfit', sans-serif",
@@ -452,8 +452,8 @@ function t5_products(c, no, slice, pageIdx, totalPages) {
   return `
     ${head(c, `MONOLITHIC POOL SURROUNDS (${pageIdx}/${totalPages})`, no)}
     <div class="ks1-head">
-      <h2>Non-Slip Pool Coping &amp; Wet Area Pavers</h2>
-      <p>Micro-textured slip-resistant limestone safe for barefoot moisture exposure</p>
+      <h2>Poolside aur Wet Area Ke Liye Non-Slip Stone</h2>
+      <p>Halki texture wala natural patthar, geeli jagah par phisalne se bachata hai</p>
     </div>
     <div class="ks-odop-grid">
       ${slice.map((it, idx) => renderKotaStoneProductCard(it, idx, c, 'pol')).join('')}

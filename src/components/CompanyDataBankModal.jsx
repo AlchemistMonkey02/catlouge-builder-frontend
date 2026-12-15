@@ -167,7 +167,7 @@ export function getCategoryDataBankConfig(company) {
       paragraphTextPlaceholder:
         "Enter detailed copy about stone extraction, water absorption, or compressive strength...",
       highlightPlaceholder:
-        "e.g. Non-porous, naturally cool underfoot, and non-slip surface in wet conditions",
+        "e.g. Garmiyon mein thanda aur geeli jagah par phisalne se bachane wala natural patthar",
     },
 
     sandstone: {

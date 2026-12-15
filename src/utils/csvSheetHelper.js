@@ -1226,7 +1226,7 @@ export function parseProductCatalogueCsv(csvText, categoryFamily = "general", co
     const description = (
       row.description ||
       row.details ||
-      `${name} — Authentic ${category} offering verified quality standards and reliable dispatch.`
+      `${name} - ${category} ki behtareen quality aur seedha manufacturer se supply.`
     ).trim();
 
     let imageUrl = (row.image_url || row.image || row.photo || "").trim();
@@ -1408,11 +1408,11 @@ export const ALL_CATEGORY_SAMPLE_SHEETS = {
   kotastone: [
     {
       sheetNumber: 1,
-      title: "Mirror Polished Blue Flooring",
+      title: "Mirror Polish Blue Flooring",
       filename: "02_Kota_Stone_Sheet1_Mirror_Polished_Blue_Catalogue.csv",
       type: "products",
       badge: "Flooring Slabs",
-      description: "5 Mirror-finish commercial stone slabs (600x600, 1200x600, Calibrated)",
+      description: "5 Chamakdar mirror-finish stone slabs (600x600, 1200x600)",
     },
     {
       sheetNumber: 2,
@@ -1420,7 +1420,7 @@ export const ALL_CATEGORY_SAMPLE_SHEETS = {
       filename: "02_Kota_Stone_Sheet2_Honed_Satin_Green_Catalogue.csv",
       type: "products",
       badge: "Honed / Leather",
-      description: "5 Matte honed & leathered green limestone tiles for interiors & steps",
+      description: "5 Smooth matte green limestone tiles, ghar aur seedhiyon ke liye",
     },
     {
       sheetNumber: 3,
@@ -1428,7 +1428,7 @@ export const ALL_CATEGORY_SAMPLE_SHEETS = {
       filename: "02_Kota_Stone_Sheet3_Rough_Split_Paving_Catalogue.csv",
       type: "products",
       badge: "Exterior Paver",
-      description: "5 Natural split heavy pavers & cobbles for exterior driveways & ramps",
+      description: "5 Natural split heavy pavers aur cobbles, bahar driveway ke liye",
     },
     {
       sheetNumber: 4,
@@ -1436,11 +1436,11 @@ export const ALL_CATEGORY_SAMPLE_SHEETS = {
       filename: "02_Kota_Stone_Sheet4_Yellow_Brown_Heritage_Catalogue.csv",
       type: "products",
       badge: "Heritage Earth",
-      description: "5 Golden brown calibrated stones & cobblestones for courtyards",
+      description: "5 Sunehre brown calibrated patthar aur cobbles, aangan ke liye",
     },
     {
       sheetNumber: 5,
-      title: "Kota Stone Data Bank (Specs & Copy)",
+      title: "Kota Stone Data Bank (Jaankari aur Copy)",
       filename: "02_Kota_Stone_Sheet5_DataBank_Specifications.csv",
       type: "databank",
       badge: "Data Bank",
