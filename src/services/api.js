@@ -43,6 +43,9 @@ api.get = (url, config = {}) => {
   }
   const req = rawGet(url, config)
     .then((res) => {
+      if (getCache.size >= 200) {
+        getCache.delete(getCache.keys().next().value);
+      }
       getCache.set(key, { ts: Date.now(), res });
       return res;
     })
@@ -419,6 +422,11 @@ export const updateOrganizationProfile = async (payload) => {
 // --- MULTI-COMPANY BRAND PROFILES ---
 export const fetchCompanies = async () => {
   const { data } = await api.get(API_ENDPOINTS.COMPANIES.BASE);
+  return data;
+};
+
+export const fetchCompanyById = async (id) => {
+  const { data } = await api.get(API_ENDPOINTS.COMPANIES.BY_ID(id));
   return data;
 };
 

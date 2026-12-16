@@ -840,7 +840,12 @@ export async function buildCatalogue({
   const rawDigits = String(mobile || '').replace(/\D/g, '');
   const cleanMobile = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
   const waUrl = cleanMobile ? `https://wa.me/${cleanMobile}` : '';
-  const partALink = (company && company.qrLinks && (company.qrLinks.businessProfile || company.qrLinks.whatsapp || company.qrLinks.website)) || waUrl || website || 'https://www.catlouge.geoplanetsolution.com';
+  const autoCompanyProfileUrl = (company && company._id && typeof window !== 'undefined')
+    ? `${window.location.origin}/company-profile/${company._id}`
+    : '';
+  const savedBp = company?.qrLinks?.businessProfile || '';
+  const resolvedBp = (savedBp && !savedBp.includes('/pdf-generator')) ? savedBp : autoCompanyProfileUrl;
+  const partALink = resolvedBp || company?.qrLinks?.whatsapp || company?.qrLinks?.website || waUrl || website || 'https://www.catlouge.geoplanetsolution.com';
   const primaryQr = await qrDataUrl(partALink);
 
   const info = {

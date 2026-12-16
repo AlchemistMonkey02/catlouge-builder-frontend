@@ -997,9 +997,13 @@ export default function CompanyCatalogueManager() {
   const loadCompanyAndProducts = async () => {
     try {
       setLoading(true);
+      const prodParams =
+        companyId && /^[0-9a-fA-F]{24}$/.test(String(companyId))
+          ? { companyId, limit: 200 }
+          : { limit: 500 };
       const [compRes, prodRes] = await Promise.all([
         fetchCompanies().catch((err) => ({ data: [] })),
-        fetchCatalogueProducts({ limit: 500 }).catch((err) => ({ data: { products: [] } })),
+        fetchCatalogueProducts(prodParams).catch((err) => ({ data: { products: [] } })),
       ]);
 
       let targetCompany = null;
@@ -1031,21 +1035,19 @@ export default function CompanyCatalogueManager() {
         }
 
         // Match products belonging strictly to this company from server API
-        let compProducts = prods.filter(
-          (p) =>
-            (String(p.companyId) === String(targetCompany._id) ||
-              (p.brand &&
-                targetCompany.name &&
-                p.brand.toLowerCase() === targetCompany.name.toLowerCase()) ||
-              (p.companyName &&
-                targetCompany.name &&
-                p.companyName.toLowerCase() === targetCompany.name.toLowerCase()))
-        );
-
-        // If no products matched by ID or name, match compatible products
-        if (compProducts.length === 0) {
-          compProducts = prods.filter((p) => isProductCompatibleWithFamily(p, fam));
-        }
+        let compProducts = prods.filter((p) => {
+          if (p.companyId) {
+            return String(p.companyId) === String(targetCompany._id);
+          }
+          return (
+            (p.brand &&
+              targetCompany.name &&
+              p.brand.toLowerCase() === targetCompany.name.toLowerCase()) ||
+            (p.companyName &&
+              targetCompany.name &&
+              p.companyName.toLowerCase() === targetCompany.name.toLowerCase())
+          );
+        });
 
         // Guarantee every product has an authentic, high-definition image resolved
         compProducts = compProducts.map((p, idx) => ({

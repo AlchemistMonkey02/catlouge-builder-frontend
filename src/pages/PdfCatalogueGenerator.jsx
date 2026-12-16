@@ -640,10 +640,13 @@ export default function PdfCatalogueGenerator() {
     const webDefault = comp.contact?.website || famWebsiteMap[fam] || "https://www.odopindia.gov.in";
     const locDefault = `https://maps.google.com/?q=${encodeURIComponent(comp.contact?.address || comp.name || "Bangalore")}`;
     const instaDefault = comp.qrLinks?.instagram || `https://instagram.com/${(comp.name || "company").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
-    const profileDefault = comp.qrLinks?.businessProfile || `${window.location.origin}/pdf-generator?companyId=${comp._id}`;
+    const savedBp = comp.qrLinks?.businessProfile || "";
+    const profileDefault = (savedBp && !savedBp.includes("/pdf-generator"))
+      ? savedBp
+      : `${window.location.origin}/company-profile/${comp._id}`;
 
     const effectiveLinks = overrideLinks || {
-      businessProfile: comp.qrLinks?.businessProfile || profileDefault,
+      businessProfile: profileDefault,
       whatsapp: comp.qrLinks?.whatsapp || waDefault,
       website: comp.qrLinks?.website || webDefault,
       location: comp.qrLinks?.location || locDefault,

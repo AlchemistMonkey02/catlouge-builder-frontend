@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react";
+import React, { Component, Suspense, lazy, useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ToastHost from "./components/ToastHost";
@@ -25,18 +25,65 @@ const AiProductStudio = lazy(() => import("./pages/AiProductStudio"));
 const Products = lazy(() => import("./pages/Products"));
 const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 const LiveCatalogueViewer = lazy(() => import("./pages/LiveCatalogueViewer"));
+const CompanyProfilePage = lazy(() => import("./pages/CompanyProfilePage"));
 const Profile = lazy(() => import("./pages/Profile"));
 
 function RouteFallback() {
   return <SkeletonLoader cards={3} />;
 }
 
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || "Something went wrong" };
+  }
+
+  componentDidCatch(error) {
+    console.error("AppErrorBoundary caught:", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ minHeight: "70vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "24px", textAlign: "center" }}>
+          <h2 style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0f172a", marginBottom: "8px" }}>
+            Page Load Error
+          </h2>
+          <p style={{ fontSize: "0.9rem", color: "#64748b", maxWidth: "420px", marginBottom: "16px" }}>
+            {this.state.message}
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => window.location.reload()}
+          >
+            Reload App
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function RequireAuth({ children }) {
-  const isLoggedIn = localStorage.getItem("admin_logged_in") === "true";
+  const isLoggedIn = localStorage.getItem("admin_logged_in") === "true" && Boolean(localStorage.getItem("token"));
   if (!isLoggedIn) {
     return <Navigate to="/login" replace />;
   }
   return children;
+}
+
+function GuestOnlyLogin() {
+  const isLoggedIn = localStorage.getItem("admin_logged_in") === "true" && Boolean(localStorage.getItem("token"));
+  if (isLoggedIn) {
+    return <Navigate to="/companies" replace />;
+  }
+  return <AdminLogin />;
 }
 
 function HomeRoute() {
@@ -44,7 +91,7 @@ function HomeRoute() {
     typeof window !== "undefined" &&
     (window.innerWidth <= 768 || Boolean(window.ReactNativeWebView));
   if (isMobileOrApp) {
-    const isLoggedIn = localStorage.getItem("admin_logged_in") === "true";
+    const isLoggedIn = localStorage.getItem("admin_logged_in") === "true" && Boolean(localStorage.getItem("token"));
     return <Navigate to={isLoggedIn ? "/companies" : "/login"} replace />;
   }
   return <LandingPage />;
@@ -52,7 +99,17 @@ function HomeRoute() {
 
 export default function App() {
   const location = useLocation();
-  const isLiveViewer = /^\/(c|live|catalogues)\//i.test(location.pathname);
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.ReactNativeWebView?.postMessage) {
+      const raf = window.requestAnimationFrame(() => {
+        try {
+          window.ReactNativeWebView.postMessage(JSON.stringify({ type: "APP_READY", path: location.pathname }));
+        } catch (_) {}
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, [location.pathname]);
+  const isLiveViewer = /^\/(c|live|catalogues|company-profile)\//i.test(location.pathname);
   const isLoginPage = location.pathname === "/login";
   const isLandingPage = location.pathname === "/";
   const isSelectCategory = location.pathname === "/select-category";
@@ -62,16 +119,18 @@ export default function App() {
     <div className={`app-container ${isLiveViewer ? "live-viewer-active" : ""}`} style={isLiveViewer ? { minHeight: "100vh", height: "100vh", overflow: "hidden" } : undefined}>
       <ToastHost />
       {!hideChrome && <Navbar />}
+      <AppErrorBoundary>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-        {/* Public Digital Live Catalogue Viewer (Accessible to anyone via share link) */}
+        {/* Public Digital Live Catalogue & Company Profile Viewers (Accessible to anyone via share link) */}
         <Route path="/c/:id" element={<LiveCatalogueViewer />} />
         <Route path="/live/:id" element={<LiveCatalogueViewer />} />
         <Route path="/catalogues/:id" element={<LiveCatalogueViewer />} />
+        <Route path="/company-profile/:id" element={<CompanyProfilePage />} />
 
         {/* Core Direct Workflow: Landing (desktop) / Login (mobile) -> Companies -> Add Products -> Generate PDF */}
         <Route path="/" element={<HomeRoute />} />
-        <Route path="/login" element={<AdminLogin />} />
+        <Route path="/login" element={<GuestOnlyLogin />} />
         <Route path="/select-category" element={<RequireAuth><SelectCategory /></RequireAuth>} />
         <Route path="/companies" element={<RequireAuth><CompanyManager /></RequireAuth>} />
         <Route path="/companies/:companyId/catalogue" element={<RequireAuth><CompanyCatalogueManager /></RequireAuth>} />
@@ -97,6 +156,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </AppErrorBoundary>
       {!hideChrome && (
         <footer
           className="no-print hide-on-mobile"

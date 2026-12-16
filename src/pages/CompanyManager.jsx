@@ -309,7 +309,13 @@ export default function CompanyManager() {
         }, 600);
       } else {
         const res = await createCompanyProfile(formData);
-        const serverData = (res && res.data) ? res.data : { ...formData, _id: "comp_" + Date.now() };
+        let serverData = (res && res.data) ? res.data : { ...formData, _id: "comp_" + Date.now() };
+        if (serverData._id && !String(serverData._id).startsWith("comp_") && !serverData.qrLinks?.businessProfile) {
+          const autoProfileUrl = `${window.location.origin}/company-profile/${serverData._id}`;
+          const updatedQr = { ...(serverData.qrLinks || {}), businessProfile: autoProfileUrl };
+          serverData = { ...serverData, qrLinks: updatedQr };
+          updateCompanyProfile(serverData._id, { qrLinks: updatedQr }).catch(() => {});
+        }
         setCompanies((prev) => [serverData, ...prev]);
         setSaveSuccess(true);
         setTimeout(() => {
@@ -585,6 +591,34 @@ export default function CompanyManager() {
       {loading && companies.length === 0 && (
         <div style={{ textAlign: "center", padding: "3rem", color: "var(--text-muted)" }}>
           Loading company profiles...
+        </div>
+      )}
+
+      {/* Empty State when no companies exist */}
+      {!loading && companies.length === 0 && (
+        <div
+          className="card"
+          style={{
+            textAlign: "center",
+            padding: "3.5rem 2rem",
+            color: "var(--text-muted)",
+          }}
+        >
+          <Building2 size={42} style={{ margin: "0 auto 0.85rem", opacity: 0.45 }} />
+          <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "0.35rem" }}>
+            No company profiles
+          </h3>
+          <p style={{ fontSize: "0.9rem", marginBottom: "1.25rem" }}>
+            Abhi koi company profile nahi bani hai. Shuru karne ke liye apni pehli company profile banayein.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={openCreateModal}
+            style={{ fontSize: "0.92rem", fontWeight: 700, padding: "0.7rem 1.35rem" }}
+          >
+            <Plus size={17} /> Create New Company Profile
+          </button>
         </div>
       )}
 

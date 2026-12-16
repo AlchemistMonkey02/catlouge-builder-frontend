@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sparkles, ArrowRight, Lock, Mail, User, Phone } from "lucide-react";
 import api from "../services/api";
@@ -15,6 +15,13 @@ export default function AdminLogin({ onLoginSuccess }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const isLoggedIn = localStorage.getItem("admin_logged_in") === "true" && Boolean(localStorage.getItem("token"));
+    if (isLoggedIn) {
+      navigate("/companies", { replace: true });
+    }
+  }, [navigate]);
 
   const saveSessionAndRedirect = (userData, isNewSignup = false) => {
     localStorage.setItem("token", userData.token);
