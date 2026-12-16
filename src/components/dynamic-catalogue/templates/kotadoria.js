@@ -39,7 +39,7 @@ const getCoverImg = (items, ctx) => {
 };
 
 const coverImgTag = (src) => src
-  ? `<img src="${E(src)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;background:#fff;" onerror="this.style.display='none'" />`
+  ? `<img src="${E(src)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:2;" onerror="this.style.display='none'" />`
   : '';
 
 const coverFallbackHtml = (brand, district, fg = '#d4a457') =>
@@ -306,7 +306,7 @@ const CSS = `
 .catt-em.cp .tags { display: flex; gap: 2mm; flex-wrap: wrap; }
 .catt-em.cp .tags span { border: 1px solid var(--ink); font-size: 7.5pt; padding: 1mm 3mm; border-radius: 99px; }
 .catt-em.cp .mosaic { display: grid; grid-template-columns: 1.8fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3mm; min-height: 115mm; }
-.catt-em.cp .m { border-radius: 2mm; position: relative; overflow: hidden; background-color: #ffffff; border: 1px solid #e5d7c0; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.catt-em.cp .m { border-radius: 2mm; position: relative; overflow: hidden; background-color: #ffffff; border: 1px solid #e5d7c0; background-size: cover; background-repeat: no-repeat; background-position: center; }
 .catt-em.cp .m.cover-cell { grid-row: span 2; }
 .catt-em.cp .m span { position: absolute; left: 2mm; bottom: 2mm; background: var(--paper); color: var(--ink); font-size: 7pt; font-weight: 600; padding: .8mm 2mm; border-radius: 2px; border: 1px solid #e5d7c0; }
 .catt-em.cp .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; border-top: 2px solid var(--ink); padding-top: 3mm; }
@@ -345,7 +345,7 @@ const CSS = `
 .catt-ps h1, .catt-ps h2 { font-family: 'Playfair Display', serif; }
 .catt-ps .stripes { position: absolute; left: 0; top: 0; bottom: 0; width: 10mm; background: linear-gradient(90deg, var(--mar) 0 3mm, var(--gold) 3mm 4mm, var(--mar2) 4mm 7mm, var(--gold) 7mm 8mm, var(--mar) 8mm); }
 .catt-ps.cover { background: var(--mar); color: var(--cream); display: flex; flex-direction: column; justify-content: center; padding: 0 22mm 0 26mm; }
-.catt-ps.cover .arch { width: 120mm; height: 150mm; border-radius: 60mm 60mm 6mm 6mm; border: 3px solid var(--gold); background-color: #6e1a35; background-size: contain; background-repeat: no-repeat; background-position: center; position: relative; margin-bottom: 10mm; }
+.catt-ps.cover .arch { width: 120mm; height: 150mm; border-radius: 60mm 60mm 6mm 6mm; border: 3px solid var(--gold); background-color: #6e1a35; background-size: cover; background-repeat: no-repeat; background-position: center; position: relative; overflow: hidden; margin-bottom: 10mm; }
 .catt-ps.cover .arch::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(74,14,34,.85)); border-radius: 60mm 60mm 6mm 6mm; }
 .catt-ps.cover h1 { font-size: 38pt; line-height: 1.05; font-style: italic; margin-top: 2mm; position: relative; z-index: 2; color: var(--cream); }
 .catt-ps.cover h1 span { color: var(--gold); }
@@ -372,7 +372,7 @@ const CSS = `
 .catt-ps .specs b { display: block; font-size: 7pt; letter-spacing: .18em; color: var(--mar2); text-transform: uppercase; margin-bottom: 1mm; }
 .catt-ps .arches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 5mm; }
 .catt-ps .ar { text-align: center; }
-.catt-ps .ar .img { height: 50mm; border: 2px solid var(--gold); border-radius: 30mm 30mm 3mm 3mm; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; position: relative; }
+.catt-ps .ar .img { height: 50mm; border: 2px solid var(--gold); border-radius: 30mm 30mm 3mm 3mm; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; position: relative; overflow: hidden; }
 .catt-ps .ar .img span { position: absolute; bottom: 2mm; left: 50%; transform: translateX(-50%); background: var(--mar); color: var(--gold); font-size: 7pt; padding: 1mm 3mm; border-radius: 99px; white-space: nowrap; }
 .catt-ps .ar small { display: block; font-size: 8pt; color: var(--mar); margin-top: 2mm; }
 .catt-ps .rate { margin-top: 6mm; background: var(--mar); color: var(--cream); border-radius: 8px; padding: 4mm 6mm; display: flex; justify-content: space-between; align-items: center; }
@@ -419,7 +419,7 @@ const CSS = `
 .catt-rc.about { padding: 20mm; }
 .catt-rc.about h2 { font-size: 26pt; line-height: 1.15; margin: 3mm 0 6mm; color: var(--mar); }
 .catt-rc.about p { font-size: 10.5pt; line-height: 1.7; margin-bottom: 4mm; }
-.catt-rc.about .hero { height: 85mm; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; border-radius: 4px; margin: 6mm 0 4mm; border: 3px solid var(--gold); }
+.catt-rc.about .hero { height: 85mm; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; border-radius: 4px; margin: 6mm 0 4mm; border: 3px solid var(--gold); overflow: hidden; }
 .catt-rc.about .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 6mm; }
 .catt-rc.about .st { background: var(--mar); color: var(--cream); border-radius: 6px; padding: 5mm 3mm; text-align: center; }
 .catt-rc.about .st b { display: block; font-family: 'Playfair Display', serif; font-size: 18pt; color: var(--gold); }
@@ -446,7 +446,7 @@ const CSS = `
 .catt-rc.cp .meta span { font-size: 10pt; }
 .catt-rc.cp .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
 .catt-rc .slot { background: #fff; border: 1.5px solid var(--gold); border-radius: 6px; overflow: hidden; }
-.catt-rc .slot .ph { height: 46mm; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; position: relative; }
+.catt-rc .slot .ph { height: 46mm; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; position: relative; overflow: hidden; }
 .catt-rc .slot .ph span { position: absolute; bottom: 2mm; left: 2mm; background: var(--mar); color: var(--cream); font-size: 7.5pt; padding: 1mm 2mm; border-radius: 3px; }
 .catt-rc .slot .cap { padding: 2mm 2.5mm; font-size: 8pt; text-align: center; color: var(--mar); }
 .catt-rc.cp .rate { margin-top: 5mm; display: flex; justify-content: space-between; align-items: center; background: var(--mar); color: var(--cream); padding: 4mm 6mm; border-radius: 8px; }
@@ -475,7 +475,7 @@ const CSS = `
 }
 .catt-st.cover { background: var(--teal); color: var(--cream); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .catt-st .stamp { background: var(--cream); color: var(--ink); padding: 14mm 12mm; width: 150mm; position: relative; border: 2px dashed var(--teal); }
-.catt-st .stamp .img { height: 90mm; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; margin-bottom: 8mm; border: 1.5mm solid var(--teal); }
+.catt-st .stamp .img { height: 90mm; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; margin-bottom: 8mm; border: 1.5mm solid var(--teal); overflow: hidden; }
 .catt-st .stamp h1 { font-family: 'Bebas Neue', sans-serif; font-size: 42pt; letter-spacing: .03em; line-height: 1; color: var(--teal); }
 .catt-st .stamp p { font-size: 9pt; letter-spacing: .18em; margin-top: 3mm; text-transform: uppercase; }
 .catt-st.cover .mark { margin-top: 10mm; font-size: 9pt; letter-spacing: .2em; }
@@ -493,7 +493,7 @@ const CSS = `
 .catt-st.cp .occ { font-size: 8.5pt; color: #48605e; text-align: right; }
 .catt-st .sheet { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; margin-top: 6mm; }
 .catt-st .st { background: #fff; padding: 3.5mm; position: relative; box-shadow: 0 1mm 3mm rgba(0,0,0,.1); border: 1px dashed #cfc6b0; }
-.catt-st .st .pic { height: 42mm; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; border: 1px solid #cfc6b0; }
+.catt-st .st .pic { height: 42mm; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; border: 1px solid #cfc6b0; overflow: hidden; }
 .catt-st .st.big { grid-column: span 2; }
 .catt-st .st .cap { font-size: 7.5pt; font-weight: 600; color: var(--teal); margin-top: 2mm; text-align: center; }
 .catt-st.cp .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 6mm; border-top: 2px solid var(--teal); padding-top: 4mm; }
@@ -527,7 +527,7 @@ const CSS = `
 }
 .catt-sr h1, .catt-sr h2 { font-family: 'Fraunces', serif; }
 .catt-sr.cover { background: linear-gradient(170deg, #ff9a6b 0%, var(--acc) 45%, var(--dark) 100%); color: #fff; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
-.catt-sr.cover .sun { width: 105mm; height: 105mm; border-radius: 50%; margin: 8mm auto 0; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; border: 4mm solid rgba(255,255,255,.35); box-shadow: 0 0 0 8mm rgba(255,255,255,.12); }
+.catt-sr.cover .sun { width: 105mm; height: 105mm; border-radius: 50%; margin: 8mm auto 0; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; border: 4mm solid rgba(255,255,255,.35); box-shadow: 0 0 0 8mm rgba(255,255,255,.12); overflow: hidden; }
 .catt-sr.cover h1 { font-size: 38pt; line-height: 1.05; font-style: italic; margin-top: 6mm; color: #fff; }
 .catt-sr.cover p { font-size: 10pt; letter-spacing: .15em; text-transform: uppercase; margin-top: 4mm; opacity: .95; }
 .catt-sr.cover .pills { display: flex; justify-content: center; gap: 3mm; margin-top: 6mm; flex-wrap: wrap; }
@@ -547,7 +547,7 @@ const CSS = `
 .catt-sr.cp h2 { font-size: 26pt; color: var(--dark); line-height: 1.05; }
 .catt-sr.cp .occ { font-size: 9pt; color: #8a5a6a; }
 .catt-sr.cp .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 4mm; flex: 1; margin: 5mm 0; min-height: 120mm; }
-.catt-sr.cp .card { background: #fff; border-radius: 10px; border: 1px solid #f7c5b4; background-size: contain; background-repeat: no-repeat; background-position: center; position: relative; overflow: hidden; }
+.catt-sr.cp .card { background: #fff; border-radius: 10px; border: 1px solid #f7c5b4; background-size: cover; background-repeat: no-repeat; background-position: center; position: relative; overflow: hidden; }
 .catt-sr.cp .card span { position: absolute; left: 3mm; bottom: 3mm; background: var(--dark); color: #fff; font-size: 7.5pt; padding: 1mm 2.5mm; border-radius: 99px; }
 .catt-sr.cp .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; border-top: 2px solid var(--acc); padding-top: 3mm; margin-bottom: 4mm; }
 .catt-sr.cp .specs div { font-size: 9pt; }
@@ -581,7 +581,7 @@ const CSS = `
 .catt-pm h1, .catt-pm h2 { font-family: 'Cormorant Garamond', serif; }
 .catt-pm.cover { background: var(--acc); color: var(--bg); display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 3px solid var(--gold); }
 .catt-pm.cover .top { font-size: 8.5pt; letter-spacing: .28em; color: var(--gold); text-transform: uppercase; }
-.catt-pm.cover .ring { width: 92mm; height: 92mm; border-radius: 50%; border: 2px solid var(--gold); margin: 0 auto; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.catt-pm.cover .ring { width: 92mm; height: 92mm; border-radius: 50%; border: 2px solid var(--gold); margin: 0 auto; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; overflow: hidden; }
 .catt-pm.cover h1 { font-size: 36pt; line-height: 1.08; color: var(--bg); }
 .catt-pm.cover .rule { width: 40mm; height: 2px; background: var(--gold); margin: 5mm auto; }
 .catt-pm.cover .sub { font-size: 10pt; letter-spacing: .12em; opacity: .9; }
@@ -602,7 +602,7 @@ const CSS = `
 .catt-pm .phdr h2 { font-size: 28pt; color: var(--acc); line-height: 1; }
 .catt-pm .phdr .occ { font-size: 9pt; color: #6e5c55; }
 .catt-pm .pbody { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6mm; flex: 1; margin: 5mm 0; min-height: 120mm; }
-.catt-pm .pimg { background-color: #ffffff; border: 1.5px solid var(--gold); border-radius: 6px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.catt-pm .pimg { background-color: #ffffff; border: 1.5px solid var(--gold); border-radius: 6px; background-size: cover; background-repeat: no-repeat; background-position: center; overflow: hidden; }
 .catt-pm .pinfo { display: flex; flex-direction: column; justify-content: space-between; }
 .catt-pm .pspec { border-bottom: 1px solid #e5d7c0; padding: 2.5mm 0; font-size: 9.5pt; }
 .catt-pm .pspec b { display: block; font-size: 7.5pt; letter-spacing: .15em; color: var(--acc); text-transform: uppercase; }
@@ -656,7 +656,7 @@ const CSS = `
 .catt-cs.prod .occ { font-size: 9pt; color: #6b655e; }
 .catt-cs.prod .wall { display: grid; grid-template-columns: 1.3fr 1fr; gap: 5mm; flex: 1; margin: 5mm 0; min-height: 120mm; }
 .catt-cs.prod .pol { background: #fff; padding: 3.5mm 3.5mm 9mm; box-shadow: 0 4px 12px rgba(0,0,0,.1); display: flex; flex-direction: column; }
-.catt-cs.prod .pol .pic { flex: 1; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.catt-cs.prod .pol .pic { flex: 1; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; overflow: hidden; }
 .catt-cs.prod .pol span { font-size: 8pt; font-weight: 700; color: var(--dark); margin-top: 2mm; text-align: center; }
 .catt-cs.prod .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; border-top: 2px solid var(--dark); padding-top: 3mm; margin-bottom: 4mm; }
 .catt-cs.prod .specs div { font-size: 9pt; }
@@ -691,7 +691,7 @@ const CSS = `
 .catt-he h1, .catt-he h2 { font-family: 'Playfair Display', serif; }
 .catt-he.cover { display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 6px solid var(--acc); }
 .catt-he.cover .top { font-size: 9pt; letter-spacing: .24em; color: var(--acc); font-weight: 700; text-transform: uppercase; }
-.catt-he.cover .frame { height: 115mm; border: 2px solid var(--gold); border-radius: 6px; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; margin: 4mm 0; }
+.catt-he.cover .frame { height: 115mm; border: 2px solid var(--gold); border-radius: 6px; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; margin: 4mm 0; overflow: hidden; }
 .catt-he.cover h1 { font-size: 34pt; line-height: 1.1; color: var(--acc); }
 .catt-he.cover p { font-size: 10pt; color: #5b6775; margin-top: 3mm; }
 .catt-he.cover .bar { background: var(--acc); color: #fff; padding: 3.5mm 6mm; display: flex; justify-content: space-between; font-size: 9pt; font-weight: 600; border-radius: 4px; }
@@ -709,7 +709,7 @@ const CSS = `
 .catt-he.prod h2 { font-size: 26pt; color: var(--acc); line-height: 1.05; }
 .catt-he.prod .occ { font-size: 9pt; color: #5b6775; }
 .catt-he.prod .body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 6mm; flex: 1; margin: 5mm 0; min-height: 120mm; }
-.catt-he.prod .img { background-color: #ffffff; border: 1.5px solid var(--gold); border-radius: 6px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.catt-he.prod .img { background-color: #ffffff; border: 1.5px solid var(--gold); border-radius: 6px; background-size: cover; background-repeat: no-repeat; background-position: center; overflow: hidden; }
 .catt-he.prod .info { display: flex; flex-direction: column; justify-content: space-between; }
 .catt-he.prod .sp { border-bottom: 1px solid #d9d0be; padding: 2.5mm 0; font-size: 9.5pt; }
 .catt-he.prod .sp b { display: block; font-size: 7.5pt; letter-spacing: .15em; color: var(--acc); text-transform: uppercase; }
@@ -742,7 +742,7 @@ const CSS = `
 .catt-kk h1, .catt-kk h2 { font-family: 'Cormorant Garamond', serif; }
 .catt-kk.cover { display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 8px double var(--acc); }
 .catt-kk.cover .top { font-size: 9pt; letter-spacing: .25em; color: var(--acc); font-weight: 700; text-transform: uppercase; }
-.catt-kk.cover .frame { height: 115mm; border: 2px solid var(--gold); border-radius: 50% 50% 6px 6px; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; margin: 4mm auto; width: 110mm; }
+.catt-kk.cover .frame { height: 115mm; border: 2px solid var(--gold); border-radius: 50% 50% 6px 6px; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; margin: 4mm auto; width: 110mm; overflow: hidden; }
 .catt-kk.cover h1 { font-size: 36pt; line-height: 1.08; color: var(--acc); }
 .catt-kk.cover p { font-size: 10pt; color: #5e564a; margin-top: 3mm; }
 .catt-kk.cover .bar { background: var(--acc); color: #fff; padding: 3.5mm 6mm; display: flex; justify-content: space-between; font-size: 9pt; font-weight: 600; }
@@ -760,7 +760,7 @@ const CSS = `
 .catt-kk.prod h2 { font-size: 28pt; color: var(--acc); line-height: 1; }
 .catt-kk.prod .occ { font-size: 9pt; color: #5e564a; }
 .catt-kk.prod .body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 6mm; flex: 1; margin: 5mm 0; min-height: 120mm; }
-.catt-kk.prod .img { background-color: #ffffff; border: 1.5px solid var(--gold); border-radius: 6px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.catt-kk.prod .img { background-color: #ffffff; border: 1.5px solid var(--gold); border-radius: 6px; background-size: cover; background-repeat: no-repeat; background-position: center; overflow: hidden; }
 .catt-kk.prod .info { display: flex; flex-direction: column; justify-content: space-between; }
 .catt-kk.prod .sp { border-bottom: 1px solid #dfd3ba; padding: 2.5mm 0; font-size: 9.5pt; }
 .catt-kk.prod .sp b { display: block; font-size: 7.5pt; letter-spacing: .15em; color: var(--acc); text-transform: uppercase; }
@@ -793,7 +793,7 @@ const CSS = `
 .catt-mn h1, .catt-mn h2 { font-family: 'Playfair Display', serif; }
 .catt-mn.cover { display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 2px solid var(--acc); }
 .catt-mn.cover .top { font-size: 9pt; letter-spacing: .28em; color: var(--acc); text-transform: uppercase; }
-.catt-mn.cover .frame { height: 115mm; width: 110mm; margin: 4mm auto; border: 2px solid var(--acc); border-radius: 60mm 60mm 6px 6px; background-color: #ffffff; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.catt-mn.cover .frame { height: 115mm; width: 110mm; margin: 4mm auto; border: 2px solid var(--acc); border-radius: 60mm 60mm 6px 6px; background-color: #ffffff; background-size: cover; background-repeat: no-repeat; background-position: center; overflow: hidden; }
 .catt-mn.cover h1 { font-size: 36pt; line-height: 1.08; color: var(--ink); }
 .catt-mn.cover p { font-size: 10pt; color: #b8a898; margin-top: 3mm; }
 .catt-mn.cover .bar { background: var(--acc); color: #140d18; padding: 3.5mm 6mm; display: flex; justify-content: space-between; font-size: 9pt; font-weight: 700; }
@@ -811,7 +811,7 @@ const CSS = `
 .catt-mn.prod h2 { font-size: 28pt; color: var(--ink); line-height: 1; }
 .catt-mn.prod .occ { font-size: 9pt; color: #b8a898; }
 .catt-mn.prod .body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 6mm; flex: 1; margin: 5mm 0; min-height: 120mm; }
-.catt-mn.prod .img { background-color: #ffffff; border: 2px solid var(--acc); border-radius: 6px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.catt-mn.prod .img { background-color: #ffffff; border: 2px solid var(--acc); border-radius: 6px; background-size: cover; background-repeat: no-repeat; background-position: center; overflow: hidden; }
 .catt-mn.prod .info { display: flex; flex-direction: column; justify-content: space-between; }
 .catt-mn.prod .sp { border-bottom: 1px solid #352440; padding: 2.5mm 0; font-size: 9.5pt; }
 .catt-mn.prod .sp b { display: block; font-size: 7.5pt; letter-spacing: .15em; color: var(--acc); text-transform: uppercase; }

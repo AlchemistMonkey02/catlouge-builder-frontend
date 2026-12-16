@@ -146,7 +146,7 @@ export async function fitImg(src, fit, ar) {
     const iw = im.naturalWidth, ih = im.naturalHeight, pa = iw / ih;
     const L = Math.min(1500, Math.max(1000, Math.max(iw, ih)));
     const W = Math.round(ar >= 1 ? L : L * ar), H = Math.round(ar >= 1 ? L / ar : L);
-    const mode = fit === 'fill' ? 'fill' : fit === 'full' ? 'full' : (Math.abs(Math.log(pa / ar)) < 0.5 ? 'fill' : 'full');
+    const mode = fit === 'full' ? 'full' : 'fill';
 
     const c = document.createElement('canvas');
     c.width = W;
