@@ -622,7 +622,12 @@ export function qrPageHtml(info, sel, qrList, colorOverride) {
     </div>`;
   }).join('');
 
-  const contact = [info.mobile ? '+91 ' + info.mobile : '', info.email, info.addr].filter(Boolean).map(esc).join('  ·  ');
+  const fmtPhone = (m) => {
+    const s = String(m || '').trim();
+    if (!s) return '';
+    return /^(\+|91\s)/i.test(s) ? s : '+91 ' + s;
+  };
+  const contact = [fmtPhone(info.mobile), info.email, info.addr].filter(Boolean).map(esc).join('  ·  ');
 
   return `<div class="pg" style="width:${pw}px;height:${ph}px;position:relative;overflow:hidden;background:${bg};color:${ink};font-family:Montserrat,sans-serif;box-sizing:border-box">
     <div style="position:absolute;left:0;top:0;right:0;height:10px;background:${acc}"></div>
@@ -751,18 +756,9 @@ export async function buildCatalogue({
 
   const catDefaults = ODOP_DEFAULTS[matchedOdop] || ODOP_DEFAULTS['Kota Doria'];
 
-  // a) Name of ODOP enterprise - Always prioritize user's actual registered company info
-  let ent = (company && (company.name || company.brandName)) || catDefaults.ent || 'Catalogue Studio';
-  const entLower = ent.toLowerCase();
-  if (matchedOdop === 'Sandstone' && (entLower.includes('garlic') || entLower.includes('lahsun') || entLower.includes('saree') || entLower.includes('doria') || entLower.includes('handloom'))) {
-    ent = catDefaults.ent || 'Royal Heritage Sandstones';
-  } else if (matchedOdop === 'Garlic' && (entLower.includes('sandstone') || entLower.includes('stone') || entLower.includes('saree') || entLower.includes('doria') || entLower.includes('handloom'))) {
-    ent = catDefaults.ent || 'Malwa Agro Fresh & Garlic Exports';
-  } else if (matchedOdop === 'Kota Stone' && (entLower.includes('garlic') || entLower.includes('lahsun') || entLower.includes('saree') || entLower.includes('doria') || entLower.includes('handloom') || entLower.includes('sandstone'))) {
-    ent = catDefaults.ent || 'Supreme Granite & Stones';
-  } else if (matchedOdop === 'Kota Doria' && (entLower.includes('garlic') || entLower.includes('lahsun') || entLower.includes('stone') || entLower.includes('sand') || entLower.includes('granite'))) {
-    ent = catDefaults.ent || 'Parampara Threads';
-  }
+  // a) Enterprise name - Always prioritize the user's actual registered company name
+  const hasRegisteredCompany = Boolean(company && (company._id || company.name || company.brandName));
+  const ent = (company && (company.name || company.brandName)) || catDefaults.ent || 'Catalogue Studio';
 
   // District & ODOP Product - strictly preserve company registration fields
   const cName = (company?.name || '').toLowerCase();
@@ -800,41 +796,24 @@ export async function buildCatalogue({
 
   // Contact details & WhatsApp / mobile number from registered company
   const person = (company?.contact && (company.contact.contactPerson || company.contact.person)) || company?.contactPerson || '';
-  const rawMobile = company?.whatsappNumber || (company?.contact && (company.contact.phone || company.contact.mobile)) || company?.phone || '';
+  const contactPhone = (company?.contact && (company.contact.phone || company.contact.mobile)) || company?.phone || '';
+  const waPhone = (company?.whatsappNumber && company.whatsappNumber !== '+91 94600 77112') ? company.whatsappNumber : '';
+  const rawMobile = contactPhone || waPhone || company?.whatsappNumber || '';
   const mobile = rawMobile;
   const whatsapp = mobile;
   const email = (company?.contact && company.contact.email) || company?.email || '';
   const addr = (company?.contact && company.contact.address) || company?.address || '';
+  const businessHours = (company?.contact && company.contact.businessHours) || company?.businessHours || '';
   const website = (company?.contact && company.contact.website) || company?.website || '';
   const gst = (company?.tax && (company.tax.gstNumber || company.tax.gstin)) || (company?.legal && (company.legal.gstNumber || company.legal.taxId)) || company?.gstNumber || '';
   const udyam = company?.udyamNumber || (company?.legal && company.legal.udyamNumber) || '';
   const giTag = company?.giTagNumber || (company?.legal && company.legal.giTagNumber) || '';
   const enterpriseType = company?.enterpriseType || catDefaults.enterpriseType || 'ODOP Certified Enterprise';
   const logo = (company?.branding && company.branding.logoUrl) || company?.logoUrl || '';
-  let desc = company?.description || company?.tagline || (products && products[0] && products[0].description) || catDefaults.desc;
-  const descLower = (desc || '').toLowerCase();
-  if (matchedOdop === 'Sandstone' && (descLower.includes('garlic') || descLower.includes('allicin') || descLower.includes('handloom') || descLower.includes('saree'))) {
-    desc = catDefaults.desc;
-  } else if (matchedOdop === 'Garlic' && (descLower.includes('sandstone') || descLower.includes('limestone') || descLower.includes('handloom') || descLower.includes('saree'))) {
-    desc = catDefaults.desc;
-  } else if (matchedOdop === 'Kota Stone' && (descLower.includes('garlic') || descLower.includes('handloom') || descLower.includes('saree'))) {
-    desc = catDefaults.desc;
-  } else if (matchedOdop === 'Kota Doria' && (descLower.includes('garlic') || descLower.includes('stone') || descLower.includes('quarry'))) {
-    desc = catDefaults.desc;
-  }
+  const desc = company?.description || company?.tagline || (products && products[0] && products[0].description) || (hasRegisteredCompany ? '' : catDefaults.desc);
 
   const use = company?.industry || company?.category || catDefaults.use;
-  let tagline = (textOverrides && textOverrides.tagline) || company?.tagline || catDefaults.tagline;
-  const tagLower = (tagline || '').toLowerCase();
-  if (matchedOdop === 'Sandstone' && (tagLower.includes('garlic') || tagLower.includes('sun-cured') || tagLower.includes('handloom') || tagLower.includes('saree'))) {
-    tagline = catDefaults.tagline;
-  } else if (matchedOdop === 'Garlic' && (tagLower.includes('sandstone') || tagLower.includes('stone') || tagLower.includes('handloom') || tagLower.includes('saree'))) {
-    tagline = catDefaults.tagline;
-  } else if (matchedOdop === 'Kota Stone' && (tagLower.includes('garlic') || tagLower.includes('handloom') || tagLower.includes('saree'))) {
-    tagline = catDefaults.tagline;
-  } else if (matchedOdop === 'Kota Doria' && (tagLower.includes('garlic') || tagLower.includes('stone') || tagLower.includes('sand'))) {
-    tagline = catDefaults.tagline;
-  }
+  const tagline = (textOverrides && textOverrides.tagline) || company?.tagline || (hasRegisteredCompany ? '' : catDefaults.tagline);
 
   // m) QR code linked directly to the new prescribed account/page/profile created under Part A
   const rawDigits = String(mobile || '').replace(/\D/g, '');
@@ -860,6 +839,7 @@ export async function buildCatalogue({
     whatsapp,
     email,
     addr,
+    businessHours,
     website,
     gst,
     udyam,
@@ -905,6 +885,16 @@ export async function buildCatalogue({
     ? recolorTheme(sel.theme, effectiveColor)
     : (sel.theme || {});
   const mergedTheme = themeOverride ? Object.assign({}, baseTheme, themeOverride) : baseTheme;
+  if (themeOverride) {
+    if (themeOverride.acc) {
+      if ('accent' in mergedTheme) mergedTheme.accent = themeOverride.acc;
+      if ('acc2' in mergedTheme) mergedTheme.acc2 = themeOverride.acc;
+      if ('gold' in mergedTheme) mergedTheme.gold = themeOverride.acc;
+    }
+    if (themeOverride.dark && 'ink' in mergedTheme) {
+      mergedTheme.ink = themeOverride.dark;
+    }
+  }
   const themedSel = Object.assign({}, sel.t || sel, { theme: mergedTheme });
 
   const ctx = {

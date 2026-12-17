@@ -23,7 +23,8 @@ import {
   Sparkles,
   ExternalLink,
   ChevronUp,
-  ChevronDown
+  ChevronDown,
+  X
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { fetchCatalogueRecordById } from "../services/api";
@@ -334,12 +335,12 @@ export default function LiveCatalogueViewer() {
   // Theme palettes for viewer stage
   const themeStyles = {
     dark: {
-      bg: "radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #020617 100%)",
-      headerBg: "rgba(15, 23, 42, 0.92)",
-      headerBorder: "rgba(255, 255, 255, 0.08)",
-      textPrimary: "#f8fafc",
-      textMuted: "#94a3b8",
-      glow: "rgba(59, 130, 246, 0.12)"
+      bg: "radial-gradient(circle at 50% 35%, #163324 0%, #0e2218 65%, #07140d 100%)",
+      headerBg: "rgba(14, 34, 24, 0.95)",
+      headerBorder: "rgba(16, 185, 129, 0.22)",
+      textPrimary: "#f0fdf4",
+      textMuted: "#a7f3d0",
+      glow: "rgba(16, 185, 129, 0.15)"
     },
     warm: {
       bg: "radial-gradient(circle at 50% 35%, #292524 0%, #1c1917 65%, #0c0a09 100%)",
@@ -444,7 +445,7 @@ export default function LiveCatalogueViewer() {
         }
         .live-viewer-stage {
           background-image:
-            radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.09) 0%, rgba(16, 185, 129, 0.05) 38%, transparent 72%);
+            radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.12) 0%, rgba(197, 160, 89, 0.06) 38%, transparent 72%);
         }
         .live-viewer-page-frame {
           box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
@@ -469,44 +470,22 @@ export default function LiveCatalogueViewer() {
           gap: "12px"
         }}
       >
-        {/* Left: Brand Identity & Exit Shortcut */}
+        {/* Left: Brand Identity */}
         <div className="live-viewer-brand" style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: "0 1 auto" }}>
-          {/* Back to Studio Link */}
-          <Link
-            to="/companies"
-            title="Return to Studio Dashboard"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "6px 10px",
-              borderRadius: "8px",
-              background: "rgba(255, 255, 255, 0.06)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
-              color: activeTheme.textMuted,
-              textDecoration: "none",
-              fontSize: "0.74rem",
-              fontWeight: 700,
-              transition: "all 0.15s ease"
-            }}
-          >
-            <ArrowLeft size={14} />
-            <span className="live-mode-label">Studio</span>
-          </Link>
-
           {/* Company Brand Badge */}
           <div
             style={{
               width: "34px",
               height: "34px",
               borderRadius: "9px",
-              background: "linear-gradient(135deg, #2563eb, #7c3aed)",
+              background: "linear-gradient(135deg, #1b4332, #0e2218)",
+              border: "1px solid rgba(197, 160, 89, 0.5)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#ffffff",
+              color: "#e6c782",
               flexShrink: 0,
-              boxShadow: "0 4px 12px rgba(37, 99, 235, 0.35)"
+              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.25)"
             }}
           >
             <Building2 size={17} />
@@ -516,7 +495,7 @@ export default function LiveCatalogueViewer() {
             <div
               style={{
                 fontWeight: 800,
-                fontSize: "0.92rem",
+                fontSize: "0.95rem",
                 color: activeTheme.textPrimary,
                 whiteSpace: "nowrap",
                 overflow: "hidden",
@@ -526,25 +505,10 @@ export default function LiveCatalogueViewer() {
             >
               {record.ent_name}
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.7rem", color: activeTheme.textMuted }}>
-              <span style={{ color: "#38bdf8", fontWeight: 700 }}>ODOP {record.product}</span>
-              <span>&bull;</span>
-              <span>{record.district}</span>
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "3px",
-                  padding: "1px 6px",
-                  borderRadius: "99px",
-                  background: "rgba(16, 185, 129, 0.15)",
-                  color: "#10b981",
-                  fontWeight: 700,
-                  fontSize: "0.64rem"
-                }}
-              >
-                ● Digital Edition
-              </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.72rem", color: activeTheme.textMuted }}>
+              {record.product && <span style={{ color: "#6ee7b7", fontWeight: 700 }}>{record.product}</span>}
+              {record.product && record.district && <span>&bull;</span>}
+              {record.district && <span>{record.district}</span>}
             </div>
           </div>
         </div>
@@ -618,194 +582,65 @@ export default function LiveCatalogueViewer() {
           </div>
         )}
 
-        {/* Right: Controls & Conversion Actions */}
-        <div className="live-viewer-actions" style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
-          {/* View Mode Switcher */}
+        {/* Right: Essential Customer Actions */}
+        <div className="live-viewer-actions" style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+          {/* Compact Slider / Scroll View Mode Toggle */}
           <div
             style={{
               display: "flex",
-              background: "rgba(255, 255, 255, 0.06)",
-              borderRadius: "8px",
-              border: `1px solid ${activeTheme.headerBorder}`,
-              padding: "2px"
+              alignItems: "center",
+              padding: "3px",
+              borderRadius: "999px",
+              background: "rgba(16, 185, 129, 0.12)",
+              border: "1px solid rgba(110, 231, 183, 0.25)",
+              gap: "2px",
             }}
           >
             <button
               type="button"
               onClick={() => setViewMode("single")}
+              title="Slider View"
               style={{
-                padding: "4px 8px",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                border: "none",
-                borderRadius: "6px",
-                cursor: "pointer",
-                background: viewMode === "single" ? "#2563eb" : "transparent",
-                color: viewMode === "single" ? "#ffffff" : activeTheme.textMuted,
                 display: "flex",
                 alignItems: "center",
-                gap: "4px"
+                gap: "5px",
+                padding: "5px 11px",
+                borderRadius: "999px",
+                border: "none",
+                background: viewMode === "single" ? "#10b981" : "transparent",
+                color: viewMode === "single" ? "#052e16" : "#a7f3d0",
+                fontWeight: 700,
+                fontSize: "12px",
+                cursor: "pointer",
+                transition: "all 0.18s ease",
               }}
-              title="Single Page Slide View"
             >
-              <FileText size={12} />
-              <span className="live-mode-label">Single</span>
+              <FileText size={13} />
+              <span>Slider</span>
             </button>
-
-            {totalPages > 2 && (
-              <button
-                type="button"
-                onClick={() => setViewMode("spread")}
-                style={{
-                  padding: "4px 8px",
-                  fontSize: "0.72rem",
-                  fontWeight: 700,
-                  border: "none",
-                  borderRadius: "6px",
-                  cursor: "pointer",
-                  background: viewMode === "spread" ? "#2563eb" : "transparent",
-                  color: viewMode === "spread" ? "#ffffff" : activeTheme.textMuted,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "4px"
-                }}
-                title="2-Page Book Spread (Magazine Style)"
-              >
-                <BookOpen size={12} />
-                <span className="live-mode-label">Spread</span>
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => setViewMode("scroll")}
+              title="Scroll View"
               style={{
-                padding: "4px 8px",
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                border: "none",
-                borderRadius: "6px",
-                cursor: "pointer",
-                background: viewMode === "scroll" ? "#2563eb" : "transparent",
-                color: viewMode === "scroll" ? "#ffffff" : activeTheme.textMuted,
                 display: "flex",
                 alignItems: "center",
-                gap: "4px"
-              }}
-              title="Continuous Vertical Scroll Mode"
-            >
-              <Layers size={12} />
-              <span className="hidden md:inline">Scroll</span>
-            </button>
-          </div>
-
-          {/* Zoom Controls */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "2px",
-              background: "rgba(255, 255, 255, 0.06)",
-              borderRadius: "8px",
-              border: `1px solid ${activeTheme.headerBorder}`,
-              padding: "2px 4px"
-            }}
-          >
-            <button
-              type="button"
-              onClick={handleZoomOut}
-              style={{ background: "transparent", border: "none", color: activeTheme.textMuted, cursor: "pointer", padding: "4px" }}
-              title="Zoom Out (-)"
-            >
-              <ZoomOut size={14} />
-            </button>
-            <button
-              type="button"
-              onClick={handleResetZoom}
-              style={{
-                background: isAutoFit ? "rgba(59, 130, 246, 0.2)" : "transparent",
+                gap: "5px",
+                padding: "5px 11px",
+                borderRadius: "999px",
                 border: "none",
-                color: isAutoFit ? "#38bdf8" : activeTheme.textPrimary,
-                cursor: "pointer",
-                fontSize: "0.72rem",
+                background: viewMode === "scroll" ? "#10b981" : "transparent",
+                color: viewMode === "scroll" ? "#052e16" : "#a7f3d0",
                 fontWeight: 700,
-                padding: "3px 6px",
-                borderRadius: "4px"
+                fontSize: "12px",
+                cursor: "pointer",
+                transition: "all 0.18s ease",
               }}
-              title="Fit to Window (0)"
             >
-              {Math.round(zoomLevel * 100)}%
-            </button>
-            <button
-              type="button"
-              onClick={handleZoomIn}
-              style={{ background: "transparent", border: "none", color: activeTheme.textMuted, cursor: "pointer", padding: "4px" }}
-              title="Zoom In (+)"
-            >
-              <ZoomIn size={14} />
+              <Layers size={13} />
+              <span>Scroll</span>
             </button>
           </div>
-
-          {/* Thumbnails Drawer Toggle */}
-          <button
-            type="button"
-            onClick={() => setShowThumbnails(v => !v)}
-            style={{
-              background: showThumbnails ? "rgba(59, 130, 246, 0.25)" : "rgba(255, 255, 255, 0.06)",
-              border: `1px solid ${showThumbnails ? "#3b82f6" : activeTheme.headerBorder}`,
-              color: showThumbnails ? "#38bdf8" : activeTheme.textMuted,
-              padding: "6px 9px",
-              borderRadius: "8px",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-              fontSize: "0.75rem",
-              fontWeight: 700
-            }}
-            title="Toggle Page Thumbnails Strip"
-          >
-            <Layers size={14} />
-            <span className="hidden sm:inline">Pages</span>
-          </button>
-
-          {/* Fullscreen Toggle */}
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            style={{
-              background: "rgba(255, 255, 255, 0.06)",
-              border: `1px solid ${activeTheme.headerBorder}`,
-              color: activeTheme.textMuted,
-              padding: "6px 8px",
-              borderRadius: "8px",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center"
-            }}
-            title={isFullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen Presentation (F)"}
-          >
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-          </button>
-
-          {/* Theme Ambiance Switcher */}
-          <button
-            type="button"
-            onClick={() => setStageTheme(t => (t === "dark" ? "warm" : t === "warm" ? "light" : "dark"))}
-            style={{
-              background: "rgba(255, 255, 255, 0.06)",
-              border: `1px solid ${activeTheme.headerBorder}`,
-              color: activeTheme.textMuted,
-              padding: "6px 8px",
-              borderRadius: "8px",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center"
-            }}
-            title={`Stage Theme: ${stageTheme.toUpperCase()} (Click to toggle)`}
-          >
-            {stageTheme === "dark" ? <Moon size={14} /> : stageTheme === "warm" ? <Sparkles size={14} /> : <Sun size={14} />}
-          </button>
 
           {/* QR Code Trigger */}
           {qrCodeUrl && (
@@ -813,16 +648,16 @@ export default function LiveCatalogueViewer() {
               type="button"
               onClick={() => setShowQrModal(true)}
               style={{
-                background: "rgba(56, 189, 248, 0.12)",
-                border: "1px solid rgba(56, 189, 248, 0.35)",
-                color: "#38bdf8",
-                padding: "6px 10px",
+                background: "rgba(16, 185, 129, 0.14)",
+                border: "1px solid rgba(16, 185, 129, 0.35)",
+                color: "#6ee7b7",
+                padding: "6px 11px",
                 borderRadius: "8px",
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
                 gap: "5px",
-                fontSize: "0.75rem",
+                fontSize: "0.76rem",
                 fontWeight: 700
               }}
               title="Show QR Code for Mobile Scanning"
@@ -837,16 +672,16 @@ export default function LiveCatalogueViewer() {
             type="button"
             onClick={handleShareLink}
             style={{
-              background: copiedLink ? "rgba(16, 185, 129, 0.2)" : "rgba(255, 255, 255, 0.06)",
+              background: copiedLink ? "rgba(16, 185, 129, 0.25)" : "rgba(255, 255, 255, 0.08)",
               border: `1px solid ${copiedLink ? "#10b981" : activeTheme.headerBorder}`,
-              color: copiedLink ? "#10b981" : activeTheme.textPrimary,
+              color: copiedLink ? "#6ee7b7" : activeTheme.textPrimary,
               padding: "6px 12px",
               borderRadius: "8px",
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
               gap: "5px",
-              fontSize: "0.75rem",
+              fontSize: "0.76rem",
               fontWeight: 700
             }}
             title="Copy or share catalogue link"
@@ -861,8 +696,8 @@ export default function LiveCatalogueViewer() {
             disabled={isExportingPdf}
             onClick={handleDownloadPdf}
             style={{
-              background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
-              border: "none",
+              background: "linear-gradient(135deg, #1b4332, #059669)",
+              border: "1px solid rgba(16, 185, 129, 0.45)",
               color: "#ffffff",
               padding: "6px 14px",
               borderRadius: "8px",
@@ -870,14 +705,14 @@ export default function LiveCatalogueViewer() {
               display: "flex",
               alignItems: "center",
               gap: "6px",
-              fontSize: "0.75rem",
+              fontSize: "0.76rem",
               fontWeight: 800,
-              boxShadow: "0 4px 12px rgba(37, 99, 235, 0.35)"
+              boxShadow: "0 4px 12px rgba(5, 150, 105, 0.3)"
             }}
-            title="Download publication-grade PDF catalogue"
+            title="Download PDF catalogue"
           >
             <Download size={14} />
-            <span className="hidden md:inline">{isExportingPdf ? "Compiling..." : "PDF"}</span>
+            <span>{isExportingPdf ? "Compiling..." : "Download PDF"}</span>
           </button>
         </div>
       </header>
@@ -927,9 +762,9 @@ export default function LiveCatalogueViewer() {
               width: "50px",
               height: "50px",
               borderRadius: "50%",
-              background: "rgba(15, 23, 42, 0.8)",
+              background: "rgba(14, 34, 24, 0.85)",
               backdropFilter: "blur(10px)",
-              border: "1px solid rgba(255, 255, 255, 0.2)",
+              border: "1px solid rgba(16, 185, 129, 0.3)",
               color: "#ffffff",
               display: "flex",
               alignItems: "center",
@@ -940,11 +775,11 @@ export default function LiveCatalogueViewer() {
             }}
             onMouseEnter={e => {
               e.currentTarget.style.transform = "translateY(-50%) scale(1.1)";
-              e.currentTarget.style.background = "#2563eb";
+              e.currentTarget.style.background = "#1b4332";
             }}
             onMouseLeave={e => {
               e.currentTarget.style.transform = "translateY(-50%) scale(1)";
-              e.currentTarget.style.background = "rgba(15, 23, 42, 0.8)";
+              e.currentTarget.style.background = "rgba(14, 34, 24, 0.85)";
             }}
             title="Previous Page (Left Arrow)"
           >
@@ -966,9 +801,9 @@ export default function LiveCatalogueViewer() {
               width: "50px",
               height: "50px",
               borderRadius: "50%",
-              background: "rgba(15, 23, 42, 0.8)",
+              background: "rgba(14, 34, 24, 0.85)",
               backdropFilter: "blur(10px)",
-              border: "1px solid rgba(255, 255, 255, 0.2)",
+              border: "1px solid rgba(16, 185, 129, 0.3)",
               color: "#ffffff",
               display: "flex",
               alignItems: "center",
@@ -979,11 +814,11 @@ export default function LiveCatalogueViewer() {
             }}
             onMouseEnter={e => {
               e.currentTarget.style.transform = "translateY(-50%) scale(1.1)";
-              e.currentTarget.style.background = "#2563eb";
+              e.currentTarget.style.background = "#1b4332";
             }}
             onMouseLeave={e => {
               e.currentTarget.style.transform = "translateY(-50%) scale(1)";
-              e.currentTarget.style.background = "rgba(15, 23, 42, 0.8)";
+              e.currentTarget.style.background = "rgba(14, 34, 24, 0.85)";
             }}
             title="Next Page (Right Arrow / Space)"
           >
@@ -1377,31 +1212,67 @@ export default function LiveCatalogueViewer() {
       {showQrModal && (
         <div
           className="dynamic-catalogue-modal-backdrop"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(4, 15, 9, 0.82)",
+            backdropFilter: "blur(6px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px"
+          }}
           onClick={() => setShowQrModal(false)}
         >
           <div
             className="card"
             style={{
+              position: "relative",
               width: "100%",
               maxWidth: "420px",
               margin: "auto",
               textAlign: "center",
               padding: "2.25rem",
-              background: "#0f172a",
-              color: "#f8fafc",
+              background: "#0e2218",
+              color: "#f0fdf4",
               borderRadius: "18px",
-              border: "1px solid rgba(255, 255, 255, 0.15)",
+              border: "1px solid rgba(16, 185, 129, 0.25)",
               boxShadow: "0 30px 70px rgba(0,0,0,0.8)"
             }}
             onClick={e => e.stopPropagation()}
           >
+            <button
+              type="button"
+              onClick={() => setShowQrModal(false)}
+              aria-label="Close QR modal"
+              title="Close"
+              style={{
+                position: "absolute",
+                top: "14px",
+                right: "14px",
+                width: "34px",
+                height: "34px",
+                borderRadius: "999px",
+                border: "1px solid rgba(110, 231, 183, 0.25)",
+                background: "rgba(16, 185, 129, 0.12)",
+                color: "#a7f3d0",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer"
+              }}
+            >
+              <X size={18} />
+            </button>
+
             <div
               style={{
                 width: "48px",
                 height: "48px",
                 borderRadius: "12px",
-                background: "rgba(56, 189, 248, 0.15)",
-                color: "#38bdf8",
+                background: "rgba(16, 185, 129, 0.15)",
+                color: "#6ee7b7",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -1411,10 +1282,10 @@ export default function LiveCatalogueViewer() {
               <QrCode size={26} />
             </div>
 
-            <h3 style={{ fontSize: "1.25rem", fontWeight: 800, marginBottom: "0.4rem" }}>
+            <h3 style={{ fontSize: "1.25rem", fontWeight: 800, marginBottom: "0.4rem", color: "#f0fdf4" }}>
               Scan to View on Phone
             </h3>
-            <p style={{ fontSize: "0.82rem", color: "#94a3b8", marginBottom: "1.25rem", lineHeight: 1.5 }}>
+            <p style={{ fontSize: "0.82rem", color: "#a7f3d0", marginBottom: "1.25rem", lineHeight: 1.5 }}>
               Scan with your smartphone camera to open and share this live catalogue on WhatsApp or social media.
             </p>
 
@@ -1449,11 +1320,11 @@ export default function LiveCatalogueViewer() {
                       fontSize: "0.85rem",
                       fontWeight: 700,
                       color: "#ffffff",
-                      background: "#2563eb",
+                      background: "#1b4332",
                       padding: "6px 18px",
                       borderRadius: "99px",
                       textDecoration: "none",
-                      boxShadow: "0 3px 10px rgba(37,99,235,0.35)"
+                      boxShadow: "0 3px 10px rgba(27,67,50,0.4)"
                     }}
                   >
                     Click here ↗
@@ -1475,9 +1346,9 @@ export default function LiveCatalogueViewer() {
                 type="button"
                 className="btn btn-primary btn-sm"
                 onClick={() => setShowQrModal(false)}
-                style={{ background: "#2563eb" }}
+                style={{ background: "#10b981", color: "#052e16", fontWeight: 700, border: "none", display: "inline-flex", alignItems: "center", gap: "5px" }}
               >
-                Done
+                <X size={14} /> Close
               </button>
             </div>
           </div>

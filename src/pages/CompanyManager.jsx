@@ -297,9 +297,13 @@ export default function CompanyManager() {
 
     try {
       setSaving(true);
+      const submitPayload = {
+        ...formData,
+        whatsappNumber: rawPhone || formData.whatsappNumber || "",
+      };
       if (editingCompanyId) {
-        const res = await updateCompanyProfile(editingCompanyId, formData);
-        const serverData = (res && res.data) ? res.data : { ...formData, _id: editingCompanyId };
+        const res = await updateCompanyProfile(editingCompanyId, submitPayload);
+        const serverData = (res && res.data) ? res.data : { ...submitPayload, _id: editingCompanyId };
         setCompanies((prev) =>
           prev.map((c) => (c._id === editingCompanyId ? { ...c, ...serverData } : c))
         );
@@ -308,8 +312,8 @@ export default function CompanyManager() {
           closeModal();
         }, 600);
       } else {
-        const res = await createCompanyProfile(formData);
-        let serverData = (res && res.data) ? res.data : { ...formData, _id: "comp_" + Date.now() };
+        const res = await createCompanyProfile(submitPayload);
+        let serverData = (res && res.data) ? res.data : { ...submitPayload, _id: "comp_" + Date.now() };
         if (serverData._id && !String(serverData._id).startsWith("comp_") && !serverData.qrLinks?.businessProfile) {
           const autoProfileUrl = `${window.location.origin}/company-profile/${serverData._id}`;
           const updatedQr = { ...(serverData.qrLinks || {}), businessProfile: autoProfileUrl };
@@ -963,6 +967,15 @@ export default function CompanyManager() {
                       >
                         <FileText size={15} /> Generate PDF &amp; QR
                       </button>
+                      <a
+                        href={`/company-profile/${comp._id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline"
+                        style={{ gridColumn: "1 / -1", fontSize: "0.85rem", fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px" }}
+                      >
+                        <ExternalLink size={14} /> View Digital Company Profile
+                      </a>
                     </div>
                   </div>
                 );
@@ -1572,6 +1585,32 @@ export default function CompanyManager() {
                         setFormData({
                           ...formData,
                           contact: { ...formData.contact, address: e.target.value },
+                        })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label
+                      style={{
+                        fontSize: "0.85rem",
+                        fontWeight: 650,
+                        color: "var(--text-primary)",
+                        display: "block",
+                        marginBottom: "5px",
+                      }}
+                    >
+                      Business Hours / Samay
+                    </label>
+                    <input
+                      type="text"
+                      className="input-field"
+                      style={{ paddingLeft: "0.85rem" }}
+                      placeholder="e.g. Somvaar se Shanivaar, 10:00 se 19:30 tak"
+                      value={formData.contact?.businessHours || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          contact: { ...formData.contact, businessHours: e.target.value },
                         })
                       }
                     />

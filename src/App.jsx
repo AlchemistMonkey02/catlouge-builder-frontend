@@ -109,11 +109,12 @@ export default function App() {
       return () => window.cancelAnimationFrame(raf);
     }
   }, [location.pathname]);
-  const isLiveViewer = /^\/(c|live|catalogues|company-profile)\//i.test(location.pathname);
+  const isLiveViewer = /^\/(c|live|catalogues)\//i.test(location.pathname);
+  const isCompanyProfile = /^\/company-profile\//i.test(location.pathname);
   const isLoginPage = location.pathname === "/login";
   const isLandingPage = location.pathname === "/";
   const isSelectCategory = location.pathname === "/select-category";
-  const hideChrome = isLiveViewer || isLoginPage || isLandingPage || isSelectCategory;
+  const hideChrome = isLiveViewer || isCompanyProfile || isLoginPage || isLandingPage || isSelectCategory;
 
   return (
     <div className={`app-container ${isLiveViewer ? "live-viewer-active" : ""}`} style={isLiveViewer ? { minHeight: "100vh", height: "100vh", overflow: "hidden" } : undefined}>

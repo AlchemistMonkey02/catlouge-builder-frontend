@@ -824,9 +824,9 @@ const CSS = `
 `;
 
 function renderPalluStripe(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'Har Hafte Nayi Variety, Seedha Manufacturer Se';
   const introTitle = copy.storyTitle || 'Ek parivaar, ek loom, aur parampara ka tajurba.';
@@ -918,9 +918,9 @@ function renderPalluStripe(ctx, info, items, copy, C) {
 }
 
 function renderRoyalClassic(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const coverTitle = copy.coverTitle || 'Har Hafte Nayi Variety, Seedha Manufacturer Se';
   const introTitle = copy.storyTitle || 'Ek parivaar, ek loom, aur parampara ka tajurba.';
   const introP1 = copy.storyP1 || `${brand} ${district} ka saree manufacturer aur wholesaler hai. Hamari pehchaan traditional Kota Doria khat weave aur saaf finishing hai.`;
@@ -1018,9 +1018,9 @@ function renderRoyalClassic(ctx, info, items, copy, C) {
 }
 
 function renderPostageStamp(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'Har Hafte Nayi Variety, Seedha Manufacturer Se';
   const introTitle = copy.storyTitle || 'Ek Parivaar, Ek Loom, 25 Saal Ka Tajurba';
@@ -1105,9 +1105,9 @@ function renderPostageStamp(ctx, info, items, copy, C) {
 }
 
 function renderSunrise(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'Har Hafte Nayi Variety, Seedha Manufacturer Se';
   const introTitle = copy.storyTitle || 'Ek Parivaar, Ek Loom, Aur Parampara Ka Tajurba.';
@@ -1190,9 +1190,9 @@ function renderSunrise(ctx, info, items, copy, C) {
 }
 
 function renderParampara(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'Har Hafte Nayi Variety, Seedha Manufacturer Se';
   const introTitle = copy.storyTitle || 'Ek parivaar, ek loom, aur parampara ka tajurba.';
@@ -1277,9 +1277,9 @@ function renderParampara(ctx, info, items, copy, C) {
 }
 
 function renderCreativeStyles(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'WEAVES 2026';
   const introTitle = copy.storyTitle || 'Ek Parivaar, Ek Loom, 25 Saal Ka Tajurba';
@@ -1363,9 +1363,9 @@ function renderCreativeStyles(ctx, info, items, copy, C) {
 }
 
 function renderHindiEnglish(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'Har Hafte Nayi Variety, Seedha Manufacturer Se';
   const introTitle = copy.storyTitle || 'Ek Parivaar, Ek Loom, Aur Parampara Ka Tajurba.';
@@ -1448,9 +1448,9 @@ function renderHindiEnglish(ctx, info, items, copy, C) {
 }
 
 function renderKalamkari(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'Har Hafte Nayi Variety, Seedha Manufacturer Se';
   const introTitle = copy.storyTitle || 'Ek Parivaar, Ek Loom, Aur Parampara Ka Tajurba.';
@@ -1533,9 +1533,9 @@ function renderKalamkari(ctx, info, items, copy, C) {
 }
 
 function renderMehfilNight(ctx, info, items, copy, C) {
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'Har Hafte Nayi Variety, Seedha Manufacturer Se';
   const introTitle = copy.storyTitle || 'Ek Parivaar, Ek Loom, Aur Parampara Ka Tajurba.';
@@ -1650,9 +1650,9 @@ function render(t, ctx) {
     return renderMehfilNight(ctx, info, items, copy, C);
   }
   const themeVars = `--ink:${E(C.ink || '#161616')};--red:${E(C.acc || '#e0392b')};--paper:${E(C.bg || '#fafaf7')};--mute:${E(C.mute || '#6b6b66')};`;
-  const brand = info.ent || 'Harmeet Sarees';
+  const brand = info.ent || info.brand || '';
   const district = info.district || 'Kota, Rajasthan';
-  const mobile = info.mobile || '+91 94600 77112';
+  const mobile = info.mobile || info.whatsapp || info.phone || '';
   const addr = info.addr || district;
   const coverTitle = copy.coverTitle || 'Har hafte nayi variety, seedha manufacturer se';
   const coverSub = copy.coverSub || 'Apne designs, retail aur wholesale ke liye taiyaar Kota Doria saree catalogues.';
@@ -1741,7 +1741,7 @@ function render(t, ctx) {
     <div class="info">
       <b>WHATSAPP / CALL</b> ${E(mobile)}<br>
       <b>DUKAAN</b> ${E(addr)}<br>
-      <b>SAMAY</b> Somvaar se Shanivaar, 10:00 se 19:30 tak<br>
+      ${info.businessHours ? `<b>SAMAY</b> ${E(info.businessHours)}<br>` : ''}
       <b>ROZ NAYE DESIGNS</b> WhatsApp par sampark karein
     </div>
     <p class="q">${E(closeNote)}</p>

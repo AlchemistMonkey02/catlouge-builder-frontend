@@ -638,28 +638,26 @@ export default function PdfCatalogueGenerator() {
 
   const syncAndGenerateQrs = async (comp, overrideLinks = null) => {
     if (!comp) return;
-    const phoneClean = (comp.contact?.phone || "").replace(/[^0-9]/g, "");
+    const rawDigits = (comp.contact?.phone || (comp.whatsappNumber !== "+91 94600 77112" ? comp.whatsappNumber : "") || "").replace(/[^0-9]/g, "");
+    const phoneClean = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
     const waDefault = phoneClean
       ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(`Hello! I'm interested in products from ${comp.name}.`)}`
-      : "https://wa.me/919066804666";
-    const fam = detectCompanyFamily(comp);
-    const famWebsiteMap = {
-      kotadoria: "https://www.kaithunkotadoria.org",
-      garlic: "https://www.barangarlic.org",
-      sandstone: "https://www.bundisandstone.org",
-      kotastone: "https://www.supremestones.in",
-    };
-    const webDefault = comp.contact?.website || famWebsiteMap[fam] || "https://www.odopindia.gov.in";
-    const locDefault = `https://maps.google.com/?q=${encodeURIComponent(comp.contact?.address || comp.name || "Bangalore")}`;
+      : "";
+    const webDefault = comp.contact?.website || "";
+    const locDefault = comp.contact?.address
+      ? `https://maps.google.com/?q=${encodeURIComponent(`${comp.name || ""} ${comp.contact.address}`)}`
+      : (comp.district ? `https://maps.google.com/?q=${encodeURIComponent(`${comp.name || ""} ${comp.district}`)}` : "");
     const instaDefault = comp.qrLinks?.instagram || `https://instagram.com/${(comp.name || "company").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
     const savedBp = comp.qrLinks?.businessProfile || "";
     const profileDefault = (savedBp && !savedBp.includes("/pdf-generator"))
       ? savedBp
       : `${window.location.origin}/company-profile/${comp._id}`;
 
+    const savedWa = comp.qrLinks?.whatsapp || "";
+    const resolvedWa = (savedWa && !savedWa.includes("919066804666")) ? savedWa : waDefault;
     const effectiveLinks = overrideLinks || {
       businessProfile: profileDefault,
-      whatsapp: comp.qrLinks?.whatsapp || waDefault,
+      whatsapp: resolvedWa,
       website: comp.qrLinks?.website || webDefault,
       location: comp.qrLinks?.location || locDefault,
       instagram: comp.qrLinks?.instagram || instaDefault,
@@ -702,7 +700,7 @@ export default function PdfCatalogueGenerator() {
   const generateSingleQr = async (field, value) => {
     try {
       const opts = { width: 360, margin: 2, color: { dark: "#111111", light: "#FFFFFF" } };
-      const targetUrl = value || `${window.location.origin}/pdf-generator?companyId=${currentCompany._id}`;
+      const targetUrl = value || `${window.location.origin}/company-profile/${currentCompany._id}`;
       const dataUrl = await QRCode.toDataURL(targetUrl, opts);
       setQrDataUrls((prev) => ({ ...prev, [field]: dataUrl }));
     } catch (err) {

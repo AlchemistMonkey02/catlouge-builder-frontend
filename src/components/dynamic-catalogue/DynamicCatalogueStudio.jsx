@@ -70,6 +70,7 @@ import {
   clearAllEditorEdits
 } from "./editor";
 import { getCopy } from "./content";
+import { recolorTheme } from "./colour";
 import {
   fetchCatalogueRecords,
   createCatalogueRecord,
@@ -1046,17 +1047,10 @@ export default function DynamicCatalogueStudio({
     const compFam = detectCompanyFamily(company);
     const fam = currentFam;
 
-    // Isolate cross-category leaks: if current template family is a specialty (sandstone, kotastone, kotadoria, garlic)
-    // and current company belongs to a completely different sector, prioritize matching company from `companies`
-    let targetComp = company;
-    if (["sandstone", "kotastone", "kotadoria", "garlic"].includes(fam) && compFam !== fam && compFam !== "editorial" && compFam !== "general") {
-      const matchComp = (companies || []).find((c) => detectCompanyFamily(c) === fam);
-      if (matchComp) {
-        targetComp = matchComp;
-      } else {
-        targetComp = SPECIALTY_COMPANIES[fam] || company;
-      }
-    }
+    // Always preserve the user's selected/registered company profile when present
+    const targetComp = (company && (company._id || company.name))
+      ? company
+      : (SPECIALTY_COMPANIES[fam] || company);
 
     const effectiveFam = detectCompanyFamily(targetComp);
     const defaults = SPECIALTY_COMPANIES[effectiveFam] || SPECIALTY_COMPANIES[fam] || SPECIALTY_COMPANIES.sandstone;
@@ -1091,20 +1085,20 @@ export default function DynamicCatalogueStudio({
         else if (resolvedOdop === "Sandstone") resolvedDist = "Bundi, Rajasthan";
       }
 
+      const isSavedCompany = Boolean(targetComp._id);
       return {
-        ...defaults,
+        ...(isSavedCompany ? {} : defaults),
         ...targetComp,
         name: targetComp.name || defaults.name,
-        district: resolvedDist || (targetComp.contact?.address ? targetComp.contact.address.split(",").slice(-2).join(",").trim() : defaults.district),
+        district: resolvedDist || (targetComp.contact?.address ? targetComp.contact.address.split(",").slice(-2).join(",").trim() : (isSavedCompany ? (targetComp.state || "") : defaults.district)),
         odopProduct: resolvedOdop || targetComp.odopProduct || targetComp.industry || defaults.odopProduct,
-        tagline: targetComp.tagline || defaults.tagline,
+        tagline: targetComp.tagline || (isSavedCompany ? "" : defaults.tagline),
         industry: targetComp.industry || defaults.industry,
-        contact: {
-          ...defaults.contact,
-          ...(targetComp.contact || {})
-        },
+        contact: isSavedCompany
+          ? { ...(targetComp.contact || {}) }
+          : { ...defaults.contact, ...(targetComp.contact || {}) },
         brandColors: targetComp.brandColors || defaults.brandColors,
-        logoUrl: targetComp.logoUrl || defaults.logoUrl
+        logoUrl: targetComp.logoUrl || (isSavedCompany ? "" : defaults.logoUrl)
       };
     }
 
@@ -2045,19 +2039,24 @@ export default function DynamicCatalogueStudio({
   // Compile on template, color, products, company, or QR toggle change
   const themeKey = themeOverride ? `${themeOverride.bg || ""}|${themeOverride.acc || ""}|${themeOverride.dark || ""}` : "";
   useEffect(() => {
-    if (previewHostRef.current && themeOverride) {
+    if (previewHostRef.current) {
       const el = previewHostRef.current;
-      if (themeOverride.bg) {
-        el.style.setProperty("--bg", themeOverride.bg);
-        el.style.setProperty("--page-bg", themeOverride.bg);
-      }
-      if (themeOverride.acc) {
-        el.style.setProperty("--acc", themeOverride.acc);
-        el.style.setProperty("--accent", themeOverride.acc);
-      }
-      if (themeOverride.dark) {
-        el.style.setProperty("--dark", themeOverride.dark);
-        el.style.setProperty("--ink", themeOverride.dark);
+      ["--bg", "--page-bg", "--acc", "--accent", "--dark", "--ink"].forEach((prop) => {
+        el.style.removeProperty(prop);
+      });
+      if (themeOverride) {
+        if (themeOverride.bg) {
+          el.style.setProperty("--bg", themeOverride.bg);
+          el.style.setProperty("--page-bg", themeOverride.bg);
+        }
+        if (themeOverride.acc) {
+          el.style.setProperty("--acc", themeOverride.acc);
+          el.style.setProperty("--accent", themeOverride.acc);
+        }
+        if (themeOverride.dark) {
+          el.style.setProperty("--dark", themeOverride.dark);
+          el.style.setProperty("--ink", themeOverride.dark);
+        }
       }
     }
     compileCatalogue();
@@ -2458,6 +2457,7 @@ export default function DynamicCatalogueStudio({
         isLive: true,
         pagesHtml: livePages,
         liveSlug: cleanSlug,
+        liveUrl: `${window.location.origin}/c/${cleanSlug}`,
         form_json: textOverrides,
         variants_json: activeProducts,
         design_edits_json: edits,
@@ -2486,15 +2486,6 @@ export default function DynamicCatalogueStudio({
 
       const recordId = res?.data?._id || recId;
       const targetSlug = res?.data?.liveSlug || recordId;
-
-      try {
-        await publishCatalogueRecordLive(recordId, {
-          pagesHtml: livePages,
-          liveUrl: `${window.location.origin}/c/${targetSlug}`,
-          liveSlug: targetSlug
-        });
-      } catch (_) {}
-
       const liveUrl = `${window.location.origin}/c/${targetSlug}`;
       setCurrentLiveUrl(liveUrl);
 
@@ -3009,11 +3000,11 @@ export default function DynamicCatalogueStudio({
       {saveSuccessMsg && (
         <div
           style={{
-            background: "rgba(16, 185, 129, 0.15)",
-            border: "1.5px solid #10b981",
+            background: "#dcfce7",
+            border: "1.5px solid #16a34a",
             borderRadius: "10px",
             padding: "10px 16px",
-            color: "#6ee7b7",
+            color: "#065f46",
             fontWeight: 700,
             fontSize: "0.9rem",
             display: "flex",
@@ -5255,9 +5246,10 @@ export default function DynamicCatalogueStudio({
 
               {/* CUSTOMIZE TEMPLATE THEME COLORS (Mobile + Desktop) */}
               {(() => {
-                const baseTheme = (currentSel && currentSel.theme) || { bg: "#F5F6F0", acc: "#4E5C43", dark: "#1C1917" };
+                const rawTheme = (currentSel && currentSel.theme) || { bg: "#F5F6F0", acc: "#4E5C43", dark: "#1C1917" };
+                const baseTheme = colorOverride ? recolorTheme(rawTheme, colorOverride) : rawTheme;
                 const activeBg = (themeOverride && themeOverride.bg) || baseTheme.bg || "#ffffff";
-                const activeAcc = (themeOverride && themeOverride.acc) || colorOverride || baseTheme.acc || "#2563eb";
+                const activeAcc = (themeOverride && themeOverride.acc) || baseTheme.acc || "#2563eb";
                 const activeDark = (themeOverride && themeOverride.dark) || baseTheme.dark || "#111827";
                 return (
                   <div className="card" style={{ padding: "0.95rem 1.05rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)", borderRadius: "12px" }}>
@@ -5352,7 +5344,10 @@ export default function DynamicCatalogueStudio({
                       <button
                         key={swatch.label}
                         type="button"
-                        onClick={() => setColorOverride(swatch.color)}
+                        onClick={() => {
+                          setThemeOverride(null);
+                          setColorOverride(swatch.color);
+                        }}
                         style={{
                           display: "flex",
                           flexDirection: "column",
@@ -5390,6 +5385,7 @@ export default function DynamicCatalogueStudio({
                     type="color"
                     value={customColor}
                     onChange={(e) => {
+                      setThemeOverride(null);
                       setCustomColor(e.target.value);
                       setColorOverride(e.target.value);
                     }}
@@ -5422,6 +5418,8 @@ export default function DynamicCatalogueStudio({
           {/* Zoom and Preview Toolbar */}
           <div
             style={{
+              position: "relative",
+              zIndex: 20,
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
@@ -5446,7 +5444,10 @@ export default function DynamicCatalogueStudio({
               <button
                 type="button"
                 className={`btn btn-sm hide-on-mobile ${isSidebarCollapsed ? "btn-primary" : "btn-outline"}`}
-                onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsSidebarCollapsed((prev) => !prev);
+                }}
                 style={{
                   padding: "3px 10px",
                   fontSize: "0.75rem",
@@ -5489,7 +5490,10 @@ export default function DynamicCatalogueStudio({
                 <button
                   type="button"
                   className="btn btn-outline btn-sm"
-                  onClick={() => setPreviewScale(0.8)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPreviewScale(1);
+                  }}
                   style={{ padding: "2px 7px", fontSize: "0.75rem" }}
                 >
                   Reset Zoom
