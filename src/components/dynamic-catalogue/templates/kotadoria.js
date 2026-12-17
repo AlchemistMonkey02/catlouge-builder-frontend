@@ -7,8 +7,8 @@ const getProdImg = p => {
   return p.img || p._src || p.url || p.imageUrl || p.image || (Array.isArray(p.images) && (typeof p.images[0] === 'string' ? p.images[0] : p.images[0]?.url)) || p.angle1 || '';
 };
 
-const getProdImgs = (p, max = 6) => {
-  if (!p) return [];
+const getProdImgs = (p, max = 6, fallback = '') => {
+  if (!p) return fallback ? Array(max).fill(fallback) : [];
   const fromImages = Array.isArray(p.images)
     ? p.images.map(x => (typeof x === 'string' ? x : x?.url || x?.src || '')).filter(Boolean)
     : [];
@@ -19,7 +19,7 @@ const getProdImgs = (p, max = 6) => {
         .filter(Boolean)
     )
   ).slice(0, max);
-  if (unique.length === 0) return [];
+  if (unique.length === 0) return fallback ? Array(max).fill(fallback) : [];
   return Array.from({ length: max }, (_, idx) => unique[idx % unique.length]);
 };
 
@@ -1239,8 +1239,7 @@ function renderParampara(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const mainImg = p.img || p.angle1 || '';
-    const pimgBg = mainImg ? `background-image:url('${E(mainImg)}');` : '';
+    const mainImg = getProdImgs(p, 1)[0] || '';
 
     return `<div class="catt-pm prod" style="${pmVars}">
       <div class="phdr">
@@ -1248,7 +1247,7 @@ function renderParampara(ctx, info, items, copy, C) {
         <div class="occ">${pOcc}</div>
       </div>
       <div class="pbody">
-        <div class="pimg" style="${pimgBg}"></div>
+        <div class="pimg" style="overflow:hidden;">${mainImg ? `<img src="${E(mainImg)}" alt="${pName}" style="width:100%;height:100%;object-fit:cover;display:block;" />` : ''}</div>
         <div class="pinfo">
           <div>
             <div class="pspec"><b>Size</b>${pSize}</div>
@@ -1410,7 +1409,7 @@ function renderHindiEnglish(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const mainImg = p.img || p.angle1 || '';
+    const mainImg = getProdImgs(p, 1)[0] || '';
     const imgBg = mainImg ? `background-image:url('${E(mainImg)}');` : '';
 
     return `<div class="catt-he prod" style="${heVars}">
@@ -1419,7 +1418,7 @@ function renderHindiEnglish(ctx, info, items, copy, C) {
         <div class="occ">${pOcc}</div>
       </div>
       <div class="body">
-        <div class="img" style="${imgBg}"></div>
+        <div class="img" style="overflow:hidden;">${mainImg ? `<img src="${E(mainImg)}" alt="${pName}" style="width:100%;height:100%;object-fit:cover;display:block;" />` : ''}</div>
         <div class="info">
           <div>
             <div class="sp"><b>Size</b>${pSize}</div>
@@ -1495,7 +1494,7 @@ function renderKalamkari(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const mainImg = p.img || p.angle1 || '';
+    const mainImg = getProdImgs(p, 1)[0] || '';
     const imgBg = mainImg ? `background-image:url('${E(mainImg)}');` : '';
 
     return `<div class="catt-kk prod" style="${kkVars}">
@@ -1504,7 +1503,7 @@ function renderKalamkari(ctx, info, items, copy, C) {
         <div class="occ">${pOcc}</div>
       </div>
       <div class="body">
-        <div class="img" style="${imgBg}"></div>
+        <div class="img" style="overflow:hidden;">${mainImg ? `<img src="${E(mainImg)}" alt="${pName}" style="width:100%;height:100%;object-fit:cover;display:block;" />` : ''}</div>
         <div class="info">
           <div>
             <div class="sp"><b>Size</b>${pSize}</div>
@@ -1580,7 +1579,7 @@ function renderMehfilNight(ctx, info, items, copy, C) {
     const pFin = E(p.finish || p.work || 'Traditional Khat Bunai');
     const pUse = E(p.use || 'Daily aur Festive Wear');
     const pPrice = p.price ? E(p.price) : (p.mrp ? '₹' + Number(p.mrp).toLocaleString('en-IN') : 'WhatsApp par');
-    const mainImg = p.img || p.angle1 || '';
+    const mainImg = getProdImgs(p, 1)[0] || '';
     const imgBg = mainImg ? `background-image:url('${E(mainImg)}');` : '';
 
     return `<div class="catt-mn prod" style="${mnVars}">
@@ -1589,7 +1588,7 @@ function renderMehfilNight(ctx, info, items, copy, C) {
         <div class="occ">${pOcc}</div>
       </div>
       <div class="body">
-        <div class="img" style="${imgBg}"></div>
+        <div class="img" style="overflow:hidden;">${mainImg ? `<img src="${E(mainImg)}" alt="${pName}" style="width:100%;height:100%;object-fit:cover;display:block;" />` : ''}</div>
         <div class="info">
           <div>
             <div class="sp"><b>Size</b>${pSize}</div>

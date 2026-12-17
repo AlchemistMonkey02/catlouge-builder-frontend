@@ -1512,7 +1512,7 @@ export const ALL_CATEGORY_SAMPLE_SHEETS = {
       filename: "04_Kota_Doria_Sheet3_Silk_Tissue_Dupattas_Catalogue.csv",
       type: "products",
       badge: "Silk Dupatta",
-      description: "5 Lightweight gossamer dupattas, stoles, and leheriya festive wraps",
+      description: "5 Halke aur mulayam dupattas, stoles aur leheriya festive wraps (Hinglish copy, 3–6 images/product)",
     },
     {
       sheetNumber: 4,
@@ -1520,7 +1520,7 @@ export const ALL_CATEGORY_SAMPLE_SHEETS = {
       filename: "04_Kota_Doria_Sheet4_Unstitched_Salwar_Suits_Catalogue.csv",
       type: "products",
       badge: "Salwar Suits",
-      description: "5 Luxury unstitched suits with matching cotton silk pants & dupattas",
+      description: "5 Luxury unstitched suits matching cotton-silk pants aur dupattas ke saath (Hinglish copy, 3–6 images/product)",
     },
     {
       sheetNumber: 5,
@@ -1528,7 +1528,7 @@ export const ALL_CATEGORY_SAMPLE_SHEETS = {
       filename: "04_Kota_Doria_Sheet5_DataBank_Specifications.csv",
       type: "databank",
       badge: "Data Bank",
-      description: "45 Handloom pit-loom weaving presets, khat counts, and craft stories",
+      description: "45 Handloom pit-loom bunai presets, khat count aur karigari kahani (Hinglish)",
     },
   ],
   general: [
