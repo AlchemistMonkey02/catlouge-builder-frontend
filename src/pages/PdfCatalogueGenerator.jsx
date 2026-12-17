@@ -142,6 +142,7 @@ const CANVA_TEMPLATES = [
 export default function PdfCatalogueGenerator() {
   const [searchParams] = useSearchParams();
   const urlCompanyId = searchParams.get("companyId");
+  const urlStep = searchParams.get("step");
 
   const [companies, setCompanies] = useState([]);
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
@@ -153,7 +154,18 @@ export default function PdfCatalogueGenerator() {
 
   // Dynamic Studio Engine: "dynamic" (ODOP 41-Layout Designer with live photo & text editing) or "classic"
   const [studioEngine, setStudioEngine] = useState("dynamic");
-  const [mobileStep, setMobileStep] = useState("company");
+  const initialMobileStep = (urlStep === "studio" || urlStep === "templates") ? "studio" : "company";
+  const [mobileStep, setMobileStep] = useState(initialMobileStep);
+  useEffect(() => {
+    if (urlStep === "studio" || urlStep === "templates") {
+      setMobileStep("studio");
+      if (!loading && typeof document !== "undefined") {
+        setTimeout(() => {
+          document.getElementById("templates-studio-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      }
+    }
+  }, [urlStep, loading]);
   const goToMobileStep = (step) => {
     setMobileStep(step);
     if (typeof window !== "undefined") {
@@ -1876,7 +1888,7 @@ export default function PdfCatalogueGenerator() {
       </div>
 
       {/* STEP 4: DYNAMIC CATALOGUE STUDIO / LIVE PREVIEW */}
-      <div className={`mobile-step-panel ${mobileStep === "studio" ? "is-active" : ""}`}>
+      <div id="templates-studio-section" className={`mobile-step-panel ${mobileStep === "studio" ? "is-active" : ""}`}>
       <div className="section-title" style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "0.75rem", fontSize: "1.05rem", fontWeight: 800, color: "var(--text-primary)" }}>
         <Sparkles size={18} color="var(--primary)" />
         <span>Step 4: Templates &amp; Catalogue Studio</span>

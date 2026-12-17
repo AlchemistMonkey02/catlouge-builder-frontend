@@ -1659,9 +1659,9 @@ export default function CompanyCatalogueManager() {
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => navigate(`/pdf-generator?companyId=${companyId}`)}
+              onClick={() => navigate(`/pdf-generator?companyId=${company?._id || companyId}&step=studio`)}
             >
-              <FileText size={14} /> Create Catalogue
+              <Sparkles size={14} /> Select Templates
             </button>
             <button
               type="button"
