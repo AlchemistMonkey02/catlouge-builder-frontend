@@ -856,10 +856,7 @@ function renderPalluStripe(ctx, info, items, copy, C) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding', tags: ['Kota Doria', 'Khat Weave'],
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -972,10 +969,7 @@ function renderRoyalClassic(ctx, info, items, copy, C) {
     <div class="note"><b>Dhyan dein:</b> ${E(closeNote)} Bulk orders ke liye sampark karein: ${E(mobile)}</div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding',
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -1051,10 +1045,7 @@ function renderPostageStamp(ctx, info, items, copy, C) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding',
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -1139,10 +1130,7 @@ function renderSunrise(ctx, info, items, copy, C) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding',
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -1226,10 +1214,7 @@ function renderParampara(ctx, info, items, copy, C) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding',
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -1311,10 +1296,7 @@ function renderCreativeStyles(ctx, info, items, copy, C) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding',
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -1396,10 +1378,7 @@ function renderHindiEnglish(ctx, info, items, copy, C) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding',
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -1481,10 +1460,7 @@ function renderKalamkari(ctx, info, items, copy, C) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding',
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -1566,10 +1542,7 @@ function renderMehfilNight(ctx, info, items, copy, C) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree', occ: 'Daily · Festive · Wedding',
-    size: '6.5 Metre (5.5m Saree + Blouse)', material: 'Cotton-Silk Mix', finish: 'Traditional Khat Bunai', use: 'Daily aur Festive Wear', mrp: 4800, img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
@@ -1687,17 +1660,7 @@ function render(t, ctx) {
     </div>
   </div>`;
 
-  const prodList = items.length > 0 ? items : [{
-    name: 'Kota Doria Saree',
-    occ: 'Daily · Festive · Wedding',
-    tags: ['Kota Doria', 'Khat Weave'],
-    size: '6.5 Metre (5.5m Saree + Blouse)',
-    material: 'Cotton-Silk Mix',
-    finish: 'Traditional Khat Bunai',
-    use: 'Daily aur Festive Wear',
-    mrp: 4800,
-    img: ''
-  }];
+  const prodList = Array.isArray(items) ? items : [];
 
   const productPages = prodList.map((p, i) => {
     const pName = E(p.name || p.title || 'Kota Doria Saree');
