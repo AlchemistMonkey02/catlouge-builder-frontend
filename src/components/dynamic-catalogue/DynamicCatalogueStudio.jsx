@@ -1667,11 +1667,16 @@ export default function DynamicCatalogueStudio({
             const maskCss = bgTexturePlacement === "sidelined"
               ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
               : "";
-            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:0;opacity:${effectOpacity};${maskCss}`;
             texLayer.style.backgroundImage = st.image;
             texLayer.style.backgroundSize = st.size;
             texLayer.style.backgroundRepeat = st.repeat;
-            pg.appendChild(texLayer);
+            Array.from(pg.children).forEach((child) => {
+              const cs = window.getComputedStyle(child);
+              if (cs.position === "static") child.style.position = "relative";
+              if (!child.style.zIndex || child.style.zIndex === "auto") child.style.zIndex = "1";
+            });
+            pg.insertBefore(texLayer, pg.firstChild);
           }
         }
       }
@@ -1764,11 +1769,16 @@ export default function DynamicCatalogueStudio({
             const maskCss = bgTexturePlacement === "sidelined"
               ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
               : "";
-            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:0;opacity:${effectOpacity};${maskCss}`;
             texLayer.style.backgroundImage = st.image;
             texLayer.style.backgroundSize = st.size;
             texLayer.style.backgroundRepeat = st.repeat;
-            pg.appendChild(texLayer);
+            Array.from(pg.children).forEach((child) => {
+              const cs = window.getComputedStyle(child);
+              if (cs.position === "static") child.style.position = "relative";
+              if (!child.style.zIndex || child.style.zIndex === "auto") child.style.zIndex = "1";
+            });
+            pg.insertBefore(texLayer, pg.firstChild);
           }
         }
       }
@@ -2144,11 +2154,16 @@ export default function DynamicCatalogueStudio({
             const maskCss = bgTexturePlacement === "sidelined"
               ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
               : "";
-            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:0;opacity:${effectOpacity};${maskCss}`;
             texLayer.style.backgroundImage = st.image;
             texLayer.style.backgroundSize = st.size;
             texLayer.style.backgroundRepeat = st.repeat;
-            pg.appendChild(texLayer);
+            Array.from(pg.children).forEach((child) => {
+              const cs = window.getComputedStyle(child);
+              if (cs.position === "static") child.style.position = "relative";
+              if (!child.style.zIndex || child.style.zIndex === "auto") child.style.zIndex = "1";
+            });
+            pg.insertBefore(texLayer, pg.firstChild);
           }
         }
       }

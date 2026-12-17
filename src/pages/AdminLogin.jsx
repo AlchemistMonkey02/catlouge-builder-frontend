@@ -44,11 +44,37 @@ export default function AdminLogin({ onLoginSuccess }) {
     setLoading(true);
     try {
       if (mode === "register") {
+        const trimmedEmail = email.trim();
+        const trimmedPhone = phone.trim();
+        const trimmedUser = username.trim();
+        const phoneDigits = trimmedPhone.replace(/\D/g, "");
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail) || trimmedEmail.length > 100) {
+          setError("Please enter a valid email address (max 100 characters).");
+          setLoading(false);
+          return;
+        }
+        if (phoneDigits.length !== 10) {
+          setError("Please enter a valid 10-digit phone number.");
+          setLoading(false);
+          return;
+        }
+        if (!/^[a-zA-Z0-9._-]{3,30}$/.test(trimmedUser)) {
+          setError("Username must be 3–30 characters (letters, numbers, ., _, - only).");
+          setLoading(false);
+          return;
+        }
+        if (password.length < 6 || password.length > 64) {
+          setError("Password must be between 6 and 64 characters.");
+          setLoading(false);
+          return;
+        }
+
         const res = await api.post("/auth/register", {
-          username: username.trim(),
-          name: username.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
+          username: trimmedUser,
+          name: trimmedUser,
+          phone: trimmedPhone,
+          email: trimmedEmail,
           password,
         });
         if (res.data?.success && res.data?.data?.token) {
@@ -66,7 +92,7 @@ export default function AdminLogin({ onLoginSuccess }) {
           saveSessionAndRedirect(res.data.data, false);
           return;
         }
-        setError(res.data?.message || "Invalid username or password.");
+        setError(res.data?.message || "Invalid username/email or password.");
       }
     } catch (err) {
       setError(
@@ -237,7 +263,7 @@ export default function AdminLogin({ onLoginSuccess }) {
           <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
             {mode === "register"
               ? "Sign up with your email, phone, username & password."
-              : "Login with your username and password."}
+              : "Login with your username or email and password."}
           </p>
         </div>
 
@@ -431,6 +457,11 @@ export default function AdminLogin({ onLoginSuccess }) {
                     style={{ width: "100%", paddingLeft: "2.35rem" }}
                   />
                 </div>
+                {email.length > 100 && (
+                  <div style={{ fontSize: "0.72rem", color: "#dc2626", marginTop: "4px", fontWeight: 600 }}>
+                    Email cannot exceed 100 characters ({email.length}/100).
+                  </div>
+                )}
               </div>
 
               <div>
@@ -441,21 +472,32 @@ export default function AdminLogin({ onLoginSuccess }) {
                   <Phone size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
                   <input
                     type="tel"
+                    inputMode="numeric"
                     required
                     className="input-field"
-                    placeholder="+91 98765 43210"
+                    placeholder="Enter 10-digit phone number"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     style={{ width: "100%", paddingLeft: "2.35rem" }}
                   />
                 </div>
+                {phone.length > 0 && /[^0-9]/.test(phone) && (
+                  <div style={{ fontSize: "0.72rem", color: "#dc2626", marginTop: "4px", fontWeight: 600 }}>
+                    Only digits (0–9) are allowed in phone number.
+                  </div>
+                )}
+                {phone.replace(/\D/g, "").length > 10 && (
+                  <div style={{ fontSize: "0.72rem", color: "#dc2626", marginTop: "4px", fontWeight: 600 }}>
+                    Phone number cannot exceed 10 digits ({phone.replace(/\D/g, "").length}/10).
+                  </div>
+                )}
               </div>
             </>
           )}
 
           <div>
             <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, marginBottom: "0.35rem", color: "var(--text-secondary)" }}>
-              Username
+              {mode === "register" ? "Username" : "Username or Email"}
             </label>
             <div style={{ position: "relative" }}>
               <User size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
@@ -463,12 +505,22 @@ export default function AdminLogin({ onLoginSuccess }) {
                 type="text"
                 required
                 className="input-field"
-                placeholder="Enter your username"
+                placeholder={mode === "register" ? "Choose a username (3–30 chars)" : "Enter your username or email"}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 style={{ width: "100%", paddingLeft: "2.35rem" }}
               />
             </div>
+            {mode === "register" && username.length > 0 && /[^a-zA-Z0-9._-]/.test(username) && (
+              <div style={{ fontSize: "0.72rem", color: "#dc2626", marginTop: "4px", fontWeight: 600 }}>
+                Username can only contain letters, numbers, ., _, and - (no spaces or @).
+              </div>
+            )}
+            {mode === "register" && username.length > 30 && (
+              <div style={{ fontSize: "0.72rem", color: "#dc2626", marginTop: "4px", fontWeight: 600 }}>
+                Username cannot exceed 30 characters ({username.length}/30).
+              </div>
+            )}
           </div>
 
           <div>

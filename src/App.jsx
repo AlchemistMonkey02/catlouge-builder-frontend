@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ToastHost from "./components/ToastHost";
 import GlobalToast, { showAppToast } from "./components/GlobalToast";
+import GlobalFeedback from "./components/GlobalFeedback";
 import SkeletonLoader from "./components/SkeletonLoader";
 
 if (typeof window !== "undefined") {
@@ -174,6 +175,7 @@ export default function App() {
         </footer>
       )}
       <GlobalToast />
+      <GlobalFeedback />
     </div>
   );
 }

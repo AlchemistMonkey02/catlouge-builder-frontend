@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { showConfirm } from "../components/GlobalFeedback";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Building2,
@@ -334,7 +335,14 @@ export default function CompanyManager() {
   };
 
   const handleDeleteCompany = async (id, name) => {
-    if (!window.confirm(`Delete company profile for "${name}"? This cannot be undone.`)) return;
+    const ok = await showConfirm({
+      title: "Delete Company Profile?",
+      message: `Delete company profile for "${name}"? This cannot be undone.`,
+      confirmLabel: "Delete Profile",
+      cancelLabel: "Cancel",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteCompanyProfile(id);
       setCompanies((prev) => prev.filter((c) => c._id !== id));
@@ -592,8 +600,8 @@ export default function CompanyManager() {
       </div>
 
       {/* Loading state */}
-      {loading && companies.length === 0 && (
-        <div style={{ textAlign: "center", padding: "3rem", color: "var(--text-muted)" }}>
+      {loading && (
+        <div style={{ textAlign: "center", padding: "3rem", color: "var(--text-muted)", fontWeight: 600 }}>
           Loading company profiles...
         </div>
       )}

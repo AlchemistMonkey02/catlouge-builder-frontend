@@ -290,6 +290,7 @@ export default function CompanyProfilePage() {
                 </button>
                 <button
                   type="button"
+                  className="hide-on-mobile"
                   onClick={() => window.print()}
                   style={{ padding: "8px 13px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.35)", background: "rgba(255,255,255,0.14)", color: "#fff", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px" }}
                 >

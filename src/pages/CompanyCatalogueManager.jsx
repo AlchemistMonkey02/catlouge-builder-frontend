@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { showConfirm } from "../components/GlobalFeedback";
 import AnglePhotoCarousel from "../components/AnglePhotoCarousel";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import {
@@ -1404,7 +1405,14 @@ export default function CompanyCatalogueManager() {
   };
 
   const handleDeleteProduct = async (id) => {
-    if (!window.confirm("Remove this product from catalogue?")) return;
+    const ok = await showConfirm({
+      title: "Delete Product?",
+      message: "Remove this product from catalogue? This action cannot be undone.",
+      confirmLabel: "Delete Product",
+      cancelLabel: "Cancel",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteCatalogueProduct(id);
       setProducts((prev) => prev.filter((item) => item._id !== id));
@@ -1754,7 +1762,13 @@ export default function CompanyCatalogueManager() {
                   return (
                     <tr>
                       <td colSpan={8} style={{ textAlign: "center", padding: "3.5rem 1rem", color: "var(--text-muted)" }}>
-                        {products.length === 0 ? (
+                        {loading ? (
+                          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", padding: "1.5rem 0" }}>
+                            <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-secondary)" }}>
+                              Loading products...
+                            </div>
+                          </div>
+                        ) : products.length === 0 ? (
                           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
                             <div style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-secondary)" }}>
                               No products added to catalogue yet
