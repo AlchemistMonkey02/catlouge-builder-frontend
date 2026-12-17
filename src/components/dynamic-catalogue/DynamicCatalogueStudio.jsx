@@ -769,7 +769,187 @@ export default function DynamicCatalogueStudio({
   });
   const [colorOverride, setColorOverride] = useState(null);
   const [themeOverride, setThemeOverride] = useState(null);
+  const [bgTexture, setBgTexture] = useState("none");
+  const [bgTextureEffect, setBgTextureEffect] = useState("high");
+  const [bgTexturePlacement, setBgTexturePlacement] = useState("full");
   const [customColor, setCustomColor] = useState("#2c3e91");
+
+  const PAGE_TEXTURES = useMemo(() => [
+    {
+      id: "none",
+      label: "Plain",
+      preview: "linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%)",
+      getStyle: () => ({ image: "none", size: "auto", repeat: "repeat" })
+    },
+    {
+      id: "silk-weave",
+      label: "Silk Damask",
+      preview: "repeating-linear-gradient(45deg, rgba(16,185,129,0.22) 0px, rgba(16,185,129,0.22) 2px, transparent 2px, transparent 8px), repeating-linear-gradient(-45deg, rgba(201,164,92,0.22) 0px, rgba(201,164,92,0.22) 2px, transparent 2px, transparent 8px), linear-gradient(180deg, rgba(201,164,92,0.08), transparent)",
+      getStyle: (acc = "#c9a45c") => ({
+        image: `repeating-linear-gradient(45deg, ${acc}24 0px, ${acc}24 1px, transparent 1px, transparent 12px), repeating-linear-gradient(-45deg, ${acc}1a 0px, ${acc}1a 1px, transparent 1px, transparent 12px), linear-gradient(180deg, ${acc}10 0%, transparent 35%, ${acc}0d 100%)`,
+        size: "auto",
+        repeat: "repeat"
+      })
+    },
+    {
+      id: "royal-glow",
+      label: "Royal Glow",
+      preview: "radial-gradient(circle at 15% 20%, rgba(212,175,55,0.45), transparent 55%), radial-gradient(circle at 85% 80%, rgba(16,185,129,0.38), transparent 55%), linear-gradient(135deg, rgba(212,175,55,0.12), rgba(16,185,129,0.12))",
+      getStyle: (acc = "#c9a45c") => ({
+        image: `radial-gradient(circle at 10% 10%, ${acc}36 0%, transparent 45%), radial-gradient(circle at 90% 90%, ${acc}30 0%, transparent 48%), radial-gradient(circle at 50% 50%, ${acc}12 0%, transparent 72%)`,
+        size: "100% 100%",
+        repeat: "no-repeat"
+      })
+    },
+    {
+      id: "heritage-mandala",
+      label: "Royal Jaali",
+      preview: "radial-gradient(circle at 50% 50%, rgba(201,164,92,0.35) 2px, transparent 2px), repeating-linear-gradient(45deg, rgba(201,164,92,0.22) 0 1px, transparent 1px 10px), repeating-linear-gradient(-45deg, rgba(201,164,92,0.22) 0 1px, transparent 1px 10px)",
+      getStyle: (acc = "#c9a45c") => {
+        const enc = encodeURIComponent(acc);
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='${enc}' stroke-opacity='0.22' stroke-width='1.1'><circle cx='48' cy='48' r='34'/><circle cx='48' cy='48' r='20'/><circle cx='48' cy='48' r='6'/><path d='M48 6 L56 40 L90 48 L56 56 L48 90 L40 56 L6 48 L40 40 Z'/><circle cx='0' cy='0' r='14'/><circle cx='96' cy='0' r='14'/><circle cx='0' cy='96' r='14'/><circle cx='96' cy='96' r='14'/></g></svg>`;
+        return {
+          image: `url("data:image/svg+xml,${svg}")`,
+          size: "96px 96px",
+          repeat: "repeat"
+        };
+      }
+    },
+    {
+      id: "marble-veins",
+      label: "Marble & Gold",
+      preview: "linear-gradient(120deg, rgba(255,255,255,0.8) 0%, rgba(201,164,92,0.35) 35%, rgba(148,163,184,0.3) 65%, rgba(201,164,92,0.25) 100%)",
+      getStyle: (acc = "#c9a45c") => ({
+        image: `linear-gradient(115deg, transparent 18%, ${acc}28 29%, transparent 38%), linear-gradient(245deg, transparent 30%, ${acc}22 44%, transparent 56%), radial-gradient(ellipse at 82% 18%, ${acc}28 0%, transparent 52%), radial-gradient(ellipse at 18% 82%, ${acc}1e 0%, transparent 50%)`,
+        size: "100% 100%",
+        repeat: "no-repeat"
+      })
+    },
+    {
+      id: "art-deco",
+      label: "Art Deco Arch",
+      preview: "repeating-linear-gradient(60deg, rgba(201,164,92,0.32) 0 1.5px, transparent 1.5px 10px), repeating-linear-gradient(-60deg, rgba(201,164,92,0.32) 0 1.5px, transparent 1.5px 10px)",
+      getStyle: (acc = "#c9a45c") => {
+        const enc = encodeURIComponent(acc);
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='${enc}' stroke-opacity='0.22' stroke-width='1.1'><path d='M0 64 A32 32 0 0 1 64 64'/><path d='M8 64 A24 24 0 0 1 56 64'/><path d='M16 64 A16 16 0 0 1 48 64'/><path d='M32 0 L32 32'/></g></svg>`;
+        return {
+          image: `url("data:image/svg+xml,${svg}")`,
+          size: "64px 64px",
+          repeat: "repeat"
+        };
+      }
+    },
+    {
+      id: "botanical-leaf",
+      label: "Botanical Luxe",
+      preview: "radial-gradient(circle at 20% 30%, rgba(16,185,129,0.28) 0%, transparent 45%), radial-gradient(circle at 80% 70%, rgba(201,164,92,0.28) 0%, transparent 45%)",
+      getStyle: (acc = "#c9a45c") => {
+        const enc = encodeURIComponent(acc);
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><g fill='none' stroke='${enc}' stroke-opacity='0.2' stroke-width='1.2'><path d='M50 15 C65 30, 65 55, 50 75 C35 55, 35 30, 50 15 Z'/><path d='M50 20 L50 72'/><path d='M20 50 C35 38, 65 38, 80 50 C65 62, 35 62, 20 50 Z'/></g></svg>`;
+        return {
+          image: `url("data:image/svg+xml,${svg}")`,
+          size: "100px 100px",
+          repeat: "repeat"
+        };
+      }
+    },
+    {
+      id: "aurora-wash",
+      label: "Color Aurora",
+      preview: "linear-gradient(135deg, rgba(16,185,129,0.42) 0%, rgba(212,175,55,0.34) 50%, rgba(236,72,153,0.32) 100%)",
+      getStyle: (acc = "#c9a45c") => ({
+        image: `linear-gradient(135deg, ${acc}2e 0%, transparent 42%, ${acc}26 100%), radial-gradient(circle at 85% 15%, rgba(236,72,153,0.18) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(16,185,129,0.2) 0%, transparent 45%)`,
+        size: "100% 100%",
+        repeat: "no-repeat"
+      })
+    },
+    {
+      id: "editorial-grid",
+      label: "Editorial Frame",
+      preview: "linear-gradient(to right, rgba(27,67,50,0.24) 1px, transparent 1px), linear-gradient(to bottom, rgba(27,67,50,0.24) 1px, transparent 1px)",
+      getStyle: (acc = "#c9a45c") => ({
+        image: `linear-gradient(to right, ${acc}20 1px, transparent 1px), linear-gradient(to bottom, ${acc}20 1px, transparent 1px), radial-gradient(circle at 50% 50%, transparent 55%, ${acc}16 100%)`,
+        size: "32px 32px, 32px 32px, 100% 100%",
+        repeat: "repeat, repeat, no-repeat"
+      })
+    },
+    {
+      id: "paisley-heritage",
+      label: "Paisley Buta",
+      preview: "radial-gradient(circle at 30% 35%, rgba(201,164,92,0.38) 0%, transparent 35%), radial-gradient(circle at 70% 65%, rgba(16,185,129,0.28) 0%, transparent 35%)",
+      getStyle: (acc = "#c9a45c") => {
+        const enc = encodeURIComponent(acc);
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'><g fill='none' stroke='${enc}' stroke-opacity='0.22' stroke-width='1.2'><path d='M44 14 C60 14, 68 28, 62 44 C56 58, 38 66, 28 56 C18 46, 24 28, 36 24 C44 21, 50 28, 46 36 C42 42, 34 40, 36 33'/><circle cx='44' cy='74' r='3'/></g></svg>`;
+        return {
+          image: `url("data:image/svg+xml,${svg}")`,
+          size: "88px 88px",
+          repeat: "repeat"
+        };
+      }
+    },
+    {
+      id: "terrazzo-luxe",
+      label: "Terrazzo Luxe",
+      preview: "radial-gradient(circle at 20% 25%, rgba(201,164,92,0.5) 2.5px, transparent 3px), radial-gradient(circle at 75% 35%, rgba(16,185,129,0.45) 2.5px, transparent 3px), radial-gradient(circle at 45% 75%, rgba(236,72,153,0.4) 2.5px, transparent 3px)",
+      getStyle: (acc = "#c9a45c") => {
+        const enc = encodeURIComponent(acc);
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'><g fill-opacity='0.22'><polygon points='12,18 22,12 26,24' fill='${enc}'/><polygon points='62,14 74,20 66,30' fill='#10b981'/><polygon points='38,52 50,48 46,62' fill='${enc}'/><polygon points='72,66 82,74 68,80' fill='#ec4899'/><circle cx='18' cy='72' r='3' fill='#10b981'/></g></svg>`;
+        return {
+          image: `url("data:image/svg+xml,${svg}")`,
+          size: "90px 90px",
+          repeat: "repeat"
+        };
+      }
+    },
+    {
+      id: "chevron-luxe",
+      label: "Chevron Weave",
+      preview: "repeating-linear-gradient(135deg, rgba(201,164,92,0.28) 0 3px, transparent 3px 10px), repeating-linear-gradient(225deg, rgba(16,185,129,0.2) 0 3px, transparent 3px 10px)",
+      getStyle: (acc = "#c9a45c") => {
+        const enc = encodeURIComponent(acc);
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'><path d='M0 24 L24 0 L48 24' fill='none' stroke='${enc}' stroke-opacity='0.2' stroke-width='1.2'/></svg>`;
+        return {
+          image: `url("data:image/svg+xml,${svg}")`,
+          size: "48px 24px",
+          repeat: "repeat"
+        };
+      }
+    },
+    {
+      id: "sunburst-halo",
+      label: "Sunburst Halo",
+      preview: "repeating-conic-gradient(from 0deg at 50% 50%, rgba(201,164,92,0.24) 0deg 10deg, transparent 10deg 20deg)",
+      getStyle: (acc = "#c9a45c") => ({
+        image: `repeating-conic-gradient(from 0deg at 50% 35%, ${acc}14 0deg 8deg, transparent 8deg 18deg), radial-gradient(circle at 50% 35%, ${acc}22 0%, transparent 60%)`,
+        size: "100% 100%",
+        repeat: "no-repeat"
+      })
+    },
+    {
+      id: "zari-border",
+      label: "Zari Frame",
+      preview: "linear-gradient(to right, rgba(201,164,92,0.4) 3px, transparent 3px), linear-gradient(to left, rgba(201,164,92,0.4) 3px, transparent 3px), linear-gradient(to bottom, rgba(201,164,92,0.4) 3px, transparent 3px), linear-gradient(to top, rgba(201,164,92,0.4) 3px, transparent 3px)",
+      getStyle: (acc = "#c9a45c") => {
+        const enc = encodeURIComponent(acc);
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' preserveAspectRatio='none' viewBox='0 0 400 560'><rect x='10' y='10' width='380' height='540' fill='none' stroke='${enc}' stroke-opacity='0.35' stroke-width='1.5'/><rect x='16' y='16' width='368' height='528' fill='none' stroke='${enc}' stroke-opacity='0.2' stroke-width='0.8'/></svg>`;
+        return {
+          image: `url("data:image/svg+xml,${svg}")`,
+          size: "100% 100%",
+          repeat: "no-repeat"
+        };
+      }
+    },
+    {
+      id: "watercolor-wash",
+      label: "Watercolor",
+      preview: "radial-gradient(circle at 20% 20%, rgba(236,72,153,0.32), transparent 55%), radial-gradient(circle at 80% 30%, rgba(16,185,129,0.3), transparent 55%), radial-gradient(circle at 50% 85%, rgba(212,175,55,0.32), transparent 55%)",
+      getStyle: (acc = "#c9a45c") => ({
+        image: `radial-gradient(ellipse at 18% 18%, rgba(236,72,153,0.14) 0%, transparent 50%), radial-gradient(ellipse at 85% 25%, rgba(16,185,129,0.15) 0%, transparent 50%), radial-gradient(ellipse at 45% 88%, ${acc}26 0%, transparent 55%)`,
+        size: "100% 100%",
+        repeat: "no-repeat"
+      })
+    }
+  ], []);
 
   // Whenever the target company changes from Step 1, auto-switch the template and category to match
   const lastCompanyIdRef = useRef("");
@@ -1455,6 +1635,45 @@ export default function DynamicCatalogueStudio({
       const pg = pageCard.firstElementChild;
       if (pg) {
         pg.style.cssText += `;position:absolute;left:0;top:0;margin:0;transform-origin:0 0;transform:scale(${s})`;
+        if (themeOverride) {
+          if (themeOverride.bg) {
+            pg.style.setProperty("--bg", themeOverride.bg);
+            pg.style.setProperty("--page-bg", themeOverride.bg);
+            pg.style.setProperty("--paper", themeOverride.bg);
+            pg.style.setProperty("--cream", themeOverride.bg);
+            pg.style.setProperty("--soft", themeOverride.bg);
+            pg.style.background = themeOverride.bg;
+          }
+          if (themeOverride.acc) {
+            pg.style.setProperty("--acc", themeOverride.acc);
+            pg.style.setProperty("--accent", themeOverride.acc);
+            pg.style.setProperty("--gold", themeOverride.acc);
+            pg.style.setProperty("--teal", themeOverride.acc);
+          }
+          if (themeOverride.ink) {
+            pg.style.setProperty("--ink", themeOverride.ink);
+            pg.style.setProperty("--onDark", themeOverride.ink);
+            pg.style.color = themeOverride.ink;
+          }
+        }
+        if (bgTexture && bgTexture !== "none") {
+          const tex = PAGE_TEXTURES.find((t) => t.id === bgTexture);
+          if (tex) {
+            const activeAcc = (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
+            const st = tex.getStyle(activeAcc);
+            const texLayer = document.createElement("div");
+            texLayer.className = "pv-texture-overlay";
+            const effectOpacity = bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1";
+            const maskCss = bgTexturePlacement === "sidelined"
+              ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
+              : "";
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.backgroundImage = st.image;
+            texLayer.style.backgroundSize = st.size;
+            texLayer.style.backgroundRepeat = st.repeat;
+            pg.appendChild(texLayer);
+          }
+        }
       }
 
       const tag = document.createElement("div");
@@ -1513,6 +1732,45 @@ export default function DynamicCatalogueStudio({
       const pg = pageCard.firstElementChild;
       if (pg) {
         pg.style.cssText += `;position:absolute;left:0;top:0;margin:0;transform-origin:0 0;transform:scale(${s})`;
+        if (themeOverride) {
+          if (themeOverride.bg) {
+            pg.style.setProperty("--bg", themeOverride.bg);
+            pg.style.setProperty("--page-bg", themeOverride.bg);
+            pg.style.setProperty("--paper", themeOverride.bg);
+            pg.style.setProperty("--cream", themeOverride.bg);
+            pg.style.setProperty("--soft", themeOverride.bg);
+            pg.style.background = themeOverride.bg;
+          }
+          if (themeOverride.acc) {
+            pg.style.setProperty("--acc", themeOverride.acc);
+            pg.style.setProperty("--accent", themeOverride.acc);
+            pg.style.setProperty("--gold", themeOverride.acc);
+            pg.style.setProperty("--teal", themeOverride.acc);
+          }
+          if (themeOverride.ink) {
+            pg.style.setProperty("--ink", themeOverride.ink);
+            pg.style.setProperty("--onDark", themeOverride.ink);
+            pg.style.color = themeOverride.ink;
+          }
+        }
+        if (bgTexture && bgTexture !== "none") {
+          const tex = PAGE_TEXTURES.find((t) => t.id === bgTexture);
+          if (tex) {
+            const activeAcc = (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
+            const st = tex.getStyle(activeAcc);
+            const texLayer = document.createElement("div");
+            texLayer.className = "pv-texture-overlay";
+            const effectOpacity = bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1";
+            const maskCss = bgTexturePlacement === "sidelined"
+              ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
+              : "";
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.backgroundImage = st.image;
+            texLayer.style.backgroundSize = st.size;
+            texLayer.style.backgroundRepeat = st.repeat;
+            pg.appendChild(texLayer);
+          }
+        }
       }
 
       const tag = document.createElement("div");
@@ -1854,6 +2112,45 @@ export default function DynamicCatalogueStudio({
       const pg = pageCard.firstElementChild;
       if (pg) {
         pg.style.cssText += `;position:absolute;left:0;top:0;margin:0;transform-origin:0 0;transform:scale(${s})`;
+        if (themeOverride) {
+          if (themeOverride.bg) {
+            pg.style.setProperty("--bg", themeOverride.bg);
+            pg.style.setProperty("--page-bg", themeOverride.bg);
+            pg.style.setProperty("--paper", themeOverride.bg);
+            pg.style.setProperty("--cream", themeOverride.bg);
+            pg.style.setProperty("--soft", themeOverride.bg);
+            pg.style.background = themeOverride.bg;
+          }
+          if (themeOverride.acc) {
+            pg.style.setProperty("--acc", themeOverride.acc);
+            pg.style.setProperty("--accent", themeOverride.acc);
+            pg.style.setProperty("--gold", themeOverride.acc);
+            pg.style.setProperty("--teal", themeOverride.acc);
+          }
+          if (themeOverride.ink) {
+            pg.style.setProperty("--ink", themeOverride.ink);
+            pg.style.setProperty("--onDark", themeOverride.ink);
+            pg.style.color = themeOverride.ink;
+          }
+        }
+        if (bgTexture && bgTexture !== "none") {
+          const tex = PAGE_TEXTURES.find((t) => t.id === bgTexture);
+          if (tex) {
+            const activeAcc = (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
+            const st = tex.getStyle(activeAcc);
+            const texLayer = document.createElement("div");
+            texLayer.className = "pv-texture-overlay";
+            const effectOpacity = bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1";
+            const maskCss = bgTexturePlacement === "sidelined"
+              ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
+              : "";
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.backgroundImage = st.image;
+            texLayer.style.backgroundSize = st.size;
+            texLayer.style.backgroundRepeat = st.repeat;
+            pg.appendChild(texLayer);
+          }
+        }
       }
 
       const tag = document.createElement("div");
@@ -2037,30 +2334,35 @@ export default function DynamicCatalogueStudio({
   }, [isAnyModalOpen]);
 
   // Compile on template, color, products, company, or QR toggle change
-  const themeKey = themeOverride ? `${themeOverride.bg || ""}|${themeOverride.acc || ""}|${themeOverride.dark || ""}` : "";
+  const themeKey = themeOverride ? `${themeOverride.bg || ""}|${themeOverride.acc || ""}|${themeOverride.ink || ""}` : "";
   useEffect(() => {
     if (previewHostRef.current) {
       const el = previewHostRef.current;
-      ["--bg", "--page-bg", "--acc", "--accent", "--dark", "--ink"].forEach((prop) => {
+      ["--bg", "--page-bg", "--paper", "--cream", "--soft", "--acc", "--accent", "--gold", "--teal", "--dark", "--ink", "--onDark"].forEach((prop) => {
         el.style.removeProperty(prop);
       });
       if (themeOverride) {
         if (themeOverride.bg) {
           el.style.setProperty("--bg", themeOverride.bg);
           el.style.setProperty("--page-bg", themeOverride.bg);
+          el.style.setProperty("--paper", themeOverride.bg);
+          el.style.setProperty("--cream", themeOverride.bg);
+          el.style.setProperty("--soft", themeOverride.bg);
         }
         if (themeOverride.acc) {
           el.style.setProperty("--acc", themeOverride.acc);
           el.style.setProperty("--accent", themeOverride.acc);
+          el.style.setProperty("--gold", themeOverride.acc);
+          el.style.setProperty("--teal", themeOverride.acc);
         }
-        if (themeOverride.dark) {
-          el.style.setProperty("--dark", themeOverride.dark);
-          el.style.setProperty("--ink", themeOverride.dark);
+        if (themeOverride.ink) {
+          el.style.setProperty("--ink", themeOverride.ink);
+          el.style.setProperty("--onDark", themeOverride.ink);
         }
       }
     }
     compileCatalogue();
-  }, [selectedUid, colorOverride, themeKey, activeProducts?.length, activeCompany?._id, activeCompany?.name, includeQr, activeQrList?.length]);
+  }, [selectedUid, colorOverride, themeKey, bgTexture, bgTextureEffect, bgTexturePlacement, activeProducts?.length, activeCompany?._id, activeCompany?.name, includeQr, activeQrList?.length]);
 
   // Instantly re-scale DOM page cards on zoom changes
   useEffect(() => {
@@ -5246,11 +5548,11 @@ export default function DynamicCatalogueStudio({
 
               {/* CUSTOMIZE TEMPLATE THEME COLORS (Mobile + Desktop) */}
               {(() => {
-                const rawTheme = (currentSel && currentSel.theme) || { bg: "#F5F6F0", acc: "#4E5C43", dark: "#1C1917" };
+                const rawTheme = (currentSel && currentSel.theme) || { bg: "#F5F6F0", acc: "#4E5C43", ink: "#1C1917" };
                 const baseTheme = colorOverride ? recolorTheme(rawTheme, colorOverride) : rawTheme;
                 const activeBg = (themeOverride && themeOverride.bg) || baseTheme.bg || "#ffffff";
                 const activeAcc = (themeOverride && themeOverride.acc) || baseTheme.acc || "#2563eb";
-                const activeDark = (themeOverride && themeOverride.dark) || baseTheme.dark || "#111827";
+                const activeInk = (themeOverride && themeOverride.ink) || baseTheme.ink || baseTheme.dark || "#111827";
                 return (
                   <div className="card" style={{ padding: "0.95rem 1.05rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)", borderRadius: "12px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.65rem" }}>
@@ -5283,8 +5585,8 @@ export default function DynamicCatalogueStudio({
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.6rem" }}>
                       {[
                         { key: "bg", label: "Background", value: activeBg },
-                        { key: "acc", label: "Accent", value: activeAcc },
-                        { key: "dark", label: "Text / Dark", value: activeDark },
+                        { key: "acc", label: "Highlight", value: activeAcc },
+                        { key: "ink", label: "Text Color", value: activeInk },
                       ].map((item) => (
                         <label
                           key={item.key}
@@ -5329,6 +5631,134 @@ export default function DynamicCatalogueStudio({
                   </div>
                 );
               })()}
+
+              {/* PAGE BACKGROUND DESIGNS & TEXTURES */}
+              <div className="card" style={{ padding: "0.95rem 1.05rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)", borderRadius: "12px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.65rem" }}>
+                  <div style={{ fontWeight: 800, fontSize: "0.88rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <Sparkles size={16} color="var(--primary)" />
+                    <span>Page Background Designs & Textures</span>
+                  </div>
+                  {bgTexture !== "none" && (
+                    <button
+                      type="button"
+                      onClick={() => setBgTexture("none")}
+                      style={{
+                        fontSize: "0.72rem",
+                        fontWeight: 700,
+                        color: "var(--primary)",
+                        background: "transparent",
+                        border: "1px solid var(--border-medium)",
+                        borderRadius: "6px",
+                        padding: "2px 8px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Plain
+                    </button>
+                  )}
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.5rem" }}>
+                  {PAGE_TEXTURES.map((tex) => {
+                    const isSelected = bgTexture === tex.id;
+                    return (
+                      <button
+                        key={tex.id}
+                        type="button"
+                        onClick={() => setBgTexture(tex.id)}
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          gap: "5px",
+                          padding: "7px 5px",
+                          borderRadius: "8px",
+                          background: isSelected ? "var(--bg-surface-elevated)" : "transparent",
+                          border: isSelected ? "2px solid var(--primary)" : "1px solid var(--border-subtle)",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: "100%",
+                            height: "24px",
+                            borderRadius: "5px",
+                            backgroundColor: "#ffffff",
+                            backgroundImage: tex.preview,
+                            backgroundSize: tex.id === "terrazzo-dots" || tex.id === "editorial-grid" ? "12px 12px" : "cover",
+                            border: "1px solid rgba(0,0,0,0.12)",
+                            display: "block",
+                          }}
+                        />
+                        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-primary)", textAlign: "center", lineHeight: 1.15 }}>
+                          {tex.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {bgTexture !== "none" && (
+                  <div style={{ marginTop: "0.75rem", paddingTop: "0.7rem", borderTop: "1px solid var(--border-subtle)", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-secondary)" }}>Effect</span>
+                      <div style={{ display: "flex", gap: "4px" }}>
+                        {[
+                          { id: "low", label: "Low" },
+                          { id: "medium", label: "Medium" },
+                          { id: "high", label: "High" },
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setBgTextureEffect(opt.id)}
+                            style={{
+                              padding: "3px 9px",
+                              borderRadius: "6px",
+                              fontSize: "0.7rem",
+                              fontWeight: 700,
+                              border: bgTextureEffect === opt.id ? "1px solid var(--primary)" : "1px solid var(--border-subtle)",
+                              background: bgTextureEffect === opt.id ? "var(--primary)" : "transparent",
+                              color: bgTextureEffect === opt.id ? "#ffffff" : "var(--text-primary)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-secondary)" }}>Coverage</span>
+                      <div style={{ display: "flex", gap: "4px" }}>
+                        {[
+                          { id: "full", label: "Full Page" },
+                          { id: "sidelined", label: "Side Lined" },
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setBgTexturePlacement(opt.id)}
+                            style={{
+                              padding: "3px 9px",
+                              borderRadius: "6px",
+                              fontSize: "0.7rem",
+                              fontWeight: 700,
+                              border: bgTexturePlacement === opt.id ? "1px solid var(--primary)" : "1px solid var(--border-subtle)",
+                              background: bgTexturePlacement === opt.id ? "var(--primary)" : "transparent",
+                              color: bgTexturePlacement === opt.id ? "#ffffff" : "var(--text-primary)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* PALETTE / COLOR RE-THEMER */}
               <div className="card hide-on-mobile" style={{ padding: "1.1rem", background: "var(--bg-surface)", border: "1px solid var(--border-medium)" }}>
@@ -5502,9 +5932,14 @@ export default function DynamicCatalogueStudio({
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   clearAllEditorEdits();
                   setColorOverride(null);
+                  setThemeOverride(null);
+                  setBgTexture("none");
+                  setBgTextureEffect("high");
+                  setBgTexturePlacement("full");
                   const comp = activeCompany || company;
                   const compFam = detectCompanyFamily(comp) || currentFam || "garlic";
                   const cProd = comp?.odopProduct || (compFam === "garlic" ? "Garlic" : compFam === "kotastone" ? "Kota Stone" : compFam === "sandstone" ? "Sandstone" : "Kota Doria");

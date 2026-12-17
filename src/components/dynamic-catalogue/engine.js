@@ -891,8 +891,9 @@ export async function buildCatalogue({
       if ('acc2' in mergedTheme) mergedTheme.acc2 = themeOverride.acc;
       if ('gold' in mergedTheme) mergedTheme.gold = themeOverride.acc;
     }
-    if (themeOverride.dark && 'ink' in mergedTheme) {
-      mergedTheme.ink = themeOverride.dark;
+    if (themeOverride.ink) {
+      mergedTheme.ink = themeOverride.ink;
+      if ('onDark' in mergedTheme) mergedTheme.onDark = themeOverride.ink;
     }
   }
   const themedSel = Object.assign({}, sel.t || sel, { theme: mergedTheme });
