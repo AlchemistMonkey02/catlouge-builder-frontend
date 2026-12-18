@@ -893,7 +893,7 @@ export default function DynamicCatalogueStudio({
       preview: "radial-gradient(circle at 20% 25%, rgba(201,164,92,0.5) 2.5px, transparent 3px), radial-gradient(circle at 75% 35%, rgba(16,185,129,0.45) 2.5px, transparent 3px), radial-gradient(circle at 45% 75%, rgba(236,72,153,0.4) 2.5px, transparent 3px)",
       getStyle: (acc = "#c9a45c") => {
         const enc = encodeURIComponent(acc);
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'><g fill-opacity='0.22'><polygon points='12,18 22,12 26,24' fill='${enc}'/><polygon points='62,14 74,20 66,30' fill='#10b981'/><polygon points='38,52 50,48 46,62' fill='${enc}'/><polygon points='72,66 82,74 68,80' fill='#ec4899'/><circle cx='18' cy='72' r='3' fill='#10b981'/></g></svg>`;
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'><g fill-opacity='0.35'><polygon points='12,18 22,12 26,24' fill='${enc}'/><polygon points='62,14 74,20 66,30' fill='%2310b981'/><polygon points='38,52 50,48 46,62' fill='${enc}'/><polygon points='72,66 82,74 68,80' fill='%23ec4899'/><circle cx='18' cy='72' r='3.5' fill='%2310b981'/></g></svg>`;
         return {
           image: `url("data:image/svg+xml,${svg}")`,
           size: "90px 90px",
@@ -947,6 +947,16 @@ export default function DynamicCatalogueStudio({
         image: `radial-gradient(ellipse at 18% 18%, rgba(236,72,153,0.14) 0%, transparent 50%), radial-gradient(ellipse at 85% 25%, rgba(16,185,129,0.15) 0%, transparent 50%), radial-gradient(ellipse at 45% 88%, ${acc}26 0%, transparent 55%)`,
         size: "100% 100%",
         repeat: "no-repeat"
+      })
+    },
+    {
+      id: "polka-dots",
+      label: "Polka Dots",
+      preview: "radial-gradient(circle, rgba(201,164,92,0.55) 2px, transparent 2.5px)",
+      getStyle: (acc = "#c9a45c") => ({
+        image: `radial-gradient(circle, ${acc}40 2px, transparent 2.5px), radial-gradient(circle, ${acc}28 1.5px, transparent 2px)`,
+        size: "24px 24px",
+        repeat: "repeat"
       })
     }
   ], []);
