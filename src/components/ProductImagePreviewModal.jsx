@@ -361,6 +361,7 @@ export default function ProductImagePreviewModal({
 
                 {upscaleStats ? (
                   <span
+                    className="hide-on-mobile"
                     style={{
                       fontSize: "0.72rem",
                       fontWeight: 750,
@@ -378,6 +379,7 @@ export default function ProductImagePreviewModal({
                   </span>
                 ) : (
                   <span
+                    className="hide-on-mobile"
                     style={{
                       fontSize: "0.72rem",
                       fontWeight: 700,
@@ -398,6 +400,7 @@ export default function ProductImagePreviewModal({
 
               {/* Subtitle / Dimensions */}
               <div
+                className="hide-on-mobile"
                 style={{
                   fontSize: "0.76rem",
                   color: "var(--text-muted, #64748b)",
@@ -419,17 +422,17 @@ export default function ProductImagePreviewModal({
                   <span>• Price: <strong>₹{productMeta.price.toLocaleString?.() || productMeta.price}{productMeta.unit ? ` / ${productMeta.unit}` : ""}</strong></span>
                 )}
                 {productMeta.mrp && <span style={{ textDecoration: "line-through", color: "var(--text-muted)" }}>₹{productMeta.mrp}</span>}
-                {productMeta.size && <span>•  <strong>{productMeta.size}</strong></span>}
-                {productMeta.material && <span>•  <strong>{productMeta.material}</strong></span>}
-                {productMeta.finish && <span>•  <strong>{productMeta.finish}</strong></span>}
-                {productMeta.application && <span>•  <strong>{productMeta.application}</strong></span>}
-                {productMeta.priceRange && <span>•  <strong>{productMeta.priceRange}</strong></span>}
+                {productMeta.size && <span className="hide-on-mobile">•  <strong>{productMeta.size}</strong></span>}
+                {productMeta.material && <span className="hide-on-mobile">•  <strong>{productMeta.material}</strong></span>}
+                {productMeta.finish && <span className="hide-on-mobile">•  <strong>{productMeta.finish}</strong></span>}
+                {productMeta.application && <span className="hide-on-mobile">•  <strong>{productMeta.application}</strong></span>}
+                {productMeta.priceRange && <span className="hide-on-mobile">•  <strong>{productMeta.priceRange}</strong></span>}
               </div>
             </div>
           </div>
 
           {/* Quick Zoom Bar, Presets, Fullscreen & Close Button */}
-          <div className="pip-controls" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div className="pip-controls hide-on-mobile" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <div
               style={{
                 display: "inline-flex",

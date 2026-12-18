@@ -655,7 +655,7 @@ export default function ImageUpscaleModal({
             </div>
 
             {/* 2. FIX CLARITY & HD CLEAN PROFILES */}
-            <div>
+            <div className="hide-on-mobile">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                 <label
                   style={{

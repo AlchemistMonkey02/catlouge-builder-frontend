@@ -896,6 +896,8 @@ export default function CompanyCatalogueManager() {
   const [company, setCompany] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedProductIds, setSelectedProductIds] = useState([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [openProductSection, setOpenProductSection] = useState(null);
   const [editingProductId, setEditingProductId] = useState(null);
@@ -1416,9 +1418,35 @@ export default function CompanyCatalogueManager() {
     try {
       await deleteCatalogueProduct(id);
       setProducts((prev) => prev.filter((item) => item._id !== id));
+      setSelectedProductIds((prev) => prev.filter((x) => x !== id));
     } catch (err) {
       console.warn("Delete request error:", err.message);
       alert("Failed to delete product: " + (err.response?.data?.message || err.message));
+    }
+  };
+
+  const handleBulkDeleteProducts = async () => {
+    if (selectedProductIds.length === 0) return;
+    const count = selectedProductIds.length;
+    const ok = await showConfirm({
+      title: `Delete ${count} Selected Product${count > 1 ? "s" : ""}?`,
+      message: `Are you sure you want to permanently remove ${count} selected product${count > 1 ? "s" : ""} from the catalogue?`,
+      confirmLabel: `Delete (${count})`,
+      cancelLabel: "Cancel",
+      danger: true,
+    });
+    if (!ok) return;
+    setBulkDeleting(true);
+    try {
+      await Promise.all(selectedProductIds.map((id) => deleteCatalogueProduct(id)));
+      const idSet = new Set(selectedProductIds);
+      setProducts((prev) => prev.filter((item) => !idSet.has(item._id)));
+      setSelectedProductIds([]);
+    } catch (err) {
+      console.warn("Bulk delete error:", err.message);
+      alert("Failed to delete some products: " + (err.response?.data?.message || err.message));
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -1720,19 +1748,56 @@ export default function CompanyCatalogueManager() {
 
       {/* Products Table */}
       <div className="grid-container">
-        <div style={{ padding: "0.9rem 1.25rem", borderBottom: "1px solid var(--border-subtle)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ padding: "0.9rem 1.25rem", borderBottom: "1px solid var(--border-subtle)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <div style={{ fontWeight: 700, fontSize: "1rem", color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Boxes size={17} color="var(--primary)" /> Catalogue Product Items
           </div>
-          <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 500 }}>
-            Ready to export to Canva-style PDF templates
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            {selectedProductIds.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={handleBulkDeleteProducts}
+                disabled={bulkDeleting}
+                style={{
+                  background: "#dc2626",
+                  color: "#ffffff",
+                  border: "none",
+                  fontWeight: 700,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                <Trash2 size={14} />
+                {bulkDeleting ? "Deleting..." : `Delete Selected (${selectedProductIds.length})`}
+              </button>
+            )}
+            <span className="hide-on-mobile" style={{ fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 500 }}>
+              Ready to export to Canva-style PDF templates
+            </span>
+          </div>
         </div>
 
         <div className="table-responsive">
           <table className="pim-table">
             <thead>
               <tr>
+                <th style={{ width: "36px", textAlign: "center" }}>
+                  <input
+                    type="checkbox"
+                    aria-label="Select all products"
+                    checked={products.length > 0 && products.every((p) => selectedProductIds.includes(p._id))}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedProductIds(products.map((p) => p._id));
+                      } else {
+                        setSelectedProductIds([]);
+                      }
+                    }}
+                    style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "#1b4332" }}
+                  />
+                </th>
                 <th>Image</th>
                 <th>SKU</th>
                 <th>Product Name</th>
@@ -1828,6 +1893,21 @@ export default function CompanyCatalogueManager() {
 
                   return (
                     <tr key={p._id}>
+                      <td style={{ textAlign: "center" }}>
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${p.name || p.sku || "product"}`}
+                          checked={selectedProductIds.includes(p._id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedProductIds((prev) => (prev.includes(p._id) ? prev : [...prev, p._id]));
+                            } else {
+                              setSelectedProductIds((prev) => prev.filter((id) => id !== p._id));
+                            }
+                          }}
+                          style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "#1b4332" }}
+                        />
+                      </td>
                       <td>
                         <div
                           role="button"
