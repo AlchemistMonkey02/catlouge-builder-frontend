@@ -905,7 +905,7 @@ function renderPalluStripe(ctx, info, items, copy, C) {
     <div class="info">
       <b>WhatsApp / Call:</b> ${E(mobile)}<br>
       <b>Dukaan:</b> ${E(addr)}<br>
-      <b>Samay:</b> Somvaar se Shanivaar, 10:00 se 19:30 tak<br>
+      <b>Samay:</b> ${E(info.hours || info.businessHours || 'Somvaar se Shanivaar, 10:00 se 19:30 tak')}<br>
       <b>Roz naye designs:</b> WhatsApp par sampark karein
     </div>
     <p class="btn">${E(closeNote)}</p>
@@ -1087,7 +1087,7 @@ function renderPostageStamp(ctx, info, items, copy, C) {
     <div class="info">
       <b>WHATSAPP / CALL:</b> ${E(mobile)}<br>
       <b>DUKAAN:</b> ${E(addr)}<br>
-      <b>SAMAY:</b> Somvaar se Shanivaar, 10:00 se 19:30 tak
+      <b>SAMAY:</b> ${E(info.hours || info.businessHours || 'Somvaar se Shanivaar, 10:00 se 19:30 tak')}
     </div>
     <p class="q">${E(closeNote)}</p>
   </div>`;
@@ -1169,7 +1169,7 @@ function renderSunrise(ctx, info, items, copy, C) {
     <div class="info">
       <b>WHATSAPP / CALL:</b> ${E(mobile)}<br>
       <b>DUKAAN:</b> ${E(addr)}<br>
-      <b>SAMAY:</b> Somvaar se Shanivaar, 10:00 se 19:30 tak
+      <b>SAMAY:</b> ${E(info.hours || info.businessHours || 'Somvaar se Shanivaar, 10:00 se 19:30 tak')}
     </div>
     <p class="q">${E(closeNote)}</p>
   </div>`;
@@ -1252,7 +1252,7 @@ function renderParampara(ctx, info, items, copy, C) {
     <div class="info">
       <b>WhatsApp / Call:</b> ${E(mobile)}<br>
       <b>Dukaan:</b> ${E(addr)}<br>
-      <b>Samay:</b> Somvaar se Shanivaar, 10:00 se 19:30 tak
+      <b>Samay:</b> ${E(info.hours || info.businessHours || 'Somvaar se Shanivaar, 10:00 se 19:30 tak')}
     </div>
     <p class="q">${E(closeNote)}</p>
   </div>`;
@@ -1335,7 +1335,7 @@ function renderCreativeStyles(ctx, info, items, copy, C) {
     <div class="info">
       <b>WHATSAPP / CALL:</b> ${E(mobile)}<br>
       <b>DUKAAN:</b> ${E(addr)}<br>
-      <b>SAMAY:</b> Somvaar se Shanivaar, 10:00 se 19:30 tak
+      <b>SAMAY:</b> ${E(info.hours || info.businessHours || 'Somvaar se Shanivaar, 10:00 se 19:30 tak')}
     </div>
     <p class="q">${E(closeNote)}</p>
   </div>`;
@@ -1417,7 +1417,7 @@ function renderHindiEnglish(ctx, info, items, copy, C) {
     <div class="info">
       <b>WhatsApp / Call:</b> ${E(mobile)}<br>
       <b>Dukaan:</b> ${E(addr)}<br>
-      <b>Samay:</b> Somvaar se Shanivaar, 10:00 se 19:30 tak
+      <b>Samay:</b> ${E(info.hours || info.businessHours || 'Somvaar se Shanivaar, 10:00 se 19:30 tak')}
     </div>
     <p class="q">${E(closeNote)}</p>
   </div>`;
@@ -1499,7 +1499,7 @@ function renderKalamkari(ctx, info, items, copy, C) {
     <div class="info">
       <b>WhatsApp / Call:</b> ${E(mobile)}<br>
       <b>Dukaan:</b> ${E(addr)}<br>
-      <b>Samay:</b> Somvaar se Shanivaar, 10:00 se 19:30 tak
+      <b>Samay:</b> ${E(info.hours || info.businessHours || 'Somvaar se Shanivaar, 10:00 se 19:30 tak')}
     </div>
     <p class="q">${E(closeNote)}</p>
   </div>`;
@@ -1581,7 +1581,7 @@ function renderMehfilNight(ctx, info, items, copy, C) {
     <div class="info">
       <b>WhatsApp / Call:</b> ${E(mobile)}<br>
       <b>Dukaan:</b> ${E(addr)}<br>
-      <b>Samay:</b> Somvaar se Shanivaar, 10:00 se 19:30 tak
+      <b>Samay:</b> ${E(info.hours || info.businessHours || 'Somvaar se Shanivaar, 10:00 se 19:30 tak')}
     </div>
     <p class="q">${E(closeNote)}</p>
   </div>`;

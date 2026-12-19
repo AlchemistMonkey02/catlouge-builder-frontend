@@ -772,6 +772,10 @@ export default function DynamicCatalogueStudio({
   const [bgTexture, setBgTexture] = useState("none");
   const [bgTextureEffect, setBgTextureEffect] = useState("high");
   const [bgTexturePlacement, setBgTexturePlacement] = useState("full");
+  const [bgTextureColor, setBgTextureColor] = useState("");
+  const [bgTextureScale, setBgTextureScale] = useState(100);
+  const [bgTextureOpacity, setBgTextureOpacity] = useState(null);
+  const [bgTextureBold, setBgTextureBold] = useState(false);
   const [customColor, setCustomColor] = useState("#2c3e91");
 
   const PAGE_TEXTURES = useMemo(() => [
@@ -891,15 +895,11 @@ export default function DynamicCatalogueStudio({
       id: "terrazzo-luxe",
       label: "Terrazzo Luxe",
       preview: "radial-gradient(circle at 20% 25%, rgba(201,164,92,0.5) 2.5px, transparent 3px), radial-gradient(circle at 75% 35%, rgba(16,185,129,0.45) 2.5px, transparent 3px), radial-gradient(circle at 45% 75%, rgba(236,72,153,0.4) 2.5px, transparent 3px)",
-      getStyle: (acc = "#c9a45c") => {
-        const enc = encodeURIComponent(acc);
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'><g fill-opacity='0.35'><polygon points='12,18 22,12 26,24' fill='${enc}'/><polygon points='62,14 74,20 66,30' fill='%2310b981'/><polygon points='38,52 50,48 46,62' fill='${enc}'/><polygon points='72,66 82,74 68,80' fill='%23ec4899'/><circle cx='18' cy='72' r='3.5' fill='%2310b981'/></g></svg>`;
-        return {
-          image: `url("data:image/svg+xml,${svg}")`,
-          size: "90px 90px",
-          repeat: "repeat"
-        };
-      }
+      getStyle: (acc = "#c9a45c") => ({
+        image: `radial-gradient(circle at 18% 22%, ${acc}45 3.5px, transparent 4px), radial-gradient(circle at 76% 32%, rgba(16,185,129,0.38) 3px, transparent 3.5px), radial-gradient(circle at 44% 74%, rgba(236,72,153,0.32) 3px, transparent 3.5px), radial-gradient(circle at 84% 82%, ${acc}35 2.5px, transparent 3px)`,
+        size: "72px 72px",
+        repeat: "repeat"
+      })
     },
     {
       id: "chevron-luxe",
@@ -1669,18 +1669,28 @@ export default function DynamicCatalogueStudio({
         if (bgTexture && bgTexture !== "none") {
           const tex = PAGE_TEXTURES.find((t) => t.id === bgTexture);
           if (tex) {
-            const activeAcc = (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
+            const activeAcc = bgTextureColor || (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
             const st = tex.getStyle(activeAcc);
             const texLayer = document.createElement("div");
             texLayer.className = "pv-texture-overlay";
-            const effectOpacity = bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1";
+            const effectOpacity = bgTextureOpacity !== null
+              ? (bgTextureOpacity / 100).toFixed(2)
+              : (bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1");
+            const scaledSize = bgTextureScale !== 100 && typeof st.size === "string" && st.size.includes("px")
+              ? st.size.replace(/(\d+(?:\.\d+)?)px/g, (_, n) => `${Math.round(Number(n) * (bgTextureScale / 100))}px`)
+              : st.size;
             const maskCss = bgTexturePlacement === "sidelined"
               ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
+              : bgTexturePlacement === "border"
+              ? "mask-image:radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(0,0,0,1) 84%);-webkit-mask-image:radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(0,0,0,1) 84%);"
+              : "";
+            const boldFilter = bgTextureBold
+              ? `filter:drop-shadow(0 0 0.85px ${activeAcc}) drop-shadow(0 0 0.85px ${activeAcc}) saturate(1.4);`
               : "";
             pg.style.isolation = "isolate";
-            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:${effectOpacity};${boldFilter}${maskCss}`;
             texLayer.style.backgroundImage = st.image;
-            texLayer.style.backgroundSize = st.size;
+            texLayer.style.backgroundSize = scaledSize;
             texLayer.style.backgroundRepeat = st.repeat;
             pg.insertBefore(texLayer, pg.firstChild);
           }
@@ -1767,18 +1777,28 @@ export default function DynamicCatalogueStudio({
         if (bgTexture && bgTexture !== "none") {
           const tex = PAGE_TEXTURES.find((t) => t.id === bgTexture);
           if (tex) {
-            const activeAcc = (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
+            const activeAcc = bgTextureColor || (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
             const st = tex.getStyle(activeAcc);
             const texLayer = document.createElement("div");
             texLayer.className = "pv-texture-overlay";
-            const effectOpacity = bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1";
+            const effectOpacity = bgTextureOpacity !== null
+              ? (bgTextureOpacity / 100).toFixed(2)
+              : (bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1");
+            const scaledSize = bgTextureScale !== 100 && typeof st.size === "string" && st.size.includes("px")
+              ? st.size.replace(/(\d+(?:\.\d+)?)px/g, (_, n) => `${Math.round(Number(n) * (bgTextureScale / 100))}px`)
+              : st.size;
             const maskCss = bgTexturePlacement === "sidelined"
               ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
+              : bgTexturePlacement === "border"
+              ? "mask-image:radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(0,0,0,1) 84%);-webkit-mask-image:radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(0,0,0,1) 84%);"
+              : "";
+            const boldFilter = bgTextureBold
+              ? `filter:drop-shadow(0 0 0.85px ${activeAcc}) drop-shadow(0 0 0.85px ${activeAcc}) saturate(1.4);`
               : "";
             pg.style.isolation = "isolate";
-            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:${effectOpacity};${boldFilter}${maskCss}`;
             texLayer.style.backgroundImage = st.image;
-            texLayer.style.backgroundSize = st.size;
+            texLayer.style.backgroundSize = scaledSize;
             texLayer.style.backgroundRepeat = st.repeat;
             pg.insertBefore(texLayer, pg.firstChild);
           }
@@ -2148,18 +2168,28 @@ export default function DynamicCatalogueStudio({
         if (bgTexture && bgTexture !== "none") {
           const tex = PAGE_TEXTURES.find((t) => t.id === bgTexture);
           if (tex) {
-            const activeAcc = (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
+            const activeAcc = bgTextureColor || (themeOverride && themeOverride.acc) || colorOverride || (sel && sel.theme && sel.theme.acc) || "#c9a45c";
             const st = tex.getStyle(activeAcc);
             const texLayer = document.createElement("div");
             texLayer.className = "pv-texture-overlay";
-            const effectOpacity = bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1";
+            const effectOpacity = bgTextureOpacity !== null
+              ? (bgTextureOpacity / 100).toFixed(2)
+              : (bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1");
+            const scaledSize = bgTextureScale !== 100 && typeof st.size === "string" && st.size.includes("px")
+              ? st.size.replace(/(\d+(?:\.\d+)?)px/g, (_, n) => `${Math.round(Number(n) * (bgTextureScale / 100))}px`)
+              : st.size;
             const maskCss = bgTexturePlacement === "sidelined"
               ? "mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);-webkit-mask-image:linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);"
+              : bgTexturePlacement === "border"
+              ? "mask-image:radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(0,0,0,1) 84%);-webkit-mask-image:radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(0,0,0,1) 84%);"
+              : "";
+            const boldFilter = bgTextureBold
+              ? `filter:drop-shadow(0 0 0.85px ${activeAcc}) drop-shadow(0 0 0.85px ${activeAcc}) saturate(1.4);`
               : "";
             pg.style.isolation = "isolate";
-            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:${effectOpacity};${maskCss}`;
+            texLayer.style.cssText = `position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:${effectOpacity};${boldFilter}${maskCss}`;
             texLayer.style.backgroundImage = st.image;
-            texLayer.style.backgroundSize = st.size;
+            texLayer.style.backgroundSize = scaledSize;
             texLayer.style.backgroundRepeat = st.repeat;
             pg.insertBefore(texLayer, pg.firstChild);
           }
@@ -2375,7 +2405,40 @@ export default function DynamicCatalogueStudio({
       }
     }
     compileCatalogue();
-  }, [selectedUid, colorOverride, themeKey, bgTexture, bgTextureEffect, bgTexturePlacement, activeProducts?.length, activeCompany?._id, activeCompany?.name, includeQr, activeQrList?.length]);
+  }, [selectedUid, colorOverride, themeKey, bgTexture, bgTextureEffect, bgTexturePlacement, bgTextureColor, bgTextureScale, bgTextureOpacity, activeProducts?.length, activeCompany?._id, activeCompany?.name, includeQr, activeQrList?.length]);
+
+  // Instant live update for texture color, size, opacity, and coverage without waiting for recompile
+  useEffect(() => {
+    if (!previewHostRef.current || !bgTexture || bgTexture === "none") return;
+    const tex = PAGE_TEXTURES.find((t) => t.id === bgTexture);
+    if (!tex) return;
+    const activeAcc = bgTextureColor || (themeOverride && themeOverride.acc) || colorOverride || (currentSel && currentSel.theme && currentSel.theme.acc) || "#c9a45c";
+    const st = tex.getStyle(activeAcc);
+    const effectOpacity = bgTextureOpacity !== null
+      ? (bgTextureOpacity / 100).toFixed(2)
+      : (bgTextureEffect === "low" ? "0.35" : bgTextureEffect === "medium" ? "0.68" : "1");
+    const scaledSize = bgTextureScale !== 100 && typeof st.size === "string" && st.size.includes("px")
+      ? st.size.replace(/(\d+(?:\.\d+)?)px/g, (_, n) => `${Math.round(Number(n) * (bgTextureScale / 100))}px`)
+      : st.size;
+    const maskVal = bgTexturePlacement === "sidelined"
+      ? "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%)"
+      : bgTexturePlacement === "border"
+      ? "radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(0,0,0,1) 84%)"
+      : "none";
+
+    const overlays = previewHostRef.current.querySelectorAll(".pv-texture-overlay");
+    overlays.forEach((el) => {
+      el.style.opacity = effectOpacity;
+      el.style.backgroundImage = st.image;
+      el.style.backgroundSize = scaledSize;
+      el.style.backgroundRepeat = st.repeat;
+      el.style.maskImage = maskVal;
+      el.style.webkitMaskImage = maskVal;
+      el.style.filter = bgTextureBold
+        ? `drop-shadow(0 0 0.85px ${activeAcc}) drop-shadow(0 0 0.85px ${activeAcc}) saturate(1.4)`
+        : "none";
+    });
+  }, [bgTexture, bgTextureColor, bgTextureScale, bgTextureOpacity, bgTextureEffect, bgTexturePlacement, bgTextureBold, colorOverride, themeKey]);
 
   // Instantly re-scale DOM page cards on zoom changes
   useEffect(() => {
@@ -5748,6 +5811,7 @@ export default function DynamicCatalogueStudio({
                         {[
                           { id: "full", label: "Full Page" },
                           { id: "sidelined", label: "Side Lined" },
+                          { id: "border", label: "Full Border" },
                         ].map((opt) => (
                           <button
                             key={opt.id}
@@ -5768,6 +5832,83 @@ export default function DynamicCatalogueStudio({
                           </button>
                         ))}
                       </div>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-secondary)" }}>Impact</span>
+                      <div style={{ display: "flex", gap: "4px" }}>
+                        {[
+                          { id: false, label: "Normal" },
+                          { id: true, label: "Bold" },
+                        ].map((opt) => (
+                          <button
+                            key={String(opt.id)}
+                            type="button"
+                            onClick={() => setBgTextureBold(opt.id)}
+                            style={{
+                              padding: "3px 10px",
+                              borderRadius: "6px",
+                              fontSize: "0.7rem",
+                              fontWeight: 700,
+                              border: bgTextureBold === opt.id ? "1px solid var(--primary)" : "1px solid var(--border-subtle)",
+                              background: bgTextureBold === opt.id ? "var(--primary)" : "transparent",
+                              color: bgTextureBold === opt.id ? "#ffffff" : "var(--text-primary)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-secondary)" }}>Texture Color</span>
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <input
+                          type="color"
+                          value={bgTextureColor || "#c9a45c"}
+                          onChange={(e) => setBgTextureColor(e.target.value)}
+                          style={{ width: "28px", height: "22px", padding: 0, border: "1px solid rgba(0,0,0,0.18)", borderRadius: "4px", cursor: "pointer", background: "transparent" }}
+                        />
+                        {bgTextureColor && (
+                          <button
+                            type="button"
+                            onClick={() => setBgTextureColor("")}
+                            style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", background: "transparent", border: "1px solid var(--border-subtle)", borderRadius: "4px", padding: "1px 6px", cursor: "pointer" }}
+                          >
+                            Auto
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-secondary)" }}>Size ({bgTextureScale}%)</span>
+                      <input
+                        type="range"
+                        min={50}
+                        max={200}
+                        step={10}
+                        value={bgTextureScale}
+                        onChange={(e) => setBgTextureScale(Number(e.target.value))}
+                        style={{ width: "120px", accentColor: "var(--primary)", cursor: "pointer" }}
+                      />
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-secondary)" }}>
+                        Opacity ({bgTextureOpacity !== null ? `${bgTextureOpacity}%` : bgTextureEffect})
+                      </span>
+                      <input
+                        type="range"
+                        min={10}
+                        max={100}
+                        step={5}
+                        value={bgTextureOpacity !== null ? bgTextureOpacity : (bgTextureEffect === "low" ? 35 : bgTextureEffect === "medium" ? 68 : 100)}
+                        onChange={(e) => setBgTextureOpacity(Number(e.target.value))}
+                        style={{ width: "120px", accentColor: "var(--primary)", cursor: "pointer" }}
+                      />
                     </div>
                   </div>
                 )}
