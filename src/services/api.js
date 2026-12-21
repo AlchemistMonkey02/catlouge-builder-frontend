@@ -514,7 +514,9 @@ export const deleteCatalogueRecord = async (id) => {
 };
 
 export const publishCatalogueRecordLive = async (id, payload) => {
-  const { data } = await api.post(API_ENDPOINTS.CATALOGUE_RECORDS.PUBLISH_LIVE(id), payload);
+  const { data } = await api.post(API_ENDPOINTS.CATALOGUE_RECORDS.PUBLISH_LIVE(id), payload, {
+    timeout: 90000,
+  });
   return data;
 };
 
