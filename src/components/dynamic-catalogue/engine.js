@@ -861,9 +861,9 @@ export async function buildCatalogue({
   if (includeQr) {
     if (customQrList && customQrList.length) {
       for (const q of customQrList) {
-        if (q.link) {
+        if (q.link || q.qr) {
           const qrImg = q.qr || await qrDataUrl(q.link);
-          qrs.push({ label: q.title || 'Digital Profile', url: q.link, img: qrImg, note: q.subtitle || 'Scan to view link' });
+          qrs.push({ label: q.title || 'Digital Profile', url: q.link || '', img: qrImg, note: q.subtitle || 'Scan to view link' });
         }
       }
     } else {
