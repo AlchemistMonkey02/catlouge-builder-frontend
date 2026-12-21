@@ -1099,9 +1099,11 @@ export async function exportDynamicPdf({
     // Preload, polyfill, and rasterize all cover photos, cut shapes, and images
     await preparePdfHostForExport(off);
 
-    let els = [...off.querySelectorAll('.pg')];
+    let els = [...off.children].filter(
+      el => el.nodeType === 1 && !['STYLE', 'SCRIPT', 'LINK'].includes(el.tagName)
+    );
     if (!els.length) {
-      els = [...off.children];
+      els = [...off.querySelectorAll('.pg')];
     }
     const K = 25.4 / 96; // convert px to mm for A4
     let pdf = null;
