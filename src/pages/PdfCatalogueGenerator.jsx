@@ -669,13 +669,17 @@ export default function PdfCatalogueGenerator() {
 
     try {
       const opts = { width: 360, margin: 2, color: { dark: "#111111", light: "#FFFFFF" } };
+      const safeQr = (val) => {
+        const s = String(val || "").trim();
+        return s ? QRCode.toDataURL(s, opts).catch(() => "") : Promise.resolve("");
+      };
       const [bp, wa, web, loc, insta, cust] = await Promise.all([
-        QRCode.toDataURL(effectiveLinks.businessProfile || profileDefault, opts),
-        QRCode.toDataURL(effectiveLinks.whatsapp || waDefault, opts),
-        QRCode.toDataURL(effectiveLinks.website || webDefault, opts),
-        QRCode.toDataURL(effectiveLinks.location || locDefault, opts),
-        QRCode.toDataURL(effectiveLinks.instagram || instaDefault, opts),
-        QRCode.toDataURL(effectiveLinks.custom || effectiveLinks.businessProfile || profileDefault, opts),
+        safeQr(effectiveLinks.businessProfile || profileDefault),
+        safeQr(effectiveLinks.whatsapp || waDefault),
+        safeQr(effectiveLinks.website || webDefault),
+        safeQr(effectiveLinks.location || locDefault),
+        safeQr(effectiveLinks.instagram || instaDefault),
+        safeQr(effectiveLinks.custom || effectiveLinks.businessProfile || profileDefault),
       ]);
 
       setQrDataUrls({
