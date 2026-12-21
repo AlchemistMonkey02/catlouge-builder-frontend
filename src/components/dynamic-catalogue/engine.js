@@ -562,15 +562,16 @@ export async function fitPages(pages, items, templateUid) {
 /* ---------------- QR Code generation ---------------- */
 const qrCache = new Map();
 export async function qrDataUrl(text) {
-  if (!text) return '';
-  if (qrCache.has(text)) return qrCache.get(text);
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return '';
+  if (qrCache.has(cleanText)) return qrCache.get(cleanText);
   try {
-    const url = await QRCode.toDataURL(text, {
+    const url = await QRCode.toDataURL(cleanText, {
       margin: 1,
       width: 320,
       color: { dark: '#000000', light: '#ffffff' }
     });
-    qrCache.set(text, url);
+    qrCache.set(cleanText, url);
     return url;
   } catch (e) {
     return '';
