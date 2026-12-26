@@ -16,7 +16,7 @@ export const LIVE_API_BASE_URL = "https://catlougeapi.geoplanetsolution.com/api"
 // with default fallback to the live production server.
 const resolveApiBaseUrl = () => {
   if (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
-    return "http://localhost:5012/api";
+    return "http://localhost:5005/api";
   }
   if (typeof import.meta !== "undefined" && import.meta.env) {
     if (import.meta.env.VITE_API_URL) {
