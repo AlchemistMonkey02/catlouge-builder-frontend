@@ -521,9 +521,8 @@ export default function PdfCatalogueGenerator() {
         const chosenFam = detectCompanyFamily(chosenComp);
         const compProds = prods.filter(
           (p) =>
-            (String(p.companyId) === String(chosenCompanyId) ||
-              (chosenCompanyId && p.brand?.toLowerCase() === chosenComp?.name?.toLowerCase())) &&
-            isProductCompatibleWithFamily(p, chosenFam)
+            String(p.companyId) === String(chosenCompanyId) ||
+            (chosenCompanyId && p.brand?.toLowerCase() === chosenComp?.name?.toLowerCase())
         );
         const initialSelected = compProds.length > 0 ? compProds : [];
         setSelectedProductIds(initialSelected.map((p) => p._id));
@@ -554,13 +553,13 @@ export default function PdfCatalogueGenerator() {
   const companyProducts = useMemo(() => {
     const targetFam = detectCompanyFamily(currentCompany);
 
-    // 1. Direct match by companyId, but strictly check category compatibility
+    // 1. Direct match by companyId, strictly checking category compatibility
     const byId = allProducts.filter(
-      (p) => p.companyId === selectedCompanyId && isProductCompatibleWithFamily(p, targetFam)
+      (p) => String(p.companyId) === String(selectedCompanyId) && isProductCompatibleWithFamily(p, targetFam)
     );
     if (byId.length > 0) return byId;
 
-    // 2. Direct match by brand name, but strictly check category compatibility
+    // 2. Direct match by brand name, strictly checking category compatibility
     const cName = (currentCompany.name || "").toLowerCase();
     if (selectedCompanyId && cName) {
       const byBrand = allProducts.filter(
@@ -580,6 +579,18 @@ export default function PdfCatalogueGenerator() {
 
     // 4. Do not show demo products when company has no real products
     return [];
+  }, [allProducts, selectedCompanyId, currentCompany]);
+
+  const mismatchedCompanyProducts = useMemo(() => {
+    if (!selectedCompanyId || !currentCompany) return [];
+    const targetFam = detectCompanyFamily(currentCompany);
+    const cName = (currentCompany.name || "").toLowerCase();
+    return allProducts.filter(
+      (p) =>
+        (String(p.companyId) === String(selectedCompanyId) ||
+          (cName && p.brand?.toLowerCase() === cName)) &&
+        !isProductCompatibleWithFamily(p, targetFam)
+    );
   }, [allProducts, selectedCompanyId, currentCompany]);
 
   // Initialize and synchronize selectedProductIds when companyProducts changes
@@ -611,15 +622,15 @@ export default function PdfCatalogueGenerator() {
     const cName = (comp.name || "").toLowerCase();
     const targetFam = detectCompanyFamily(comp);
 
-    // 1. Direct match by companyId, strictly checking category compatibility
+    // 1. Direct match by companyId
     let compProds = allProducts.filter(
-      (p) => p.companyId === comp._id && isProductCompatibleWithFamily(p, targetFam)
+      (p) => String(p.companyId) === String(comp._id)
     );
 
     // 2. Direct match by brand name
     if (compProds.length === 0 && cName) {
       compProds = allProducts.filter(
-        (p) => p.brand?.toLowerCase() === cName && isProductCompatibleWithFamily(p, targetFam)
+        (p) => p.brand?.toLowerCase() === cName
       );
     }
 
@@ -1650,24 +1661,58 @@ export default function PdfCatalogueGenerator() {
 
                       {/* URL input and action buttons */}
                       <div className="qr-card-inline-controls" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
-                        <input
-                          type="text"
-                          className="input-field"
-                          style={{
-                            width: "100%",
-                            padding: "6px 10px",
-                            fontSize: "0.82rem",
-                            fontWeight: 500,
-                            borderRadius: "8px",
-                            border: "1px solid var(--border-medium)",
-                            background: "var(--bg-surface-elevated)",
-                            color: "var(--text-primary)",
-                            outline: "none",
-                          }}
-                          placeholder={item.placeholder}
-                          value={qrLinks[item.key] || ""}
-                          onChange={(e) => handleQrLinkChange(item.key, e.target.value)}
-                        />
+                        {item.key === "whatsapp" ? (() => {
+                          const rawWa = qrLinks.whatsapp || "";
+                          const waNumMatch = rawWa.match(/wa\.me\/(\d+)/i);
+                          const waTextMatch = rawWa.match(/[?&]text=([^&]*)/i);
+                          const currentNum = waNumMatch ? waNumMatch[1] : String(currentCompany?.whatsappNumber || currentCompany?.contact?.phone || currentCompany?.contact?.mobile || "").replace(/\D/g, "");
+                          let currentMsg = "";
+                          if (waTextMatch) {
+                            try { currentMsg = decodeURIComponent(waTextMatch[1]); } catch { currentMsg = waTextMatch[1]; }
+                          } else {
+                            currentMsg = `Namaste ${currentCompany?.name || ""}! Mujhe aapke catalogue ke baare mein jaankari chahiye.`.trim();
+                          }
+                          const buildWaUrl = (num, msg) => {
+                            const digits = String(num || "").replace(/\D/g, "");
+                            if (!digits) return "";
+                            const formatted = digits.length === 10 ? `91${digits}` : digits;
+                            const cleanMsg = String(msg || "").trim();
+                            return cleanMsg ? `https://wa.me/${formatted}?text=${encodeURIComponent(cleanMsg)}` : `https://wa.me/${formatted}`;
+                          };
+                          return (
+                            <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+                              <input
+                                type="tel"
+                                className="input-field"
+                                style={{ fontSize: "0.78rem", padding: "0.35rem 0.6rem", height: "auto" }}
+                                placeholder="WhatsApp Number (e.g. 919876543210)"
+                                value={currentNum}
+                                onChange={(e) => handleQrLinkChange("whatsapp", buildWaUrl(e.target.value, currentMsg))}
+                              />
+                              <input
+                                type="text"
+                                className="input-field"
+                                style={{ fontSize: "0.76rem", padding: "0.35rem 0.6rem", height: "auto" }}
+                                placeholder="Auto message (optional)"
+                                value={currentMsg}
+                                onChange={(e) => handleQrLinkChange("whatsapp", buildWaUrl(currentNum, e.target.value))}
+                              />
+                            </div>
+                          );
+                        })() : (
+                          <input
+                            type="text"
+                            className="input-field"
+                            style={{
+                              fontSize: "0.78rem",
+                              padding: "0.38rem 0.6rem",
+                              height: "auto",
+                            }}
+                            placeholder={item.placeholder}
+                            value={qrLinks[item.key] || ""}
+                            onChange={(e) => handleQrLinkChange(item.key, e.target.value)}
+                          />
+                        )}
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
                           <a
                             href={(() => {
@@ -1803,7 +1848,13 @@ export default function PdfCatalogueGenerator() {
         {companyProducts.length === 0 ? (
           <div style={{ padding: "1.5rem", textAlign: "center", background: "var(--bg-surface-elevated)", borderRadius: "var(--radius-md)", border: "1px dashed var(--border-medium)" }}>
             <div style={{ color: "var(--text-secondary)", fontSize: "0.92rem", marginBottom: "0.75rem", fontWeight: 600 }}>
-              No products found in <strong>{currentCompany.name}</strong>'s catalogue.
+              {mismatchedCompanyProducts.length > 0 ? (
+                <span style={{ color: "#b91c1c" }}>
+                  Category mismatch: {mismatchedCompanyProducts.length} product(s) in <strong>{currentCompany.name}</strong> do not match this company&apos;s template category ({currentCompany.odopProduct || detectCompanyFamily(currentCompany)}). Mismatched products cannot be used in this template.
+                </span>
+              ) : (
+                <>No products found in <strong>{currentCompany.name}</strong>&apos;s catalogue.</>
+              )}
             </div>
             <Link to={`/companies/${selectedCompanyId}/catalogue`} className="btn btn-primary btn-sm" style={{ fontWeight: 700 }}>
               <Plus size={15} /> Click to Add Products
@@ -2967,17 +3018,65 @@ export default function PdfCatalogueGenerator() {
 
             <div>
               <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 700, color: "var(--text-secondary)", marginBottom: "0.35rem" }}>
-                Enter Link / URL to Generate QR Code
+                {activeQrEditItem.key === "whatsapp" ? "WhatsApp Number" : "Enter Link / URL to Generate QR Code"}
               </label>
-              <input
-                type="text"
-                className="input-field"
-                autoFocus
-                placeholder={activeQrEditItem.placeholder || "https://..."}
-                value={qrLinks[activeQrEditItem.key] || ""}
-                onChange={(e) => setQrLinks((prev) => ({ ...prev, [activeQrEditItem.key]: e.target.value }))}
-                style={{ width: "100%", padding: "0.6rem 0.75rem", fontSize: "0.88rem" }}
-              />
+              {activeQrEditItem.key === "whatsapp" ? (() => {
+                const rawWa = qrLinks.whatsapp || "";
+                const waNumMatch = rawWa.match(/wa\.me\/(\d+)/i);
+                const waTextMatch = rawWa.match(/[?&]text=([^&]*)/i);
+                const currentNum = waNumMatch ? waNumMatch[1] : String(currentCompany?.whatsappNumber || currentCompany?.contact?.phone || currentCompany?.contact?.mobile || "").replace(/\D/g, "");
+                let currentMsg = "";
+                if (waTextMatch) {
+                  try { currentMsg = decodeURIComponent(waTextMatch[1]); } catch { currentMsg = waTextMatch[1]; }
+                }
+                return (
+                  <>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    className="input-field"
+                    autoFocus
+                    placeholder="Enter WhatsApp Number (e.g. 919876543210)"
+                    value={currentNum}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, "");
+                      const formatted = digits.length === 10 ? `91${digits}` : digits;
+                      const url = formatted
+                        ? (currentMsg ? `https://wa.me/${formatted}?text=${encodeURIComponent(currentMsg)}` : `https://wa.me/${formatted}`)
+                        : "";
+                      setQrLinks((prev) => ({ ...prev, whatsapp: url }));
+                    }}
+                    style={{ width: "100%", padding: "0.6rem 0.75rem", fontSize: "0.88rem" }}
+                  />
+                  {rawWa && (
+                    <div
+                      style={{
+                        marginTop: "0.4rem",
+                        padding: "0.4rem 0.6rem",
+                        borderRadius: "6px",
+                        background: "var(--bg-surface-elevated)",
+                        border: "1px solid var(--border-subtle)",
+                        fontSize: "0.72rem",
+                        color: "var(--text-secondary)",
+                        wordBreak: "break-all",
+                      }}
+                    >
+                      <strong>Generated URL:</strong> {rawWa}
+                    </div>
+                  )}
+                  </>
+                );
+              })() : (
+                <input
+                  type="text"
+                  className="input-field"
+                  autoFocus
+                  placeholder={activeQrEditItem.placeholder || "https://..."}
+                  value={qrLinks[activeQrEditItem.key] || ""}
+                  onChange={(e) => setQrLinks((prev) => ({ ...prev, [activeQrEditItem.key]: e.target.value }))}
+                  style={{ width: "100%", padding: "0.6rem 0.75rem", fontSize: "0.88rem" }}
+                />
+              )}
             </div>
 
             {activeQrEditItem.key === "whatsapp" && (

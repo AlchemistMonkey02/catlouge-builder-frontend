@@ -421,9 +421,10 @@ export default function AnglePhotoCarousel({
 
       {/* All Uploaded Photos Thumbnail Strip (1-6) */}
       <div
+        className="hide-on-mobile"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(48px, 1fr))",
+          gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
           gap: "6px",
           marginTop: "10px",
         }}
