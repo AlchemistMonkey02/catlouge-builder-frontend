@@ -30,6 +30,7 @@ export default function ProductImagePreviewModal({
   isOpen,
   onClose,
   imageUrl,
+  images = [],
   productName = "Product Image Preview",
   productMeta = {},
   upscaleStats = null,
@@ -46,6 +47,21 @@ export default function ProductImagePreviewModal({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentUrl, setCurrentUrl] = useState(imageUrl || "");
   const [hasFallbackApplied, setHasFallbackApplied] = useState(false);
+
+  const normalizeSrc = (raw) =>
+    raw && (raw.startsWith("assets/") || raw.startsWith("uploads/")) ? `/${raw}` : raw;
+
+  const gallery = Array.from(
+    new Set(
+      [
+        imageUrl,
+        ...(Array.isArray(images) ? images : []),
+        ...(Array.isArray(productMeta?.images) ? productMeta.images : []),
+      ]
+        .map((x) => normalizeSrc(typeof x === "string" ? x.trim() : x?.url || ""))
+        .filter(Boolean)
+    )
+  );
   const containerRef = useRef(null);
   const modalWrapperRef = useRef(null);
 
@@ -601,8 +617,10 @@ export default function ProductImagePreviewModal({
                 }
               }}
               style={{
-                maxWidth: isFullscreen ? "94vw" : "85vw",
-                maxHeight: isFullscreen ? "82vh" : "68vh",
+                maxWidth: isFullscreen ? "94vw" : "100%",
+                maxHeight: isFullscreen ? "82vh" : gallery.length > 1 ? "58vh" : "68vh",
+                width: "auto",
+                height: "auto",
                 objectFit: "contain",
                 display: "block",
                 borderRadius: "8px",
@@ -611,6 +629,67 @@ export default function ProductImagePreviewModal({
               }}
             />
           </div>
+
+          {/* All Uploaded Images Thumbnail Strip */}
+          {gallery.length > 1 && (
+            <div
+              style={{
+                position: "absolute",
+                bottom: "12px",
+                left: "50%",
+                transform: "translateX(-50%)",
+                zIndex: 10,
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                padding: "6px 10px",
+                borderRadius: "12px",
+                background: "rgba(15, 23, 42, 0.85)",
+                border: "1px solid rgba(255,255,255,0.16)",
+                backdropFilter: "blur(8px)",
+                maxWidth: "92%",
+                overflowX: "auto",
+              }}
+            >
+              {gallery.map((gUrl, idx) => {
+                const isSelected = (currentUrl || imageUrl) === gUrl;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrentUrl(gUrl);
+                      setZoom(1);
+                      setPan({ x: 0, y: 0 });
+                    }}
+                    style={{
+                      width: "44px",
+                      height: "44px",
+                      flexShrink: 0,
+                      borderRadius: "7px",
+                      overflow: "hidden",
+                      padding: 0,
+                      cursor: "pointer",
+                      border: isSelected ? "2px solid #10b981" : "1px solid rgba(255,255,255,0.2)",
+                      background: "#0f172a",
+                    }}
+                  >
+                    <img
+                      src={gUrl}
+                      alt={`Angle ${idx + 1}`}
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = getFallbackImage();
+                      }}
+                      style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Zoom Instruction Floating Pill */}
           {zoom > 1 && (

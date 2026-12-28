@@ -1391,7 +1391,10 @@ export default function CompanyCatalogueManager() {
       pricingUnit: currentP.pricingUnit !== undefined ? currentP.pricingUnit : (currentP.unit || ""),
       mrp: currentP.mrp || 0,
       stock: currentP.stock || 0,
-      image: currentP.image || (currentP.images && currentP.images[0]?.url) || "",
+      image: currentP.imageUrl || currentP.image || (Array.isArray(currentP.images) && (typeof currentP.images[0] === "string" ? currentP.images[0] : currentP.images[0]?.url)) || "",
+      images: Array.isArray(currentP.images)
+        ? currentP.images.map((x) => (typeof x === "string" ? x : x?.url || "")).filter(Boolean)
+        : [],
       description: currentP.description || "",
       shortDescription: currentP.shortDescription || "",
       keyFeatures: currentP.keyFeatures || [],
@@ -3669,6 +3672,12 @@ export default function CompanyCatalogueManager() {
         isOpen={imagePreviewModal.isOpen}
         onClose={() => setImagePreviewModal((prev) => ({ ...prev, isOpen: false }))}
         imageUrl={imagePreviewModal.url}
+        images={
+          imagePreviewModal.images ||
+          imagePreviewModal.meta?.images ||
+          products.find((x) => x._id === imagePreviewModal.meta?.id)?.images ||
+          []
+        }
         productName={imagePreviewModal.title}
         productMeta={imagePreviewModal.meta}
         upscaleStats={imagePreviewModal.stats}

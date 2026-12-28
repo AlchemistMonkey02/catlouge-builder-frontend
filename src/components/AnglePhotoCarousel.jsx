@@ -312,8 +312,9 @@ export default function AnglePhotoCarousel({
                       style={{
                         width: "100%",
                         height: "100%",
-                        objectFit: "cover",
+                        objectFit: "contain",
                         display: "block",
+                        background: "#f8fafc",
                       }}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -418,40 +419,84 @@ export default function AnglePhotoCarousel({
         </button>
       </div>
 
-      {/* Carousel Dots / Slot Indicators */}
+      {/* All Uploaded Photos Thumbnail Strip (1-6) */}
       <div
         style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(48px, 1fr))",
           gap: "6px",
-          marginTop: "8px",
+          marginTop: "10px",
         }}
       >
         {[0, 1, 2, 3, 4, 5].map((idx) => {
-          const isFilled = Boolean(gallery[idx]);
+          const raw = gallery[idx] || "";
+          const src = normalizeSrc(raw);
+          const isFilled = Boolean(src);
           const isActive = idx === activeIdx;
           return (
             <button
               key={idx}
               type="button"
               onClick={() => scrollToIndex(idx)}
-              aria-label={`Slide ${idx + 1}`}
+              aria-label={`Preview photo ${idx + 1}`}
               style={{
-                width: isActive ? "20px" : "8px",
-                height: "8px",
-                borderRadius: "999px",
-                border: "none",
+                position: "relative",
+                aspectRatio: "1 / 1",
+                borderRadius: "8px",
+                overflow: "hidden",
                 padding: 0,
                 cursor: "pointer",
-                transition: "all 0.2s ease",
-                background: isFilled
-                  ? "#16a34a"
-                  : isActive
-                  ? "#475569"
-                  : "#cbd5e1",
+                background: isFilled ? "#f8fafc" : "#f1f5f9",
+                border: isActive
+                  ? "2px solid #16a34a"
+                  : isFilled
+                  ? "1.5px solid #86efac"
+                  : "1px dashed #cbd5e1",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
-            />
+            >
+              {isFilled ? (
+                <>
+                  <img
+                    src={src}
+                    alt={`Uploaded ${idx + 1}`}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
+                      display: "block",
+                      background: "#f8fafc",
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = fallbackSrc;
+                    }}
+                  />
+                  <span
+                    style={{
+                      position: "absolute",
+                      bottom: "2px",
+                      left: "2px",
+                      padding: "1px 4px",
+                      borderRadius: "4px",
+                      background: "rgba(15,23,42,0.75)",
+                      color: "#ffffff",
+                      fontSize: "0.6rem",
+                      fontWeight: 700,
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    #{idx + 1}
+                  </span>
+                </>
+              ) : (
+                <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#94a3b8" }}>
+                  #{idx + 1}
+                </span>
+              )}
+            </button>
           );
         })}
       </div>
